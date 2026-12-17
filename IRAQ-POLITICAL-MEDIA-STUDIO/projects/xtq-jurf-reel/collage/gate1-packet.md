@@ -1,40 +1,53 @@
 # Collage B-roll — Gate 1 packet (metaphors only)
 
 Project: `xtq-jurf-reel` · skill: collage-broll-explainers @ 4a5627f · date: 2026-12-17
-Status: **awaiting the user's approval. No image or video generation has been run.**
+Status: **revision 2 (user reference style), awaiting approval. No image or video generation has been run.**
 
 Editorial guardrails for this reel: no real people, no faces of officials, no flags, insignia, uniforms,
 weapons or party symbols, no readable text or numerals. The metaphors stay abstract; the voiceover and
 the motion-graphics layer carry the facts (all 7 claims are still unverified in `factcheck.json`).
 
+## Style direction (revision 2, from the user's reference `reference/user-style-ref.jpg`)
+The user pointed to this look as the target: «قصدي هذا الترتيب هي هاي Collage B-roll».
+- Field: textured purple paper `#5B3A5E` with scattered pale-lilac dots (polka spray).
+- Thick hand-painted ribbon strokes in orange `#E8622C`, yellow `#E8C93A`, red `#C8322B`, pink and teal `#2F9FA8`,
+  some with glitter/sponge texture, sweeping diagonally behind everything.
+- Several black-and-white halftone photo cut-outs of **anonymous** people scattered across the frame at
+  different scales, rough scissor edges, soft drop shadow; small colour accents only (e.g. red gloves).
+- Not used from the reference: its real, recognisable people. All figures here are generic, invented,
+  never public figures; no uniforms with insignia, no flags, no weapons, no text.
+- The reference itself is **not** uploaded as an image input (it contains real people); the style is
+  described in the prompt only.
+- Format: 9:16 (reference is 16:9). Motion: strokes paint in first, dots appear, then cut-outs drop in one by one.
+
 ## 1. «١٢ سنة من الإغلاق الأمني» (hook)
-- Core meaning: a place that has stayed closed for a long time.
+- Core meaning: a place closed for a long time; people outside it waiting.
 - Emotion: heavy, frozen stillness.
-- Visual metaphor: a heavy iron gate locked with a chain and padlock; blank tear-off calendar pages
-  fall and pile up at its foot until they reach the lock.
-- Key objects (4): iron gate (halftone), chain + padlock (halftone), blank calendar pages (cream cardstock),
-  a key hung out of reach on a nail (gold cardstock).
-- Colours: burnt red field `#9E2B25`, cream and gold `#E8B23A` accents.
-- Assembly order: gate → chain and lock → calendar pages falling and stacking → the distant key last.
+- Visual: the painted strokes curl into a closed loop around an empty patch of ground with a cut-out padlocked
+  iron gate in the middle; around the loop, halftone figures of anonymous villagers (an old man in a dishdasha,
+  a woman holding a bundle, a boy) look in from outside; blank calendar pages drift between them.
+- Key objects (5): stroke loop, gate + padlock, 3 anonymous figures, blank calendar pages, cut-out palm trees.
+- Colours: purple dotted field; red/orange strokes for the closed loop.
+- Assembly: strokes paint the loop → gate and lock drop in → palms → figures one by one → calendar pages last.
 
 ## 2. «التحاق المنتسبين بتشكيلات أخرى» (implementation)
-- Core meaning: units are moved apart and reassigned, not abolished.
-- Emotion: calm, administrative, deliberate.
-- Visual metaphor: blank org-chart cards lifted one by one off an old cork board by a halftone hand and
-  pinned onto a second, different board; strings re-tie the new structure.
-- Key objects (5): two cork boards, blank cards (teal and cream cardstock), red pushpins, hand (halftone, no face),
-  string.
-- Colours: teal field `#2F7F86`, cream cards, red pin accents.
-- Assembly order: old board with cards → hand → cards move across → new board fills → string tightens.
+- Core meaning: people are moved to other structures, not dismissed.
+- Emotion: orderly, deliberate.
+- Visual: one big painted stroke splits into three branches; anonymous halftone men in plain work clothes
+  (no uniforms, no insignia) are lifted by a giant cut-out hand from the trunk and placed along the new branches.
+- Key objects (4): branching stroke, giant hand, 4–5 anonymous figures, cardstock arrow chevrons (teal).
+- Colours: purple dotted field; yellow trunk splitting into teal / orange / pink branches.
+- Assembly: trunk stroke → branches paint out → hand → figures move onto branches.
 
 ## 3. «نهاية ملف لو إعادة تموضع؟» (closing question)
 - Core meaning: two possible readings of the same decision.
-- Emotion: open question, mild suspense.
-- Visual metaphor: split frame. On one half an archive box closes on a folder; on the other half a chess
-  piece slides onto a new square. A paper tear runs between the two halves.
-- Key objects (4): archive box + folder (halftone), chess piece (halftone), board squares (cardstock), torn paper seam.
-- Colours: deep purple field `#3B2A5C` split against ink green `#1F4A3D`, gold accent on the moving piece.
-- Assembly order: tear line → archive box closes → board appears → chess piece slides last.
+- Emotion: open question, suspense.
+- Visual: the strokes fork left and right. Left: an anonymous man in a suit closes an archive box over a folder.
+  Right: a halftone hand slides an oversized chess piece to a new square. A figure in the middle, seen from behind,
+  looks at both.
+- Key objects (5): forked strokes, archive box + man, hand + chess piece, board squares, central figure from behind.
+- Colours: purple dotted field; warm red/orange stroke left, cool teal stroke right.
+- Assembly: fork strokes → board and box → both actions → central figure last.
 
 ## Cost if approved (MaxFusion, quoted 2026-12-17)
 | Step per item | Model | Credits |
