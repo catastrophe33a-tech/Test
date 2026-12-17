@@ -73,8 +73,9 @@ const SceneLayer: React.FC<{scene: Scene}> = ({scene}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const local = frame-scene.from;
-  const enter = interpolate(local,[0,12],[0,1],clamp);
-  const exit = interpolate(local,[scene.duration-12,scene.duration],[1,0],clamp);
+  const fade = Math.max(1, Math.min(12, Math.floor(scene.duration/2)));
+  const enter = interpolate(local,[0,fade],[0,1],clamp);
+  const exit = interpolate(local,[scene.duration-fade,scene.duration],[1,0],clamp);
   const opacity = enter*exit;
   const y = interpolate(local,[0,14],[42,0],clamp);
   const accent = scene.accent === 'gold' ? C.gold : C.red;

@@ -1,6 +1,6 @@
 // Local font loading. The files live in public/fonts and are loaded before
 // any frame renders, so Studio and `remotion render` use the same fonts.
-import {continueRender, delayRender, staticFile} from 'remotion';
+import {cancelRender, continueRender, delayRender, staticFile} from 'remotion';
 
 const FACES: {family: string; file: string; weight: string}[] = [
   {family: 'EYEN Ammon', file: 'EYENAmmon-Bold.ttf', weight: '700'},
@@ -25,8 +25,7 @@ export const loadLocalFonts = () => {
     }),
   )
     .then(() => continueRender(handle))
-    .catch((err) => {
-      console.error('Font loading failed', err);
-      continueRender(handle);
-    });
+    // A missing or broken font file fails the render instead of silently
+    // falling back to a system font.
+    .catch((err) => cancelRender(err));
 };
