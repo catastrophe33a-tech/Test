@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "01-sealed-gate",
+      "script_meaning": "Jurf al-Sakhar has been sealed off for a long time (12 years of security closure).",
+      "visual_metaphor": "An iron gate across a riverside palm-grove strip, wrapped in a heavy chain and padlock, with vines grown through the chain to show how long it has been shut.",
+      "style_signature": "flat bold color field, mixed black-and-white halftone cut-outs and colored cardstock accents, crisp cut edges, cream keylines, soft paper shadows, editorial paper collage",
+      "aspect_ratio": "9:16",
+      "color_field": {"background_hex": "#3B1F5C", "accent_colors": ["#D9A520 mustard-gold padlock", "#6E8B3D muted olive vines", "#F2E8D5 cream keylines"], "paper_grain": "fine uncoated-paper fiber"},
+      "elements": [
+        {"what": "horizontal strip of black-and-white halftone landscape: date palms along a calm river bank", "role": "the place", "motion": "slides in first", "placement": "upper-middle band, full width, about y 520-860"},
+        {"what": "tall closed wrought-iron double gate, halftone black", "role": "the closure", "motion": "slides up in front of the landscape", "placement": "centered over the landscape, top near y 230"},
+        {"what": "heavy halftone chain looped across the gate bars", "role": "the seal", "motion": "wraps across the gate", "placement": "middle of the gate"},
+        {"what": "large padlock cut from mustard-gold cardstock", "role": "focal point: locked", "motion": "snaps shut onto the chain", "placement": "center of the gate, about y 560"},
+        {"what": "olive-green cardstock vines and leaves", "role": "time passing", "motion": "creep up through the chain links last", "placement": "growing up the lower gate bars and through the chain"}
+      ],
+      "composition": {"layout": "subject concentrated in the upper part, between about y 190 and y 900", "negative_space": "lower 50 percent is clean flat purple field for the Arabic text overlay", "final_frame": "chained, padlocked gate overgrown with vines in front of the palm-river strip"},
+      "motion_plan": "structure first, subject or cards second, action and result last",
+      "avoid": "typography, readable letters, numerals, logos, watermark, UI, subtitles, glossy 3D, photoreal environment, people, soldiers, weapons, flags, insignia, maps"
+    }
+  ]
+}

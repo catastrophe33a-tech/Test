@@ -1,0 +1,25 @@
+{
+  "script_meaning": "Power often changes hands through quiet consent, not conquest.",
+  "visual_metaphor": "Across a long table edge, one anonymous archival hand gently slides an oversized ornate key onto a waiting open palm, while a cut-out face fragment above presses a finger to its lips.",
+  "style_signature": "flat bold color field, mixed black-and-white halftone cut-outs and colored cardstock accents, crisp cut edges, cream keylines, soft paper shadows, editorial paper collage",
+  "aspect_ratio": "9:16",
+  "color_field": {
+    "background_hex": "#3B1F5C",
+    "accent_colors": ["#D9A520 mustard-gold (key)", "#7A1F1F oxblood (one shirt cuff)", "#F2E8D5 cream (keylines)"],
+    "paper_grain": "fine uncoated-paper fiber"
+  },
+  "elements": [
+    {"what": "long horizontal table-edge slab, black-and-white halftone dark wood", "role": "base structure / the institution", "motion": "slides in first from the bottom", "placement": "lower third, full width"},
+    {"what": "anonymous receiving open palm, halftone, plain dark suit sleeve", "role": "the one who receives power", "motion": "slides in from the right, palm up", "placement": "right of center, resting on the table edge"},
+    {"what": "anonymous giving hand with archival cuffed sleeve, small oxblood cuff", "role": "the one who hands power over", "motion": "slides in from the left", "placement": "left of center, on the table edge"},
+    {"what": "oversized ornate antique key, mustard-gold cardstock with halftone detailing", "role": "power itself", "motion": "slides from the giving hand and settles in the open palm", "placement": "center, crossing between the two hands"},
+    {"what": "cropped anonymous halftone face fragment (nose, lips, chin) with a finger pressed to the lips", "role": "the silence", "motion": "snaps in last", "placement": "upper third, center, above the hands"}
+  ],
+  "composition": {
+    "layout": "strong central vertical poster; table edge low, hands and key mid-frame, finger-to-lips fragment high",
+    "negative_space": "generous flat purple field around and between the groups",
+    "final_frame": "key resting in the open palm, giving hand withdrawing slightly, finger-to-lips above"
+  },
+  "motion_plan": "structure first, subject or cards second, action and result last",
+  "avoid": "typography, readable letters, numerals, logos, watermark, UI, subtitles, glossy 3D, photoreal environment, recognizable real people, political symbols, flags, insignia"
+}

@@ -1,0 +1,21 @@
+{
+  "preflight": {
+    "checked_at": "2026-12-17",
+    "tool_parameters": "pass: video_model, ref_image_mode, start_frame_file_id, end_frame_file_id, duration, aspect_ratio, resolution, prompt, project_group_id present",
+    "model": "pass: gemini-omni-1.2-flash listed, blocked=false, no retires_at; frames mode allows start_frame+end_frame; 9_16, 720p, 5 s supported; end_frame_max_duration_seconds=10",
+    "frames": "pass: both 1080x1920 PNG, both uploads HTTP 200 completed, file ids distinct",
+    "cost": "quote 30 credits (gemini-omni-1.2-flash, 720p, 5 s); balance 30; user chose this option",
+    "project_group_id": "none (no MaxFusion project was created; asset goes to API Generations)"
+  },
+  "items": [
+    {
+      "id": "01-quiet-handover",
+      "still_image_id": "5e4b3eab-38d3-4b11-8a15-9602b2730caf",
+      "start_frame_file_id": "5b043e83-f023-4c8c-bb5a-d66f79812a57",
+      "end_frame_file_id": "cf0ed256-713d-4617-ad1e-5ac814e7c1a7",
+      "prompt_file": "01-quiet-handover/omni-prompt.txt",
+      "output": "01-quiet-handover/omni/run-v01/final-5s.mp4",
+      "job_id": "db4d5515-9830-48e5-b3e5-079521154020"
+    }
+  ]
+}
