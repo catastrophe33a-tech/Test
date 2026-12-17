@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {STUDIO, sandbox, cli} from './helpers.mjs';
+import {STUDIO, sandbox, cli, haveFfmpeg, fixtureClip} from './helpers.mjs';
+import * as FF from '../pipeline/lib/ffmpeg.mjs';
 import {validateCustom, virtualReel} from '../pipeline/lib/custom.mjs';
 import {approvalStatus} from '../pipeline/lib/approvals.mjs';
 import {readJSON} from '../pipeline/lib/util.mjs';
@@ -114,11 +115,10 @@ test('jurf pipeline: listed, status, draft validates, final and fact-check gates
     assert.equal(fr.code, 1);
     assert.match(fr.all, /final render blocked/, 'gated before anything is rendered');
     assert.ok(!fs.existsSync(path.join(sb.jurf, 'renders')), 'nothing rendered');
-    for (const c of [['export', 'xtq-jurf-reel', '--preset', 'all'], ['assemble', 'xtq-jurf-reel']]) {
-      const r = cli(c, sb.env);
-      assert.equal(r.code, 1, c.join(' '));
-      assert.match(r.all, /custom-composition project/);
-    }
+    const ex = cli(['export', 'xtq-jurf-reel', '--preset', 'all'], sb.env);
+    assert.equal(ex.code, 1);
+    assert.match(ex.all, /no edit\/final\/master.mp4/);
+    assert.match(cli(['assemble', 'xtq-jurf-reel'], sb.env).all, /run `ipms render --final`/);
   } finally { sb.cleanup(); }
 });
 
@@ -153,5 +153,29 @@ test('jurf pipeline: validateCustom catches timeline gaps, bad category and dial
     assert.ok(v.errors.some((e) => /category must be one of/.test(e)));
     assert.ok(v.errors.some((e) => /scene 2026: Iraqi dialect .* inside a claim/.test(e)));
     assert.equal(virtualReel(sb.jurf).meta.category, 'gossip');
+  } finally { sb.cleanup(); }
+});
+
+test('jurf export: draft masters are never exported; --review makes watermarked platform files (lavfi fixture)', {skip: !haveFfmpeg() && 'no ffmpeg'}, () => {
+  const sb = jurfSandbox();
+  try {
+    fs.mkdirSync(path.join(sb.jurf, 'renders'), {recursive: true});
+    fixtureClip(path.join(sb.jurf, 'renders', 'reel.draft.mp4'), {d: 4, w: 1080, h: 1920, fps: 30, audio: false});
+    assert.match(cli(['export', 'xtq-jurf-reel', '--preset', 'all'], sb.env).all, /no edit\/final\/master.mp4/);
+    const asm = cli(['assemble', 'xtq-jurf-reel', '--draft'], sb.env);
+    assert.equal(asm.code, 0, asm.all);
+    assert.equal(readJSON(path.join(sb.jurf, 'edit', 'final', 'master.json')).fromDraft, true);
+    const ex = cli(['export', 'xtq-jurf-reel', '--preset', 'instagram-reels'], sb.env);
+    assert.equal(ex.code, 1);
+    assert.match(ex.all, /assembled from a DRAFT render/);
+    assert.ok(!fs.existsSync(path.join(sb.jurf, 'exports', 'manifest.json')), 'no real export written');
+    const rv = cli(['export', 'xtq-jurf-reel', '--review', '--preset', 'instagram-reels'], sb.env);
+    assert.equal(rv.code, 0, rv.all);
+    const out = path.join(sb.jurf, 'exports', 'review', 'xtq-jurf-reel_instagram-reels_REVIEW.mp4');
+    const info = FF.probe(out);
+    assert.deepEqual([info.width, info.height, info.vcodec, info.acodec], [1080, 1920, 'h264', 'aac']);
+    assert.match(info.tags.title, /^DRAFT - NOT FOR PUBLICATION/);
+    assert.equal(info.tags.comment, '@xtqreports');
+    assert.equal(readJSON(path.join(sb.jurf, 'exports', 'review', 'manifest.json')).history[0].review, true);
   } finally { sb.cleanup(); }
 });

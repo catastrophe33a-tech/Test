@@ -34,8 +34,9 @@ Projects
 Production
   preview <slug> [--guides] [--scenes a,b] [--scale 0.5]           stills per scene + contact sheet (previews/)
   render <slug> [--final] [--scale 0.5] [--scene <id>]             Remotion -> renders/reel.mp4 (draft or gated final)
-  assemble <slug>                                                  FFmpeg: edit/edl.studio.json -> edit/final/master.mp4
+  assemble <slug> [--draft]                                        FFmpeg: edit/edl.studio.json -> edit/final/master.mp4 (draft masters are never exportable)
   export <slug> --preset <id>|all [--allow-synthetic]              platform files + SRT + cover -> exports/
+  export <slug> --review [--preset <id>|all]                       DRAFT-watermarked platform files for review -> exports/review/
   captions <slug>                                                  exports/<slug>.ar.srt
 
 Planning & library
@@ -54,7 +55,7 @@ Skills (read-only integration)
   collage ingest <slug> --scene <id> --clip <file> --provenance <p> --note "…" [--credit …]
 `;
 
-const BOOLS = ['final', 'guides', 'allow-synthetic', 'json', 'force', 'keep', 'draft', 'rotation'];
+const BOOLS = ['final', 'guides', 'allow-synthetic', 'json', 'force', 'keep', 'draft', 'rotation', 'review'];
 
 function printIssues({errors = [], warnings = []}) {
   for (const w of warnings) warn(w);
@@ -313,14 +314,14 @@ C.render = async ({pos, flags}) => {
 
 C.assemble = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
-  refuseCustom(dir, 'assemble');
   const F = projectFiles(dir);
-  const reel = loadReel(dir);
+  const reel = reelOf(dir);
   let edl;
   if (exists(F.edl)) edl = readJSON(F.edl);
   else {
     const src = exists(path.join(F.renders, 'reel.mp4')) ? 'renders/reel.mp4' : flags.draft ? 'renders/reel.draft.mp4' : fail('no renders/reel.mp4: run `ipms render --final` (or pass --draft to assemble the draft)');
-    const music = fs.readdirSync(path.join(dir, 'audio', 'music')).find((f) => /\.(wav|mp3|m4a|aac|flac)$/i.test(f));
+    const musicDir = path.join(dir, 'audio', 'music');
+    const music = exists(musicDir) ? fs.readdirSync(musicDir).find((f) => /\.(wav|mp3|m4a|aac|flac)$/i.test(f)) : undefined;
     edl = {width: 1080, height: 1920, fps: reel.meta.fps ?? 30, clips: [{src}], audio: music ? {music: `audio/music/${music}`, musicGain: 0.22, duck: true} : {}, loudness: {I: -14, TP: -1.5, LRA: 11}};
     writeJSON(F.edl, edl);
     log(`wrote default ${path.relative(dir, F.edl)} (edit it to add bumpers, footage or music)`);
@@ -330,7 +331,10 @@ C.assemble = ({pos, flags}) => {
   const out = path.join(F.final, 'master.mp4');
   const res = FF.assembleEdl(edl, dir, out, {workDir: path.join(dir, 'edit', 'work')});
   const lufs = FF.measureLoudness(out);
-  writeJSON(path.join(F.final, 'master.json'), {file: 'edit/final/master.mp4', sha256: fileSha(out), duration: res.duration, lufs, edlSha256: fileSha(F.edl), at: new Date().toISOString()});
+  // A master built from a draft render is never exportable to the platforms (export checks this flag).
+  const fromDraft = edl.clips.some((c) => /reel\.draft\.mp4$/.test(c.src));
+  if (fromDraft) warn('master assembled from the DRAFT render: platform export will refuse it (`ipms export --review` for watermarked review files)');
+  writeJSON(path.join(F.final, 'master.json'), {file: 'edit/final/master.mp4', sha256: fileSha(out), duration: res.duration, lufs, edlSha256: fileSha(F.edl), fromDraft, at: new Date().toISOString()});
   log(`master: ${res.duration.toFixed(2)}s, ${lufs} LUFS`);
   console.log(out);
 };
@@ -346,21 +350,55 @@ C.captions = ({pos}) => {
   return {reel};
 };
 
+/**
+ * Review exports: platform specs from the current render (final or draft) with a burned-in DRAFT watermark, in
+ * exports/review/. For checking framing, text and encoding per platform; never for publishing (no gates required
+ * beyond draft validation, so the watermark is mandatory and the files are kept apart from real exports).
+ */
+function exportReview(dir, reel, flags) {
+  const F = projectFiles(dir);
+  const v = validateAny(dir, {mode: 'draft', factcheck: loadFactcheck(dir)});
+  if (v.errors.length) { printIssues(v); fail('review export needs a project that passes draft validation'); }
+  const src = ['reel.mp4', 'reel.draft.mp4'].map((f) => path.join(F.renders, f)).find(exists) ?? fail('no render: run `ipms render <slug>` first');
+  const slug = path.basename(dir);
+  const outDir = path.join(F.exports, 'review');
+  const work = path.join(dir, 'edit', 'work', 'review-master.mp4');
+  FF.conformClip(src, work, {fit: 'contain'});
+  const presets = FF.loadPresets();
+  const ids = flags.preset === 'all' || !flags.preset ? ['instagram-reels', 'tiktok', 'youtube-shorts'] : String(flags.preset).split(',');
+  const manifestPath = path.join(outDir, 'manifest.json');
+  const manifest = exists(manifestPath) ? readJSON(manifestPath) : {_readme: 'REVIEW files: DRAFT watermark, not for publication.', history: []};
+  const meta = {...exportMetadata({synthetic: !!reel.meta.synthetic, title: reel.meta.title}), title: `DRAFT - NOT FOR PUBLICATION: ${reel.meta.title}`};
+  for (const id of ids) {
+    const p = presets[id] ?? fail(`unknown preset ${id}`);
+    const out = path.join(outDir, `${slug}_${id}_REVIEW.mp4`);
+    const r = FF.exportPreset(p, work, out, {burnText: 'DRAFT - NOT FOR PUBLICATION', metadata: meta});
+    const cover = p.cover ? FF.coverFrame(out, Math.min(layoutOf(dir, reel).scenes[0].end * 0.6, r.duration - 0.1), path.join(outDir, `${slug}_${id}_REVIEW_cover.jpg`)) : null;
+    manifest.history.push({review: true, preset: id, file: path.basename(out), source: path.relative(dir, src), sha256: r.sha256, width: r.width, height: r.height, fps: +r.fps.toFixed(3), duration: +r.duration.toFixed(3), vcodec: r.vcodec, acodec: r.acodec, cover: cover && path.basename(cover), approvals: approvalStatus(dir), at: new Date().toISOString()});
+    log(`REVIEW ${p.label}: ${path.relative(dir, out)} ${r.width}x${r.height} ${r.duration.toFixed(2)}s`);
+  }
+  writeJSON(manifestPath, manifest);
+  warn('review files carry a DRAFT watermark and are not for publication');
+}
+
 C.export = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
-  refuseCustom(dir, 'export');
   const F = projectFiles(dir);
-  const reel = loadReel(dir);
+  const custom = isCustom(dir);
+  const reel = reelOf(dir);
   const pj = exists(F.project) ? readJSON(F.project) : {};
   const brand = loadBrand();
   if ((reel.meta.synthetic || pj.synthetic) && !flags['allow-synthetic']) fail('SYNTHETIC project: export refused (it contains invented data). Use --allow-synthetic only for pipeline tests.');
+  if (flags.review) return exportReview(dir, reel, flags);
   const master = path.join(F.final, 'master.mp4');
   if (!exists(master)) fail('no edit/final/master.mp4: run `ipms assemble` first');
   const mj = exists(path.join(F.final, 'master.json')) ? readJSON(path.join(F.final, 'master.json')) : null;
   if (mj && mj.sha256 !== fileSha(master)) fail('master.mp4 changed after assembly: re-run `ipms assemble`');
+  if (mj?.fromDraft && !flags['allow-synthetic']) fail('master was assembled from a DRAFT render: platform export refused (`ipms render --final`, then `ipms assemble`; or `ipms export --review` for watermarked review files)');
   const rj = exists(path.join(F.renders, 'reel.json')) ? readJSON(path.join(F.renders, 'reel.json')) : null;
   if (!rj?.final && !flags['allow-synthetic']) fail('master is not built from a gated final render (`ipms render --final`)');
-  if (rj && rj.reelSha256 !== fileSha(F.reel)) warn('reel.json changed after the final render: re-render before publishing');
+  if (custom) { const sf = path.join(dir, pj.sceneFile ?? 'src/scenes.ts'); if (rj && rj.sceneSha256 !== fileSha(sf)) fail(`${path.relative(dir, sf)} changed after the final render: re-render before export`); }
+  else if (rj && rj.reelSha256 !== fileSha(F.reel)) warn('reel.json changed after the final render: re-render before publishing');
   const synthetic = !!(reel.meta.synthetic || pj.synthetic);
   if (!synthetic) { const bi = brandIssues(brand); if (bi.length) { for (const b of bi) console.error('\x1b[1;31m  ✗\x1b[0m brand:', b); fail('export refused: production brand has placeholders or inconsistent handles'); } }
   const meta = exportMetadata({synthetic, title: reel.meta.title});
@@ -369,20 +407,21 @@ C.export = ({pos, flags}) => {
   const slug = path.basename(dir);
   const manifestPath = path.join(F.exports, 'manifest.json');
   const manifest = exists(manifestPath) ? readJSON(manifestPath) : {history: []};
-  const srt = path.join(F.exports, `${slug}.ar.srt`);
+  // Captions (SRT) come from the voice-over; custom compositions without VO carry their copy on screen.
+  const srt = custom ? null : path.join(F.exports, `${slug}.ar.srt`);
   fs.mkdirSync(F.exports, {recursive: true});
-  fs.writeFileSync(srt, toSrt(buildCaptions(resolveReel(reel, dir), {timing: exists(F.voTiming) ? readJSON(F.voTiming) : null})));
+  if (srt) fs.writeFileSync(srt, toSrt(buildCaptions(resolveReel(reel, dir), {timing: exists(F.voTiming) ? readJSON(F.voTiming) : null})));
   for (const id of ids) {
     const p = presets[id] ?? fail(`unknown preset ${id}`);
     const out = path.join(F.exports, `${slug}_${id}.mp4`);
     const r = FF.exportPreset(p, master, out, {metadata: meta});
     let cover = null;
     if (p.cover) {
-      const tl = layout(reel.scenes, reel.meta.fps ?? 30);
+      const tl = layoutOf(dir, reel);
       cover = FF.coverFrame(out, Math.min(tl.scenes[0].end * 0.6, r.duration - 0.1), path.join(F.exports, `${slug}_${id}_cover.jpg`));
     }
     const entry = {preset: id, file: path.basename(out), sha256: r.sha256, width: r.width, height: r.height, fps: +r.fps.toFixed(3), duration: +r.duration.toFixed(3), lufs: FF.measureLoudness(out),
-      cover: cover && path.basename(cover), captions: path.basename(srt),
+      cover: cover && path.basename(cover), captions: srt && path.basename(srt),
       account: synthetic ? null : {displayName: brand.account.displayName, handle: brand.account.handle, platform: brand.account.platforms[{'instagram-reels': 'instagram', tiktok: 'tiktok', 'youtube-shorts': 'youtube'}[id]]?.handle ?? brand.account.handle}, metadata: meta, masterSha256: mj?.sha256 ?? null, approvals: approvalStatus(dir), synthetic: !!(reel.meta.synthetic || pj.synthetic), at: new Date().toISOString()};
     manifest.history.push(entry);
     log(`${p.label}: ${entry.file} ${entry.width}x${entry.height} ${entry.duration}s ${entry.lufs} LUFS`);

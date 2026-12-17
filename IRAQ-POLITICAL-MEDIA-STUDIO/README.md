@@ -195,7 +195,10 @@ category chip and RTL progress bar, safe area), and is registered in `engine/src
 It shares the studio's single Remotion/React install (no nested `package.json`). The gates cover it through
 `pipeline/lib/custom.mjs`, which reads the scene file as a virtual reel: `ipms list/status/validate/factcheck/approve`
 work as for any reel, with approvals hash-locked to the scene and composition files. `ipms preview` and `ipms render`
-(draft, or `--final` behind the same gates) render the composition by id; `assemble/export` refuse it for now. `tests/jurf-reel.test.mjs` covers timeline, identity, house style, fact-check and gates.
+(draft, or `--final` behind the same gates) render the composition by id; `assemble` and `export` work the same
+way (no SRT without VO). Any project can also get `ipms export <slug> --review`: platform-spec files from the current
+render with a burned-in DRAFT watermark in `exports/review/`, never publishable; a master assembled from a draft render
+is refused by the real export. `tests/jurf-reel.test.mjs` covers timeline, identity, house style, fact-check and gates.
 
 ## Export presets (10)
 

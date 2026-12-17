@@ -31,7 +31,10 @@ ipms render xtq-jurf-reel --final               # gated: validation --final, fac
   ipms approve xtq-jurf-reel --stage script|factcheck|storyboard --by "<name>"
   ```
   Approvals are hash-locked to `src/scenes.ts`, `src/Video.tsx`, `factcheck.json` and `SOURCES.md`.
-- `ipms assemble/export` refuse custom-composition projects for now (no audio mix; export not yet wired).
+- Platform export (after the final render): `ipms assemble xtq-jurf-reel && ipms export xtq-jurf-reel --preset all`.
+  No SRT: the reel has no voice-over; its copy is on screen. A master assembled from the draft is always refused.
+- Review files now: `ipms export xtq-jurf-reel --review` → `exports/review/*_REVIEW.mp4` at each platform's spec with a
+  burned-in "DRAFT - NOT FOR PUBLICATION" watermark and a DRAFT title tag. Never publish these.
 
 ## Notes (from the original project)
 - The map is an abstract editorial illustration, not a geographic or operational map.
