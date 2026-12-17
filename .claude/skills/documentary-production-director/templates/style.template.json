@@ -1,0 +1,20 @@
+{
+  "name": "Default documentary identity",
+  "base": "editorial-dark",
+  "direction": "ltr",
+  "kicker": "Documentary",
+  "colors": {
+    "bg": "#0f1115", "ink": "#f2efe8", "muted": "#8a8f98", "accent": "#e4572e", "accent2": "#f2c14e",
+    "paper": "#ece6d9", "grid": "rgba(242,239,232,0.10)", "positive": "#4fb286", "negative": "#e4572e"
+  },
+  "allowedColors": [],
+  "fonts": {
+    "display": "\"Inter Display\", \"Inter\", \"DejaVu Sans\", sans-serif",
+    "body": "\"Inter\", \"DejaVu Sans\", sans-serif",
+    "serif": "\"Caladea\", \"Liberation Serif\", serif",
+    "mono": "\"JetBrains Mono\", \"DejaVu Sans Mono\", monospace"
+  },
+  "texture": {"grain": 0.06, "vignette": 0.45},
+  "pacing": {"wpm": 150, "leadIn": 0.25, "tail": 0.8, "minScene": 2.0, "maxScene": 14, "bothMinWords": 28},
+  "collage": {"paper": "#ece6d9", "tornEdges": true, "mood": "documentary, editorial, tactile paper cut-outs"}
+}

@@ -1,0 +1,22 @@
+{
+  "_readme": "Collage B-roll adapter configuration. DEFAULT = DISABLED. Nothing here is inferred from the real collage-broll-explainers skill: its location must be verified (`director.mjs collage verify --path <dir>`) and its commands must be written into `bindings` by a person who has read that skill's SKILL.md. Project-level overrides live in <project>/production/director.config.json under \"collage\".",
+  "adapter": "none",
+  "enabled": false,
+  "location": {
+    "path": null,
+    "repo": null,
+    "branch": null,
+    "commit": null,
+    "skillMdSha256": null,
+    "treeSha256": null,
+    "verified": false,
+    "verifiedAt": null
+  },
+  "bindings": {
+    "_contract": "Each operation: {\"argv\": [program, args...], \"cwd\": optional, \"paid\": true|false|\"unknown\"}. argv placeholders: {briefFile} {out} {project} {sceneId} {duration} {format} {styleFile}. No shell is used. probe: exit 0 = available. estimateCost: prints JSON {paid, estimate, unit, details} on stdout. generate: writes the clip to {out}. collect: prints JSON {clip, duration} for an existing output. Any operation whose paid is not exactly false is treated as paid and is blocked until the user approves it in the cost ledger.",
+    "probe": null,
+    "estimateCost": null,
+    "generate": null,
+    "collect": null
+  }
+}

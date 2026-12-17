@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa7c9"/><stop offset="1" stop-color="#e9eef2"/></linearGradient>
+    <linearGradient id="flat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#cfc8b8"/></linearGradient>
+  </defs>
+  <rect width="1400" height="560" fill="url(#sky)"/>
+  <path d="M0 560 L180 380 L320 470 L520 300 L700 450 L880 330 L1060 470 L1240 360 L1400 450 L1400 560 Z" fill="#8a7f72"/>
+  <path d="M0 560 L240 470 L420 520 L640 440 L860 520 L1100 460 L1400 540 L1400 560 Z" fill="#a69a8a"/>
+  <rect y="560" width="1400" height="440" fill="url(#flat)"/>
+  <g stroke="#bdb5a3" stroke-width="3" fill="none" opacity="0.8">
+    <path d="M0 650 L1400 610"/><path d="M0 760 L1400 700"/><path d="M0 900 L1400 820"/>
+    <path d="M200 560 L60 1000"/><path d="M600 560 L520 1000"/><path d="M1000 560 L1060 1000"/>
+  </g>
+  <g fill="#5fa3a8" opacity="0.85"><rect x="380" y="640" width="260" height="70"/><rect x="700" y="660" width="300" height="80"/><rect x="420" y="760" width="340" height="90"/></g>
+  <text x="40" y="970" font-family="monospace" font-size="34" fill="#6d675c">SYNTHETIC ILLUSTRATION</text>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "Copper Corridor identity (synthetic)",
+  "base": "editorial-dark",
+  "direction": "ltr",
+  "kicker": "Synthetic documentary",
+  "colors": {
+    "bg": "#101215", "ink": "#f3efe6", "muted": "#8c9096", "accent": "#d9822b", "accent2": "#f2c14e",
+    "paper": "#e9e1d0", "grid": "rgba(243,239,230,0.10)", "positive": "#4fb286", "negative": "#d9482b"
+  },
+  "allowedColors": ["#f2c14e", "#4fb286", "#8fb8de"],
+  "fonts": {
+    "display": "\"Inter Display\", \"Inter\", \"DejaVu Sans\", sans-serif",
+    "body": "\"Inter\", \"DejaVu Sans\", sans-serif",
+    "serif": "\"Caladea\", \"Liberation Serif\", serif",
+    "mono": "\"JetBrains Mono\", \"DejaVu Sans Mono\", monospace"
+  },
+  "texture": {"grain": 0.05, "vignette": 0.4},
+  "pacing": {"wpm": 150, "leadIn": 0.25, "tail": 0.8, "minScene": 2.0, "maxScene": 20, "bothMinWords": 28},
+  "collage": {"paper": "#e9e1d0", "tornEdges": true, "mood": "documentary, editorial, tactile paper cut-outs"}
+}

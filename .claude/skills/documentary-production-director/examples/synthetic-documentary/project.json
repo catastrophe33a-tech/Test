@@ -1,0 +1,9 @@
+{
+  "name": "synthetic-copper",
+  "title": "The Copper Corridor (synthetic documentary)",
+  "formats": ["16:9"],
+  "fps": 30,
+  "script": "script.md",
+  "synthetic": true,
+  "notes": "EVERYTHING HERE IS SYNTHETIC: numbers, quote, voiceover (tone, not speech). Country geography is real Natural Earth data; the figures are invented for tests."
+}
