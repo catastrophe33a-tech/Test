@@ -5,6 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {git, gitRoot, readJSON, writeJSON, now, die, homedir, exists} from './util.mjs';
 import {snapshotSkill} from './protect.mjs';
+import {checkContract, loadUpstreamLock} from './collage-contract.mjs';
 
 export const COLLAGE_NAME = 'collage-broll-explainers';
 export const OPS = ['probe', 'estimateCost', 'generate', 'collect'];
@@ -23,6 +24,13 @@ export function bindingsComplete(cfg) { return OPS.every((o) => cfg.bindings?.[o
 /** State machine the CLI reports: none → mock | disabled → configured → enabled. */
 export function adapterState(cfg) {
   if (cfg.adapter === 'mock') return {state: 'mock', usable: true, why: 'MOCK adapter: tests the interface only; produces labelled placeholder clips, not real collage'};
+  if (cfg.adapter === 'skill-agent') {
+    const why = []; const c = cfg.location?.contract?.status;
+    if (!cfg.location?.verified) why.push('skill location not verified (collage verify --path …)');
+    else if (c !== 'reviewed') why.push(`upstream contract is "${c ?? 'unchecked'}" (needs a person to re-review SKILL.md and update adapters/collage/upstream.lock.json)`);
+    if (!cfg.enabled) why.push('not enabled (collage enable --confirm)');
+    return why.length ? {state: 'disabled', usable: false, why: why.join('; ')} : {state: 'enabled', usable: true, why: 'verified location + reviewed upstream contract (agent-mediated via MaxFusion MCP) + enabled'};
+  }
   if (cfg.adapter !== 'skill') return {state: 'disabled', usable: false, why: 'no collage adapter configured (default). Collage scenes are reported as pending.'};
   const why = [];
   if (!cfg.location?.verified) why.push('skill location not verified (collage verify --path …)');
@@ -34,7 +42,7 @@ export function adapterState(cfg) {
 export async function loadAdapter(skillDir, cfg, ctx) {
   const st = adapterState(cfg);
   if (!st.usable) return {state: st, adapter: null};
-  const file = cfg.adapter === 'mock' ? path.join(skillDir, 'adapters/mock/mock-adapter.mjs') : path.join(skillDir, 'adapters/collage/skill-adapter.mjs');
+  const file = cfg.adapter === 'mock' ? path.join(skillDir, 'adapters/mock/mock-adapter.mjs') : cfg.adapter === 'skill-agent' ? path.join(skillDir, 'adapters/collage/agent-adapter.mjs') : path.join(skillDir, 'adapters/collage/skill-adapter.mjs');
   const mod = await import(pathToFileURL(file).href);
   return {state: st, adapter: mod.default(cfg, ctx)};
 }
@@ -63,12 +71,13 @@ export function discoverCollage(extra = []) {
 }
 const dedupe = (a) => [...new Map(a.map((x) => [x.path, x])).values()];
 
-export function verifyLocation(dir) {
+export function verifyLocation(dir, skillDir = null) {
   const md = path.join(dir, 'SKILL.md');
   if (!exists(md)) die(`${dir}/SKILL.md not found`);
   const fm = fs.readFileSync(md, 'utf8').match(/^---\n([\s\S]*?)\n---/);
   const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1].trim();
   if (name !== COLLAGE_NAME) die(`${md} declares name "${name}", expected "${COLLAGE_NAME}"`);
   const snap = snapshotSkill(COLLAGE_NAME, dir);
-  return {path: dir, verified: true, verifiedAt: now(), skillMdSha256: snap.skillMdSha256, treeSha256: snap.treeSha256, repo: snap.git?.remote ?? null, branch: snap.git?.branch ?? null, commit: snap.git?.lastCommitTouchingSkill ?? null, dirty: snap.git?.modifiedFiles?.length ? snap.git.modifiedFiles : [], backups: snap.backups};
+  const contract = skillDir ? checkContract(dir, loadUpstreamLock(skillDir)) : null;
+  return {path: dir, verified: true, contract, verifiedAt: now(), skillMdSha256: snap.skillMdSha256, treeSha256: snap.treeSha256, repo: snap.git?.remote ?? null, branch: snap.git?.branch ?? null, commit: snap.git?.lastCommitTouchingSkill ?? null, dirty: snap.git?.modifiedFiles?.length ? snap.git.modifiedFiles : [], backups: snap.backups};
 }

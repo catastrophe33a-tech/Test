@@ -46,3 +46,13 @@ Until then the state is `disabled`; collage scenes are `pending` in the EDL and 
 `collage use-mock` — free, local, watermarked "MOCK COLLAGE - INTERFACE TEST ONLY" clips. Tests planning → brief →
 clip → EDL → assembly. Finals are renamed `_MOCK-COLLAGE` and flagged in the manifest. It says nothing about the
 real skill.
+
+## Adapter kinds
+| `adapter` | Meaning |
+|---|---|
+| `none` (default) | disabled; collage scenes are `blocked-collage-pending` |
+| `mock` | free watermarked interface test; finals suffixed `_MOCK-COLLAGE` |
+| `skill-agent` | **the real collage-broll-explainers** (agent-mediated, MaxFusion MCP). `generate` never generates: it returns an ingested clip or throws `AGENT ACTION REQUIRED`. Needs a *reviewed* upstream contract. See `collage-integration.md` |
+| `skill` | generic argv bindings for CLI-style skills (verified only against a test double) |
+
+Ingested clips live in `broll/collage/<scene>/` (`final-5s.mp4` read-only original, `final-5s-noaudio.mp4`, `contact-sheet.jpg`, `gate3-qa.md`), registered in `production/collage/results.json` with sha256, upstream commit, model, ids, `fixture` flag.

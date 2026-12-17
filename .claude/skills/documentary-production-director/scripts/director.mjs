@@ -17,6 +17,15 @@
  *    cost request|approve|decline|budget|gate|spend|status|verify <slug>
  *  Collage adapter (DISABLED by default)
  *    collage discover|status|verify|enable|disable|use-mock|briefs|estimate|generate|collect <slug>
+ *  Real collage-broll-explainers (agent-mediated through MaxFusion MCP; see reference/collage-integration.md)
+ *    collage verify <slug> --path <skill dir>      reviewed-contract check (SKILL.md sha256, markers, git ref)
+ *    collage enable <slug> --confirm               adapter 'skill-agent' (only if the contract is 'reviewed')
+ *    collage packet <slug>                         Gate-1 inputs per scene (no metaphor is invented)
+ *    collage quote <slug> --scene s --image-credits N --video-credits N   record the connector's price quote → ledger requests
+ *    collage gate <slug> --scene s --gate 1|2 ...  record the user's Gate 1 / Gate 2 approval
+ *    collage preflight <slug> --scene s --op image|video    MUST exit 0 before any paid MaxFusion call
+ *    collage model <slug> [--approve-substitution --to <id> --note ...]   retired upstream model needs the user's decision
+ *    collage ingest <slug> --scene s --clip f --model m     validate + silent + register a generated clip (--fixture: synthetic projects only)
  *  Delivery
  *    render <slug> [--formats 16:9,9:16] [--allow-placeholders] [--no-assemble]
  *    assemble <slug> [--format 16:9]       FFmpeg: EDL + VO mix + loudness → edit/final
@@ -32,11 +41,13 @@ import * as protect from './lib/protect.mjs';
 import * as cost from './lib/cost.mjs';
 import * as P from './lib/plan.mjs';
 import * as A from './lib/adapters.mjs';
+import * as C from './lib/collage-contract.mjs';
+import {agentAction} from './lib/collage-agent.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FORMATS = {'16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 1080]};
 const argv = process.argv.slice(2);
-const BOOL = new Set(['force', 'video', 'allow-placeholders', 'no-assemble', 'json', 'confirm', 'save', 'no-vo']);
+const BOOL = new Set(['force', 'video', 'allow-placeholders', 'no-assemble', 'json', 'confirm', 'save', 'no-vo', 'fixture', 'revoke', 'approve-substitution']);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); if (i < 0) return d; if (BOOL.has(n)) return true; const v = argv[i + 1]; return v === undefined || v.startsWith('--') ? d : v; };
 const pos = []; for (let i = 0; i < argv.length; i++) { if (argv[i].startsWith('--')) { if (!BOOL.has(argv[i].slice(2))) i++; } else pos.push(argv[i]); }
 const [cmd, sub, arg3] = pos;
@@ -190,6 +201,7 @@ function validate(p, {quiet = false} = {}) {
   const ad = adapterStateFor(p);
   const pend = plan.scenes.filter((s) => s.collage && !collageResult(p, s));
   if (pend.length) (ad.usable ? warns : warns).push(`collage clips pending for ${pend.map((s) => s.id).join(', ')} (adapter ${ad.state}: ${ad.why})`);
+  for (const s of plan.scenes.filter((x) => x.route === 'collage')) if (s.duration > 7.5) warns.push(`${s.id}: collage-only scene is ${round(s.duration, 1)}s but collage-broll-explainers makes one 5s clip per line; the finished frame would be frozen for ${round(s.duration - 5, 1)}s. Shorten the line, split the scene, or use route "both" (motion overlay animates over the held collage).`);
   if (!quiet) { errs.forEach((e) => console.error('  ✘', e)); warns.forEach((w) => console.error('  !', w)); }
   if (errs.length && !quiet) die(`${errs.length} plan error(s)`);
   if (!quiet) log(`plan OK: ${plan.scenes.length} scenes, ${warns.length} warning(s)`);
@@ -233,7 +245,7 @@ function build(p) {
     if (s.route === 'motion' || (s._motionId && s.route === 'collage')) clips.push({...base, source: s.route === 'motion' ? 'motion-graphics' : 'motion-graphics(collage-fallback)', motionScene: s._motionId, status: 'planned'});
     else {
       const ready = s._ready;
-      clips.push({...base, source: s.route === 'both' ? 'collage+motion-graphics' : 'collage', collage: {status: ready ? (ready.mock ? 'ready(MOCK)' : 'ready') : 'pending', clip: ready?.clip ?? null, mock: !!ready?.mock}, overlayScene: s.route === 'both' ? s._motionId : undefined, status: ready ? 'planned' : 'blocked-collage-pending'});
+      clips.push({...base, source: s.route === 'both' ? 'collage+motion-graphics' : 'collage', collage: {status: ready ? (ready.mock ? 'ready(MOCK)' : ready.fixture ? 'ready(FIXTURE)' : 'ready') : 'pending', clip: ready?.clip ?? null, mock: !!ready?.mock, fixture: !!ready?.fixture}, overlayScene: s.route === 'both' ? s._motionId : undefined, status: ready ? 'planned' : 'blocked-collage-pending'});
     }
   }
   const sbOut = JSON.stringify(sb, null, 2) + '\n';
@@ -317,18 +329,28 @@ async function cmdCollage(p) {
   if (!p) die(`collage ${act} needs a <slug>`);
   const cfg = A.loadCollageConfig(SKILL, readJSON(p.cfgFile)); const st = A.adapterState(cfg);
   switch (act) {
-    case 'status': console.log(JSON.stringify({adapter: cfg.adapter, enabled: cfg.enabled, ...st, location: cfg.location, bindings: Object.fromEntries(A.OPS.map((o) => [o, cfg.bindings?.[o] ? 'configured' : 'MISSING'])), fallback: p.config.collage?.fallback}, null, 2)); return;
+    case 'status': console.log(JSON.stringify({adapter: cfg.adapter, enabled: cfg.enabled, ...st, location: cfg.location, contract: cfg.location?.contract?.status ?? null, model: cfg.model ?? null, bindings: Object.fromEntries(A.OPS.map((o) => [o, cfg.bindings?.[o] ? 'configured' : 'MISSING'])), fallback: p.config.collage?.fallback}, null, 2)); return;
     case 'verify': {
-      const dir = flag('path'); if (!dir) die('collage verify --path <skill dir>'); const loc = A.verifyLocation(path.resolve(dir));
-      saveProjectCollage(p, {location: loc}); log(`location verified (SKILL.md name, sha256 ${loc.skillMdSha256.slice(0, 12)}…, commit ${loc.commit?.slice(0, 10) ?? 'n/a'}). Commands are NOT inferred: fill collage.bindings in ${path.relative(p.dir, p.cfgFile)} from that skill's own SKILL.md, then run collage enable.`);
+      const dir = flag('path'); if (!dir) die('collage verify --path <skill dir>'); const loc = A.verifyLocation(path.resolve(dir), SKILL);
+      saveProjectCollage(p, {location: loc}); log(`location verified (SKILL.md name, sha256 ${loc.skillMdSha256.slice(0, 12)}…, commit ${loc.commit?.slice(0, 10) ?? 'n/a'}). Upstream contract: ${loc.contract.status}${loc.contract.missing.length ? ` — missing markers: ${loc.contract.missing.join(' | ')}` : ''}${loc.contract.status === 'drift' ? ' (SKILL.md differs from the reviewed version: re-review before enabling)' : ''}.`);
       if (loc.dirty.length) log(`warning: collage skill has uncommitted changes: ${loc.dirty.join(', ')}`); return; }
     case 'enable': {
-      const next = {...cfg, adapter: 'skill', enabled: true}; const ns = A.adapterState(next);
-      if (!ns.usable) die(`cannot enable: ${ns.why}`); if (!flag('confirm', false)) die('add --confirm to enable (the adapter may be able to spend credits; every paid operation still needs a ledger approval)');
-      saveProjectCollage(p, {adapter: 'skill', enabled: true}); log('collage adapter enabled (paid operations remain gated)'); return; }
+      const ct = cfg.location?.contract?.status;
+      if (ct !== 'reviewed' && !A.bindingsComplete(cfg)) die(`cannot enable: upstream contract is "${ct ?? 'unchecked'}" and no command bindings are configured. ${ct === 'drift' ? 'SKILL.md differs from the reviewed version: a person must re-review it and update adapters/collage/upstream.lock.json.' : 'Run collage verify --path <skill dir> first.'}`);
+      const kind = ct === 'reviewed' ? 'skill-agent' : 'skill';
+      const next = {...cfg, adapter: kind, enabled: true}; const ns = A.adapterState(next);
+      if (!ns.usable) die(`cannot enable: ${ns.why}`); if (!flag('confirm', false)) die('add --confirm to enable (enabling spends nothing: every paid operation still needs its own preflight, gates and a ledger approval)');
+      saveProjectCollage(p, {adapter: kind, enabled: true}); log(`collage adapter enabled (${kind}); paid operations remain gated and disabled until approved`); return; }
     case 'disable': saveProjectCollage(p, {adapter: 'none', enabled: false}); log('collage adapter disabled'); return;
     case 'use-mock': saveProjectCollage(p, {adapter: 'mock'}); log('MOCK adapter selected: free, synthetic, interface-test only. Output is watermarked and flagged in every manifest.'); return;
     case 'briefs': { const plan = rd(p.f.plan); if (!plan) die('run analyze'); build(p); log('briefs written to production/collage/briefs'); return; }
+    case 'packet': case 'quote': case 'gate': case 'preflight': case 'model': case 'ingest':
+      return agentAction(act, p, {flag, log, SKILL, requireProtection: () => requireProtection(p), saveProjectCollage, styleExport: P.styleExport(readJSON(p.f.style))});
+  }
+  if (cfg.adapter === 'skill-agent' && ['estimate', 'generate', 'collect'].includes(act)) {
+    const plan = rd(p.f.plan); if (!plan) die('run analyze'); const res = rd(p.f.results, {});
+    for (const s of plan.scenes.filter((x) => x.collage)) log(`${s.id}: ${res[s.id] ? `ingested (${res[s.id].fixture ? 'FIXTURE' : 'real'}) ${res[s.id].clip}` : 'PENDING — agent action required (packet → Gate 1 → quote → approve → Gate 2 → preflight → MaxFusion → ingest). Node cannot call MaxFusion MCP tools.'}`);
+    return;
   }
   const plan = rd(p.f.plan); if (!plan) die('run analyze'); build(p);
   const {adapter, state: ast} = await getAdapter(p); if (!adapter) die(`collage adapter is ${ast.state}: ${ast.why}`);
@@ -389,20 +411,22 @@ function cmdAssemble(p, fromRender = false) {
   requireRenderApproval(p);
   const plan = readJSON(p.f.plan); const edl = readJSON(p.f.edl); const outs = [];
   for (const fmt of (fromRender ? formatsOf(p) : formatsOf(p))) {
-    const mocks = []; const slates = []; const clips = [];
+    const mocks = []; const fixtures = []; const slates = []; const clips = []; const conformed = [];
     for (const c of edl.clips) {
       if (c.motionScene) { clips.push({type: 'motion', scene: c.motionScene, duration: c.duration}); continue; }
       const res = collageResult(p, {id: c.plan}); let abs;
-      if (res) { abs = path.join(p.dir, res.clip); if (res.mock) mocks.push(c.plan); }
+      if (res) { abs = path.join(p.dir, res.clip); if (res.mock) mocks.push(c.plan); if (res.fixture) fixtures.push(c.plan); }
       else if (flag('allow-placeholders', false)) { abs = slate(p, c, fmt); slates.push(c.plan); }
       else die(`${c.plan}: collage clip missing and placeholders not allowed (--allow-placeholders)`);
-      abs = ensureLength(p, abs, c.duration, c.plan);
+      if (res) { const [cw, ch] = sizeOf(fmt); const cf = C.conform({clip: abs, out: path.join(p.dir, 'edit', '.work', 'collage', `${c.plan}.${fmt.replace(':', 'x')}.mp4`), W: cw, H: ch, fps: fpsOf(p), dur: c.duration, align: c.overlayScene ? (p.config.collage?.overlayAlign ?? 'right') : (p.config.collage?.align ?? 'center')}); abs = cf.out; conformed.push({scene: c.plan, ...cf, out: undefined});
+        log(`${c.plan}: collage ${round(cf.clipSeconds, 2)}s 9:16 → ${fmt} contained (no crop, ${cf.align}), field ${cf.fieldColor}${cf.heldSeconds ? `, final frame held ${cf.heldSeconds}s` : ''}${cf.truncatedSeconds ? `, TRUNCATED ${cf.truncatedSeconds}s` : ''}`); }
+      else abs = ensureLength(p, abs, c.duration, c.plan);
       clips.push({type: 'broll', src: path.relative(p.dir, abs), in: 0, duration: c.duration, gain: p.config.brollGain ?? 0, ...(c.overlayScene ? {overlay: {scene: c.overlayScene, at: 0}} : {})});
     }
     const mgEdl = p.f.edlMg(fmt); writeJSON(mgEdl, {format: fmt, fps: edl.fps, note: 'generated by documentary-production-director from production/edl.json', clips});
     mg(['assemble', p.dir, '--edl', mgEdl, '--format', fmt]);
     const baseName = `${p.pj.name ?? p.slug}_${fmt.replace(':', 'x')}.mp4`; const base = path.join(p.f.final, baseName);
-    const tag = `${mocks.length ? '_MOCK-COLLAGE' : ''}${slates.length ? '_PLACEHOLDERS' : ''}`;
+    const tag = `${mocks.length ? '_MOCK-COLLAGE' : ''}${fixtures.length ? '_FIXTURE-COLLAGE' : ''}${slates.length ? '_PLACEHOLDERS' : ''}`;
     const finalOut = path.join(p.f.final, `${baseName.replace(/\.mp4$/, '')}_director${tag}.mp4`);
     // VO + SFX mix, loudness normalisation
     const vo = path.join(p.dir, p.config.voiceover);
@@ -419,13 +443,14 @@ function cmdAssemble(p, fromRender = false) {
     run('ffmpeg', [...args, '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-t', String(plan.timing.total), '-movflags', '+faststart', finalOut]);
     const dur = probeDur(finalOut); const drift = round(dur - plan.timing.total, 3);
     if (Math.abs(drift) > 0.15) log(`WARNING sync drift ${drift}s between final video and planned timeline`);
-    outs.push({format: fmt, file: path.relative(p.dir, finalOut), sha256: sha256File(finalOut), seconds: round(dur, 3), plannedSeconds: plan.timing.total, driftSeconds: drift, mockCollage: mocks, placeholders: slates});
-    log(`✔ ${path.relative(p.dir, finalOut)} (${round(dur, 2)}s, drift ${drift}s${mocks.length ? `, MOCK collage: ${mocks.join(',')}` : ''}${slates.length ? `, PLACEHOLDERS: ${slates.join(',')}` : ''})`);
+    outs.push({format: fmt, file: path.relative(p.dir, finalOut), sha256: sha256File(finalOut), seconds: round(dur, 3), plannedSeconds: plan.timing.total, driftSeconds: drift, mockCollage: mocks, fixtureCollage: fixtures, collageConform: conformed, placeholders: slates});
+    log(`✔ ${path.relative(p.dir, finalOut)} (${round(dur, 2)}s, drift ${drift}s${mocks.length ? `, MOCK collage: ${mocks.join(',')}` : ''}${fixtures.length ? `, FIXTURE collage: ${fixtures.join(',')}` : ''}${slates.length ? `, PLACEHOLDERS: ${slates.join(',')}` : ''})`);
   }
   const lock = rd(p.f.lock, {skills: {}}); const ad = adapterStateFor(p);
   writeJSON(path.join(p.prod, 'delivery', 'manifest.json'), {createdAt: now(), project: p.slug, outputs: outs, hashes: {plan: hashFile(p.f.plan), storyboard: hashFile(p.f.storyboard), edl: hashFile(p.f.edl), style: hashFile(p.f.style)}, approvals: rd(p.f.approvals),
     upstream: Object.fromEntries(Object.entries(lock.skills).map(([n, s]) => [n, {treeSha256: s.treeSha256, commit: s.git?.lastCommitTouchingSkill, branch: s.git?.branch, remote: s.git?.remote}])), collage: {adapter: ad.state, why: ad.why}, cost: cost.status(p.f.cost),
-    unverified: ad.state === 'enabled' ? [] : ['collage-broll-explainers integration (real skill not verified in this project)']});
+    collageResults: Object.fromEntries(Object.entries(rd(p.f.results, {})).map(([k, v]) => [k, {fixture: !!v.fixture, mock: !!v.mock, sha256: v.sha256, model: v.model ?? null, upstreamCommit: v.upstreamCommit ?? null, ids: v.ids ?? null}])),
+    unverified: [...(ad.state === 'enabled' ? [] : ['collage-broll-explainers integration not enabled in this project']), ...(Object.values(rd(p.f.results, {})).some((v) => !v.fixture && !v.mock) ? [] : ['no REAL collage generation has been run for this documentary (fixtures/mocks only)'])]});
   log(`manifest: ${path.relative(p.dir, path.join(p.prod, 'delivery', 'manifest.json'))}`);
 }
 

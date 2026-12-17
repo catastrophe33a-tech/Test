@@ -1,5 +1,5 @@
 {
-  "_readme": "Collage B-roll adapter configuration. DEFAULT = DISABLED. Nothing here is inferred from the real collage-broll-explainers skill: its location must be verified (`director.mjs collage verify --path <dir>`) and its commands must be written into `bindings` by a person who has read that skill's SKILL.md. Project-level overrides live in <project>/production/director.config.json under \"collage\".",
+  "_readme": "Collage B-roll adapter configuration. DEFAULT = DISABLED. The real skill (MegaTroll222/VOX-COLLAGE-BROLL) was reviewed and recorded in upstream.lock.json; it has no CLI, so it is driven by the agent-mediated `skill-agent` adapter (see reference/collage-integration.md), which is enabled per project only after `collage verify --path <clone>` reports a reviewed contract and `collage enable --confirm`. `bindings` below are for CLI-style skills only and stay null. Project-level overrides live in <project>/production/director.config.json under \"collage\" (adapter, enabled, location, model, fallback, align, overlayAlign).",
   "adapter": "none",
   "enabled": false,
   "location": {

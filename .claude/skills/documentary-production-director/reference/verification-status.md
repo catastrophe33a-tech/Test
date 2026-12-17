@@ -1,22 +1,21 @@
 # Verification status
 
-Run `scripts/verify.sh`. Everything uses synthetic data and local rendering; no paid API, no network.
+Run `scripts/verify.sh` (`--quick` skips the 1080p renders). Synthetic data, local rendering, **no paid call, no MaxFusion generation**.
 
 ## Verified (automated)
-- Protection: SHA-256 lock + Git refs, drift detection (content and backup files), upstream skills unchanged after a full run.
-- Script analysis, route allocation (motion / collage / both), directives, `dataRef`, VO alignment (exact + perturbed), pause-too-short error.
-- Visual identity: style → motion theme, off-palette detection; consistent fonts/colours across scenes.
-- Timeline: frame-quantised, contiguous, drift < 1 frame vs VO; word-anchored SFX.
-- Motion Graphics rendering through the real motion-graphics CLI (1080p, opaque + alpha overlays).
-- EDL generation and FFmpeg assembly with VO mix, loudness, 48 kHz AAC; manifest.
-- Approval enforcement: plan/render gates, hash staleness, preview required, protection required.
-- Cost ledger: pending/approved/declined, budget cap, hash-bound items, tamper detection, gate exit codes.
-- Adapter plumbing: disabled by default; refuses enable/generate; MOCK adapter end-to-end; bindings runner and paid-operation gating using a **test double** (a fake skill folder created by the test).
+- Protection: SHA-256 lock + Git refs for **both** skills, drift detection, both unchanged after a full run; upstream clone left clean.
+- Script analysis, route allocation, directives, VO alignment, visual identity, frame-quantised timeline.
+- Motion Graphics rendering via the real motion-graphics CLI (1080p, opaque + alpha overlays); EDL; FFmpeg assembly, VO mix, loudness; manifest.
+- Approval enforcement: plan/render gates, hash staleness, cost ledger (budget 0, hash-bound items, tamper detection, per-item counting).
+- **Real collage contract** (read from upstream `main`@`2e9b8a9`): reviewed/drift/incompatible detection; enable refused unless reviewed.
+- **Gate enforcement for the real flow**: preflight refuses image without Gate 1 + approved ledger item; video without Gate 2 / changed still / model decision; speech refused; ingest refuses un-gated clips and wrong models; re-quote invalidates approvals.
+- **Real-format footage compatibility**: the upstream repo's own example MP4s (real outputs of the real skill: 720x1280, 24 fps, 5 s, H.264, voiced AAC) are accepted by the delivery check, audio stripped with the skill's own command, conformed to 16:9 / 9:16 / 1:1 without cropping, and assembled with motion-graphics scenes and a `both` alpha overlay at 1080p (labelled `FIXTURE-COLLAGE`).
+- MaxFusion connector, read-only: reachable (`maxfusion_get_me`), model list read, prices quoted with `maxfusion_quote_operations` (still 15 credits, 5 s 720p video 30 credits).
 
-## UNVERIFIED (needs the real collage-broll-explainers skill)
-- Its actual location, branch and repository (not found in this repo, any branch, or user skill folders).
-- Its commands, arguments, output formats and folder layout (no bindings exist).
-- Whether it can generate vs only collect, what it costs, what clip sizes/fps/audio it produces.
-- Real collage clips in the EDL, assembly with real B-roll, and `both` overlays over real collage footage.
-- Whether it expects different style/brief fields than the neutral brief.
-- Its backups (none were found; nothing to preserve or verify).
+## UNVERIFIED
+- **Any real generation** through the connector: `maxfusion_generate_image`, `maxfusion_upload_asset`, `maxfusion_generate_video`, `maxfusion_get_job` were never called (credits were not spent). Job polling, asset URLs, upload sessions and real output of `gemini-omni-1.2-flash` are untested.
+- The retired model: upstream says `gemini-omni-flash` is locked; the connector says retired. Substitution needs the user's decision; not decided.
+- Clips actually generated for **this** documentary (fixtures show format compatibility, not content fit).
+- Whether `maxfusion_upload_asset` is free (not quoted).
+- Upstream backups: none exist or were found for either skill.
+- The collage skill is not installed under `.claude/skills/`; it was read from a local clone of the upstream repo.

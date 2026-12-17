@@ -34,15 +34,17 @@ export function request(f, item) {
   const it = {unit: led.unit, paid: 'unknown', estimate: null, scene: null, ...item};
   return push(f, led, {type: 'request', item: it, itemHash: itemHash(it)});
 }
-export function approvedTotal(led) {
-  return led.entries.filter((e) => e.type === 'approve').reduce((s, e) => s + (itemOf(led, e.itemId)?.estimate ?? 0), 0);
+// Counts each item once, and only while its latest decision is an approval of its CURRENT contents (a re-quoted item loses its approval).
+export function approvedTotal(led, except = null) {
+  const ids = [...new Set(led.entries.filter((e) => e.type === 'approve').map((e) => e.itemId))].filter((id) => id !== except);
+  return ids.reduce((sum, id) => { const it = itemOf(led, id); const d = decision(led, id); return sum + (it && d?.type === 'approve' && d.itemHash === itemHash(it) && isPaid(it) ? (it.estimate ?? 0) : 0); }, 0);
 }
 export function approve(f, id, note) {
   const led = load(f); const bad = verifyChain(led); if (bad) die(bad);
   if (!note) die('approval needs --note quoting the user\'s explicit approval');
   const it = itemOf(led, id); if (!it) die(`no such cost item ${id}`);
   if (isPaid(it) && it.estimate == null) die(`${id}: paid item has no cost estimate; add one before approving`);
-  const total = approvedTotal(led) + (isPaid(it) ? it.estimate : 0);
+  const total = approvedTotal(led, id) + (isPaid(it) ? it.estimate : 0);
   if (total > led.budgetLimit) die(`approving ${id} would bring approved spend to ${total} ${led.unit}, above the budget limit ${led.budgetLimit}. The user must raise it first: cost budget --limit N --note "..."`);
   return push(f, led, {type: 'approve', itemId: id, itemHash: itemHash(it), note});
 }

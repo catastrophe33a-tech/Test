@@ -13,12 +13,12 @@ adapter** (disabled by default).
 .claude/skills/documentary-production-director/
 ├── SKILL.md
 ├── scripts/director.mjs        CLI (run `node director.mjs help`)
-├── scripts/lib/                plan · protect · cost · adapters · util
+├── scripts/lib/                plan · protect · cost · adapters · util · collage-contract · collage-agent
 ├── scripts/verify.sh           synthetic end-to-end verification
-├── adapters/collage/           adapter interface + DISABLED config + bindings plumbing (no invented commands)
+├── adapters/collage/           upstream.lock.json (reviewed real contract) · agent-adapter · DISABLED default config · bindings plumbing
 ├── adapters/mock/              free MOCK adapter that tests the interface with watermarked placeholders
 ├── templates/style.template.json
-├── reference/                  pipeline.md · adapter-interface.md · verification-status.md
+├── reference/                  pipeline.md · adapter-interface.md · collage-integration.md · verification-status.md
 └── examples/synthetic-documentary/   fully synthetic project
 ```
 `D="node .claude/skills/documentary-production-director/scripts/director.mjs"` — run from the repo root.
@@ -91,18 +91,28 @@ Fallbacks for pending collage (config `collage.fallback` in `production/director
 `placeholder` (labelled slate, needs `--allow-placeholders`) · `motion-collage` (use motion-graphics' own paper-cutout
 scene from the directive's `collage.layers`; this is NOT the collage skill).
 
-## Collage adapter (Phase 2: disabled until verified)
+## Collage adapter
 
-States: `disabled` (default) → `mock` (explicit, interface test only) | `enabled` (verified + bound + confirmed).
+The real skill was located upstream and reviewed (`reference/collage-integration.md`, `adapters/collage/upstream.lock.json`):
+`MegaTroll222/VOX-COLLAGE-BROLL` `main`@`2e9b8a9`. It has **no CLI** — it is a MaxFusion-MCP, three-gate agent skill.
+So the adapter (`skill-agent`) is **agent-mediated**: the director plans, gates, preflights, ingests and conforms; *you* make the MaxFusion calls.
+
+States: `disabled` (default) → `enabled` (location verified + upstream contract `reviewed` + `--confirm`). `mock` stays available for interface tests.
 ```bash
-$D collage discover               # look; never guesses
-$D collage verify <slug> --path <dir>   # checks SKILL.md name == collage-broll-explainers; records sha256 + commit; sets locationVerified
-# → a person reads THAT skill's SKILL.md and fills collage.bindings (probe/estimateCost/generate/collect) in production/director.config.json
-$D collage enable <slug> --confirm      # refuses unless verified AND all bindings present
-$D collage status|disable|use-mock <slug>
+$D collage discover [--repo <clone>]                 # read-only search
+$D collage verify <slug> --path <clone>              # name, SKILL.md sha256, required markers, git ref → reviewed | drift | incompatible
+$D collage enable <slug> --confirm                   # spends nothing; refused on drift/incompatible
+$D collage packet <slug>                             # Gate-1 inputs per scene (no metaphor invented)
+$D collage quote <slug> --scene s05 --image-credits N --video-credits N   # copy from maxfusion_quote_operations (free)
+$D collage gate <slug> --scene s05 --gate 1 --metaphor "…" --note "<user's approval>"   # only AFTER the user approved
+$D collage preflight <slug> --scene s05 --op image|video   # MUST exit 0 before EVERY paid MaxFusion call
+$D collage model <slug> [--approve-substitution --to gemini-omni-1.2-flash --note "…"]
+$D collage ingest <slug> --scene s05 --clip f.mp4 --model <id> --image-job … --video-job … --image-credits N --video-credits N
 ```
-Interface + binding contract: `reference/adapter-interface.md`. Any operation not declared `"paid": false` is
-treated as paid and blocked until the ledger shows the user's approval for that exact item.
+**Paid generation stays disabled until the user approves it:** each op needs its own ledger approval, Gate 1/2 records, the
+model decision (upstream's locked model is reported retired), and a passing `preflight`. `ingest` refuses clips without that trail.
+**Never run `cost approve`, `collage gate` or `collage model --approve-substitution` on your own: only after the user said so in this conversation.**
+Generic `argv` bindings (`skill` adapter) remain for CLI-style skills; the real skill does not use them.
 
 ## Cost ledger (production/cost-log.json)
 

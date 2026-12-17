@@ -185,21 +185,112 @@ if [[ $QUICK -eq 0 ]]; then
   refuse "render blocked while collage clips pending (no adapter)" $D render placeholder --formats 16:9
 fi
 
+step "REAL collage-broll-explainers (agent-mediated via MaxFusion MCP): contract, gates, ledger, format compatibility"
+RC="${COLLAGE_SKILL_DIR:-/home/user/megatroll222/vox-collage-broll}"; REAL=0
+if [[ -f "$RC/SKILL.md" ]] && grep -q '^name: collage-broll-explainers$' "$RC/SKILL.md"; then REAL=1; fi
+if [[ $REAL -eq 0 ]]; then
+  echo "  SKIPPED: upstream clone not found at $RC (set COLLAGE_SKILL_DIR). Everything in this section is UNVERIFIED in this run."
+else
+  R2="$T/synthetic-real"; cp -r "$SKILL/examples/synthetic-documentary" "$R2"
+  ok "init real-contract project" $D init synthetic-real
+  ok "collage verify --path (reviewed contract: SKILL.md sha256 + markers + git ref)" $D collage verify synthetic-real --path "$RC"
+  js "const c=require('$R2/production/director.config.json').collage.location;if(c.contract.status!=='reviewed'||c.contract.hasScripts||!/^[0-9a-f]{64}$/.test(c.skillMdSha256)||c.commit.indexOf('2e9b8a93')!==0)process.exit(1);console.log(c.branch+'@'+c.commit.slice(0,9))" && pass "contract 'reviewed', no scripts upstream (so no CLI to bind), commit recorded ($(tail -1 $LOG))" || fail "contract content"
+  # drift + incompatible detection on COPIES (the real clone is never touched)
+  mkdir -p "$T/drift/collage-broll-explainers" "$T/incompat/collage-broll-explainers"
+  cp "$RC/SKILL.md" "$T/drift/collage-broll-explainers/"; echo "extra upstream line" >> "$T/drift/collage-broll-explainers/SKILL.md"
+  sed 's/maxfusion_generate_video/other_tool/g' "$RC/SKILL.md" > "$T/incompat/collage-broll-explainers/SKILL.md"
+  cp -r "$R2" "$T/synthetic-drift"
+  ok "verify a drifted copy" $D collage verify synthetic-drift --path "$T/drift/collage-broll-explainers"
+  refuse "enable refused on upstream drift (needs re-review)" $D collage enable synthetic-drift --confirm
+  ok "verify an incompatible copy" $D collage verify synthetic-drift --path "$T/incompat/collage-broll-explainers"
+  js "if(require('$T/synthetic-drift/production/director.config.json').collage.location.contract.status!=='incompatible')process.exit(1)" && pass "missing tool marker → 'incompatible'" || fail "incompatible detection"
+  refuse "enable refused without --confirm" $D collage enable synthetic-real
+  ok "enable (contract reviewed + --confirm; spends nothing)" $D collage enable synthetic-real --confirm
+  ok "status: enabled agent-mediated" bash -c "$D collage status synthetic-real | grep -q '\"state\": \"enabled\"'"
+  ok "protect snapshot locks BOTH skills" $D protect snapshot synthetic-real
+  js "const l=require('$R2/production/protection/lock.json').skills;const c=l['collage-broll-explainers'];if(!l['motion-graphics']||!c||!/^[0-9a-f]{64}$/.test(c.treeSha256)||c.git.lastCommitTouchingSkill.indexOf('2e9b8a93')!==0)process.exit(1)" && pass "lock holds SHA-256 tree + Git commit for motion-graphics and collage-broll-explainers" || fail "two-skill lock"
+  ok "synthetic VO + analyze + build" bash -c "$D synth-vo synthetic-real && $D analyze synthetic-real && $D build synthetic-real"
+  ok "packet: Gate-1 inputs, no invented metaphor" bash -c "$D collage packet synthetic-real >$T/packet.json && node -e \"const p=require('$T/packet.json');if(p.length!==2||p.some(x=>'metaphor' in x))process.exit(1);if(p.find(x=>x.sceneId==='s05').fit!=='fits')process.exit(1)\""
+  refuse "agent-mode generate does not pretend to generate" bash -c "$D collage generate synthetic-real | grep -q 'ingested'"
+  # approval chain (SIMULATED user decisions inside a scratch project; no MaxFusion call is made anywhere)
+  refuse "preflight image blocked: Gate 1 not approved" $D collage preflight synthetic-real --scene s05 --op image
+  refuse "speech op refused (director owns the VO)" $D collage preflight synthetic-real --scene s05 --op speech
+  ok "quote recorded (values as an agent would copy from maxfusion_quote_operations)" $D collage quote synthetic-real --scene s05 --image-credits 15 --video-credits 30
+  ok "gate 1 recorded" $D collage gate synthetic-real --scene s05 --gate 1 --metaphor "TEST metaphor" --note "simulated user approval (test)"
+  refuse "preflight image blocked: ledger item not approved" $D collage preflight synthetic-real --scene s05 --op image
+  refuse "approve refused above budget 0" $D cost approve synthetic-real --id collage-s05-image --note t
+  ok "budget + approve image" bash -c "$D cost budget synthetic-real --limit 45 --note t && $D cost approve synthetic-real --id collage-s05-image --note t"
+  ok "preflight image passes with exact tool args" bash -c "$D collage preflight synthetic-real --scene s05 --op image | grep -q 'maxfusion_generate_image'"
+  refuse "preflight video blocked: Gate 2 not approved" $D collage preflight synthetic-real --scene s05 --op video
+  ffmpeg -v error -y -f lavfi -i color=c=0xb54d1c:s=720x1280 -frames:v 1 "$T/still.png"
+  ok "gate 2 (still hash recorded)" $D collage gate synthetic-real --scene s05 --gate 2 --still "$T/still.png" --note "simulated"
+  ok "approve video" $D cost approve synthetic-real --id collage-s05-video --note t
+  refuse "preflight video blocked: upstream model retired, no user decision" $D collage preflight synthetic-real --scene s05 --op video
+  refuse "model substitution refused without a note" $D collage model synthetic-real --approve-substitution --to gemini-omni-1.2-flash
+  ok "user substitution recorded" $D collage model synthetic-real --approve-substitution --to gemini-omni-1.2-flash --note "simulated user decision"
+  ok "preflight video passes (substituted model reported)" bash -c "$D collage preflight synthetic-real --scene s05 --op video | grep -q gemini-omni-1.2-flash"
+  echo x >> "$T/still.png"; refuse "preflight video blocked: approved still changed" $D collage preflight synthetic-real --scene s05 --op video
+  ok "re-quote with a changed video price" bash -c "$D collage quote synthetic-real --scene s05 --image-credits 15 --video-credits 31"
+  refuse "video approval stale after the price changed (hash-bound)" $D cost gate synthetic-real --id collage-s05-video
+  ok "unchanged image quote keeps its approval" $D cost gate synthetic-real --id collage-s05-image
+  # ingest
+  refuse "real ingest refused without Gate approvals (s06)" $D collage ingest synthetic-real --scene s06 --clip "$RC/examples/snowball.mp4" --model gemini-omni-flash
+  refuse "real ingest refused: gate/ledger stale for s05" $D collage ingest synthetic-real --scene s05 --clip "$RC/examples/candles.mp4" --model gemini-omni-1.2-flash
+  ffmpeg -v error -y -f lavfi -i color=c=gray:s=1280x720:r=30:d=5 -c:v libx264 -pix_fmt yuv420p "$T/wide.mp4"
+  refuse "clip violating the skill's delivery spec (16:9) rejected" $D collage ingest synthetic-real --scene s05 --clip "$T/wide.mp4" --fixture
+  ok "FIXTURE ingest: real upstream example output (s05)" $D collage ingest synthetic-real --scene s05 --clip "$RC/examples/candles.mp4" --fixture
+  ok "FIXTURE ingest: real upstream example output (s06)" $D collage ingest synthetic-real --scene s06 --clip "$RC/examples/snowball.mp4" --fixture
+  js "const r=require('$R2/production/collage/results.json');for(const k of ['s05','s06']){const x=r[k];if(!x.fixture||x.spec.audioStreams!==0||x.spec.size!=='720x1280'||x.spec.fps!==24||x.droppedAudio&&0)process.exit(1)}console.log('ok')" && pass "ingested: fixture-flagged, 720x1280 24fps, audio stripped by the skill's own step" || fail "ingest record"
+  [[ "$(sha256sum "$RC/examples/candles.mp4" | cut -d' ' -f1)" == "$(sha256sum "$R2/broll/collage/s05/final-5s.mp4" | cut -d' ' -f1)" ]] && pass "original kept byte-identical (read-only copy)" || fail "original altered"
+  ok "no spend recorded anywhere" bash -c "$D cost status synthetic-real | grep -q '\"spent\": 0'"
+  ok "ledger chain intact" $D cost verify synthetic-real
+  # format compatibility of real-format clips with the assembler
+  cat > "$T/conform.mjs" <<JS
+import * as C from '$HERE/lib/collage-contract.mjs';
+const clip='$R2/broll/collage/s05/final-5s-noaudio.mp4'; const bad=[];
+for (const [n,W,H,al,exp] of [['16x9c',1920,1080,'center',[656,0,608,1080]],['16x9r',1920,1080,'right',[1312,0,608,1080]],['9x16',1080,1920,'center',[0,0,1080,1920]],['1x1',1080,1080,'center',[236,0,608,1080]]]) {
+  const r=C.conform({clip,out:'$T/cf_'+n+'.mp4',W,H,fps:30,dur:7,align:al}); const i=C.probeClip('$T/cf_'+n+'.mp4');
+  if(i.width!==W||i.height!==H||Math.abs(i.fps-30)>0.01||Math.abs(i.seconds-7)>0.1||i.audioStreams!==1) bad.push(n+' media '+JSON.stringify(i));
+  if(JSON.stringify(r.placedAt)!==JSON.stringify(exp)) bad.push(n+' placement '+r.placedAt);
+  if(r.heldSeconds!==2) bad.push(n+' hold');
+}
+const s=C.conform({clip,out:'$T/cf_short.mp4',W:1920,H:1080,fps:30,dur:3.5}); if(s.truncatedSeconds!==1.5) bad.push('truncation not reported');
+if(bad.length){console.log(bad.join('\n'));process.exit(1)}
+JS
+  ok "conform to 16:9 / 9:16 / 1:1 keeps the whole 9:16 composition (contain, fps, silent track, hold, truncation reported)" node "$T/conform.mjs"
+  # whole-composition proof: the hand/candles stay inside the placed rectangle; the pad is flat paper colour
+  ffmpeg -v error -y -ss 4.5 -i "$T/cf_16x9c.mp4" -frames:v 1 "$T/cf.png"
+  js "const {spawnSync}=require('child_process');const px=(x,y)=>[...spawnSync('ffmpeg',['-v','error','-i','$T/cf.png','-vf','crop=1:1:'+x+':'+y+',format=rgb24','-f','rawvideo','-']).stdout];const a=px(100,500),b=px(1820,500);if(a.some((v,i)=>Math.abs(v-b[i])>6)||a[0]<120)process.exit(1);console.log(a+' | '+b)" && pass "padding is a uniform paper colour on both sides ($(tail -1 $LOG))" || fail "padding uniformity"
+  if [[ $QUICK -eq 0 ]]; then
+    ok "preview" $D preview synthetic-real
+    ok "approve plan + render (simulated user approvals)" bash -c "$D approve plan synthetic-real --note 'verification (synthetic)' && $D approve render synthetic-real --note 'verification (synthetic)'"
+    ok "render + assemble with real-format collage clips" $D render synthetic-real --format 16:9
+    FINAL="$(ls "$R2"/edit/final/*_director*FIXTURE-COLLAGE.mp4 2>/dev/null | head -1)"
+    [[ -n "$FINAL" ]] && pass "final labelled FIXTURE-COLLAGE: $(basename "$FINAL")" || fail "final not labelled"
+    js "const m=require('$R2/production/delivery/manifest.json');const o=m.outputs[0];if(Math.abs(o.driftSeconds)>0.1||o.fixtureCollage.length!==2||o.collageConform.length!==2||!m.upstream['collage-broll-explainers'].commit.startsWith('2e9b8a93')||m.cost.spent!==0||!m.unverified.some(x=>x.includes('REAL collage generation')))process.exit(1);console.log('drift '+o.driftSeconds)" && pass "manifest: fixtures flagged, conform recorded, both upstream commits, spend 0, 'no real generation' listed ($(tail -1 $LOG))" || fail "manifest"
+    ok "final decodes, 1080p, 48k AAC" bash -c "ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate -of csv=p=0 '$FINAL' | tr '\n' ' ' | grep -q 'h264,1920,1080.*aac' && ffmpeg -v error -i '$FINAL' -f null -"
+    ok "protect verify after render (both skills unchanged)" $D protect verify synthetic-real
+  fi
+  [[ "$(git -C "$RC" status --porcelain | wc -l)" == "0" ]] && pass "upstream clone untouched (clean working tree)" || fail "upstream clone modified"
+fi
+
 step "protection and credit policy"
 ok "protect verify still clean after the whole run" $D protect verify synthetic-copper
 AFTER_MG="$(treehash "$MGSKILL")"; AFTER_STATUS="$(git -C "$ROOT" status --porcelain -- .claude/skills/motion-graphics | wc -l)"
 [[ "$BEFORE_MG" == "$AFTER_MG" && "$BEFORE_STATUS" == "$AFTER_STATUS" ]] && pass "motion-graphics byte-identical before/after ($AFTER_MG)" || fail "motion-graphics changed!"
-if grep -rInE "\bfetch\(|axios|https?\.request\(|XMLHttpRequest|higgsfield|maxfusion|generate_image|generate_video" "$HERE" "$SKILL/adapters" --include=*.mjs 2>/dev/null | grep -v "verify.sh" | grep -q .; then fail "network/paid-service reference found in director code"; else pass "no network or paid-service client in director code"; fi
+if grep -rInE "\bfetch\(|axios|https?\.request\(|XMLHttpRequest|net\.connect|WebSocket" "$HERE" "$SKILL/adapters" --include=*.mjs 2>/dev/null | grep -q .; then fail "network client found in director code"; else pass "no network client anywhere in director code"; fi
+if grep -rInE "higgsfield|maxfusion|generate_image|generate_video" "$HERE" "$SKILL/adapters" --include=*.mjs 2>/dev/null | grep -vE "collage-agent.mjs|collage-contract.mjs|agent-adapter.mjs" | grep -q .; then fail "paid-service name outside the agent-mediated collage files"; else pass "paid-service names appear only as instruction text in the agent-mediated collage files (no client)"; fi
 [[ -z "$(git -C "$ROOT" status --porcelain -- .claude/skills/collage-broll-explainers 2>/dev/null)" && ! -e "$ROOT/.claude/skills/collage-broll-explainers" ]] && pass "no collage-broll-explainers files created or touched" || fail "collage skill path touched"
 
 printf '\n\033[1mResult: %d passed, %d failed\033[0m\n' "$PASS" "$FAIL"
 cat <<MSG
 
-UNVERIFIED (requires the real collage-broll-explainers skill; collage found in this environment: ${COLLAGE_FOUND}):
-  - its location/branch/repository, commands, arguments, output formats, folder layout
-  - real collage generation / collection, real costs, clip size/fps/audio
-  - assembly and 'both' overlays with REAL collage footage (tested only with MOCK clips and a test double)
-  - its backups (none discovered)
+UNVERIFIED in this run:
+  - REAL generation: no maxfusion_generate_image / maxfusion_generate_video / upload call was made (credits are never spent here)
+  - real-generated clips: tests use the upstream repo's own example MP4s (real outputs of the real skill) as FIXTURES, labelled FIXTURE-COLLAGE
+  - the MaxFusion connector's behaviour at generation time (job polling, asset URLs, upload sessions); only read-only calls were made
+  - the upstream video model gemini-omni-flash is reported RETIRED by the connector; substitution needs the user's explicit decision
+  - $( [[ ${REAL:-0} -eq 1 ]] && echo "upstream clone was found and used" || echo "UPSTREAM CLONE NOT FOUND: the whole real-contract section was skipped" )
 See reference/verification-status.md
 MSG
 [[ $KEEP -eq 1 ]] && echo "outputs kept in $T" || rm -rf "$T"

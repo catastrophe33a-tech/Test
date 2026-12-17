@@ -1,0 +1,47 @@
+{
+  "_readme": "Provenance and reviewed contract of the REAL collage-broll-explainers skill. Everything below was read from its SKILL.md at the recorded commit; nothing is inferred. The skill is NOT vendored here and is never modified. If the upstream SKILL.md hash differs from `reviewed.skillMdSha256`, the adapter reports contract DRIFT and refuses to enable until a person re-reviews and updates this file.",
+  "name": "collage-broll-explainers",
+  "upstream": {
+    "repo": "https://github.com/MegaTroll222/VOX-COLLAGE-BROLL",
+    "note": "English adaptation (Claude Code + MaxFusion MCP) of gbro-collage-broll by pyang5166; MIT, both copyright notices retained upstream.",
+    "license": "MIT",
+    "licenseSha256": "f18f1ee8d130e6a385cb091eb3907179174cd84ea05fbd0ea90b9cb216671720"
+  },
+  "reviewed": {
+    "branch": "main",
+    "commit": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+    "skillMdSha256": "5272b49c6581b1677b9f65d3eb2aa912825c1247395074bce7ff6ee845ac0124",
+    "reviewedOn": "2026-12-17"
+  },
+  "kind": "agent-mediated",
+  "kindWhy": "SKILL.md contains no scripts or CLI. Its operations are MaxFusion MCP tool calls made by the agent, plus ffmpeg commands. Node code cannot call MCP tools, so the director records gates and costs, preflights each paid call, and ingests the resulting files.",
+  "requiredMarkers": [
+    "name: collage-broll-explainers", "maxfusion_generate_image", "maxfusion_generate_video", "maxfusion_upload_asset",
+    "maxfusion_create_project", "maxfusion_get_job", "ref_image_file_ids", "video_model: gemini-omni-flash",
+    "aspect_ratio: 9_16", "resolution: 720p", "duration: 5", "Gate 1: Metaphor confirmation", "Gate 2: Still-frame confirmation",
+    "Gate 3: Video generation", "-map 0:v:0 -c:v copy -an"
+  ],
+  "operations": {
+    "gate1": {"tool": null, "paid": false, "what": "propose visual metaphors only; user replies approved / revision notes"},
+    "image": {"tool": "maxfusion_generate_image", "paid": true, "args": {"aspect_ratio": "9_16", "quality": "high"}, "needs": ["gate1"]},
+    "frames": {"tool": "ffmpeg (local)", "paid": false, "what": "last-frame 1080x1920 normalise + empty first frame in background_hex"},
+    "upload": {"tool": "maxfusion_upload_asset", "paid": "unknown", "args": {"purpose": "image_reference"}, "needs": ["gate2"]},
+    "video": {"tool": "maxfusion_generate_video", "paid": true, "args": {"duration": 5, "aspect_ratio": "9_16", "resolution": "720p", "ref_image_file_ids": "[first, last]"}, "needs": ["gate1", "gate2"], "modelLockedUpstream": "gemini-omni-flash"},
+    "qa": {"tool": "ffmpeg/ffprobe (local)", "paid": false},
+    "strip-audio": {"tool": "ffmpeg (local)", "paid": false, "cmd": "-map 0:v:0 -c:v copy -an"},
+    "speech": {"tool": "maxfusion_generate_speech", "paid": true, "directorStatus": "NOT USED: the director supplies narration/VO for the whole documentary"}
+  },
+  "delivery": {
+    "container": "mp4", "videoCodec": "h264", "width": 720, "height": 1280, "seconds": 5, "audio": "none (silent) by default",
+    "observedInUpstreamExamples": {"fps": 24, "audioInVoicedExamples": "aac 44100 Hz"}
+  },
+  "modelStatus": {
+    "lockedUpstream": "gemini-omni-flash",
+    "checkedAt": "2026-12-17",
+    "connectorSays": "retired — use Gemini Omni Flash 1.2 (id: gemini-omni-1.2-flash)",
+    "substitute": "gemini-omni-1.2-flash",
+    "substituteSupports": {"aspect_ratios": ["9_16", "16_9"], "durations_seconds": "3-15", "resolutions": ["360p", "720p", "1080p", "4K"], "modes": ["frames", "ingredients", "video_edit"], "maxReferenceImages": 6},
+    "quote720p5s": {"credits": 30, "image": {"credits": 15, "label": "gpt-image-2 high 2K, 1 image"}},
+    "substitutionNeedsExplicitUserApproval": true
+  }
+}
