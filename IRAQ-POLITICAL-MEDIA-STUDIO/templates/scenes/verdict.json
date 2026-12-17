@@ -1,0 +1,12 @@
+{
+  "id": "sNN-verdict",
+  "type": "verdict",
+  "duration": 6,
+  "claim": "c1",
+  "props": {
+    "claim": "",
+    "verdict": "false",
+    "explanation": "",
+    "source": ""
+  }
+}

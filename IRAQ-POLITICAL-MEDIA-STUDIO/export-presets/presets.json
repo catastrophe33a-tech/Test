@@ -1,0 +1,54 @@
+{
+  "_readme": "Platform export presets applied by `ipms export <slug> --preset <id>` to edit/final/master.mp4. All values are local FFmpeg settings. Platform limits change: re-check each platform's current upload specs periodically and update here. safeArea = px on 1080x1920 covered by platform UI (used by preview --guides).",
+  "presets": {
+    "instagram-reels": {
+      "label": "Instagram Reels",
+      "width": 1080, "height": 1920, "fps": 30,
+      "video": {"codec": "libx264", "profile": "high", "level": "4.1", "crf": 18, "maxrate": "8M", "bufsize": "16M", "pixFmt": "yuv420p", "gop": 60},
+      "audio": {"codec": "aac", "bitrate": "192k", "sampleRate": 48000, "channels": 2},
+      "loudness": {"I": -14, "TP": -1.5, "LRA": 11},
+      "maxDuration": 180,
+      "container": "mp4",
+      "faststart": true,
+      "safeArea": {"top": 220, "bottom": 420, "left": 60, "right": 140},
+      "cover": {"at": "first-scene-mid", "width": 1080, "height": 1920, "note": "Profile grid shows the centre 1080x1440 (3:4) crop; keep the cover title inside it."}
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "width": 1080, "height": 1920, "fps": 30,
+      "video": {"codec": "libx264", "profile": "high", "level": "4.1", "crf": 19, "maxrate": "6M", "bufsize": "12M", "pixFmt": "yuv420p", "gop": 60},
+      "audio": {"codec": "aac", "bitrate": "192k", "sampleRate": 48000, "channels": 2},
+      "loudness": {"I": -14, "TP": -1.5, "LRA": 11},
+      "maxDuration": 600,
+      "container": "mp4",
+      "faststart": true,
+      "safeArea": {"top": 160, "bottom": 480, "left": 60, "right": 150},
+      "cover": {"at": "first-scene-mid", "width": 1080, "height": 1920}
+    },
+    "youtube-shorts": {
+      "label": "YouTube Shorts",
+      "width": 1080, "height": 1920, "fps": 30,
+      "video": {"codec": "libx264", "profile": "high", "level": "4.2", "crf": 17, "maxrate": "12M", "bufsize": "24M", "pixFmt": "yuv420p", "gop": 15},
+      "audio": {"codec": "aac", "bitrate": "256k", "sampleRate": 48000, "channels": 2},
+      "loudness": {"I": -14, "TP": -1, "LRA": 11},
+      "maxDuration": 180,
+      "container": "mp4",
+      "faststart": true,
+      "safeArea": {"top": 200, "bottom": 400, "left": 60, "right": 160},
+      "cover": null
+    },
+    "review-proxy": {
+      "label": "Review proxy (WhatsApp/Telegram for editors)",
+      "width": 540, "height": 960, "fps": 30,
+      "video": {"codec": "libx264", "profile": "main", "level": "3.1", "crf": 28, "maxrate": "1.5M", "bufsize": "3M", "pixFmt": "yuv420p", "gop": 60},
+      "audio": {"codec": "aac", "bitrate": "96k", "sampleRate": 48000, "channels": 2},
+      "loudness": {"I": -16, "TP": -1.5, "LRA": 11},
+      "maxDuration": 600,
+      "container": "mp4",
+      "faststart": true,
+      "safeArea": null,
+      "cover": null,
+      "watermark": "مسودة للمراجعة"
+    }
+  }
+}

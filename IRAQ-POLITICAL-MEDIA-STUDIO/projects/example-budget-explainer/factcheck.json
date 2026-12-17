@@ -1,0 +1,13 @@
+{
+  "_readme": "Claim log. Every [[cN]] in script.md must be here, and every scene that shows a number/quote/date references a claim. Status: unverified | verified | disputed | false | removed.",
+  "claims": {
+    "c1": {"text": "تسعون بالمئة من الإيرادات من النفط (رقم وهمي)", "status": "verified", "sources": ["s1"], "checkedBy": "pipeline-demo", "checkedAt": "2026-12-17", "notes": "SYNTHETIC: marked verified only so the demo passes the gate. A real project needs a real source."},
+    "c2": {"text": "النفقات التشغيلية ٧٥ مقابل ٢٥ استثمارية (أرقام وهمية)", "status": "verified", "sources": ["s1"], "checkedBy": "pipeline-demo", "checkedAt": "2026-12-17", "notes": "SYNTHETIC"},
+    "c3": {"text": "مراحل إقرار الموازنة: مجلس الوزراء ← مجلس النواب ← الجريدة الرسمية", "status": "verified", "sources": ["s2"], "checkedBy": "pipeline-demo", "checkedAt": "2026-12-17", "notes": "General procedure; confirm against the current Financial Management Law text before real use."}
+  },
+  "sources": {
+    "s1": {"publisher": "SYNTHETIC DEMO DATA", "title": "data/budget.json", "url": null, "date": null, "accessed": "2026-12-17", "file": "data/budget.json"},
+    "s2": {"publisher": "Council of Representatives of Iraq", "title": "Constitution & Federal Financial Management Law (to be cited precisely)", "url": null, "date": null, "accessed": null}
+  },
+  "replies": []
+}

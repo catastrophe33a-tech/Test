@@ -1,0 +1,17 @@
+{
+  "id": "sNN-stat",
+  "type": "stat",
+  "duration": 4.5,
+  "claim": "c1",
+  "props": {
+    "label": "العنوان",
+    "value": 0,
+    "decimals": 0,
+    "prefix": "",
+    "suffix": "٪",
+    "caption": "",
+    "delta": 0,
+    "deltaLabel": "",
+    "source": "المصدر"
+  }
+}

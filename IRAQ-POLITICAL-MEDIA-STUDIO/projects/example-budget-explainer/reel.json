@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "title": "مثال: كيف تُقرأ الموازنة؟",
+    "slug": "example-budget-explainer",
+    "template": "data-story-40s",
+    "label": "explainer",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": true,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 4,
+      "vo": "هل تعرف كم تنفق الدولة فعلاً، ومن أين يأتي المال؟",
+      "props": {
+        "kicker": "الموازنة ببساطة",
+        "text": "من أين يأتي *المال*؟",
+        "sub": "قراءة في أرقام الموازنة — مثال تجريبي"
+      }
+    },
+    {
+      "id": "s02-stat",
+      "type": "stat",
+      "duration": 4.5,
+      "claim": "c1",
+      "vo": "في هذا المثال الوهمي، يأتي تسعون بالمئة من الإيرادات من النفط.",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "حصة النفط من الإيرادات",
+        "value": 90,
+        "suffix": "٪",
+        "caption": "رقم وهمي لاختبار القالب",
+        "source": "بيانات تجريبية (data/budget.json)",
+        "dataRef": "data/budget.json#oilShareOfRevenue"
+      }
+    },
+    {
+      "id": "s03-bars",
+      "type": "bars",
+      "duration": 5,
+      "claim": "c2",
+      "vo": "النفقات التشغيلية أكبر بكثير من الاستثمارية في أرقامنا التجريبية.",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "أين يذهب الإنفاق؟",
+        "unit": "نسبة مئوية من إجمالي النفقات (مثال)",
+        "dataRef": "data/budget.json#spending",
+        "source": "بيانات تجريبية (data/budget.json)"
+      }
+    },
+    {
+      "id": "s04-broll",
+      "type": "broll",
+      "duration": 4,
+      "vo": "وتتوزع المشاريع بين المحافظات.",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "brief": "مفهوم: ميزان يميل بين برميل نفط وأكياس مشاريع",
+        "illustrative": true,
+        "overlay": {
+          "kicker": "توزيع المشاريع",
+          "text": "بين المركز والمحافظات"
+        }
+      },
+      "collage": {
+        "intent": "Budget weight leaning toward oil revenue: a balance scale tipping",
+        "status": "pending-gate1"
+      }
+    },
+    {
+      "id": "s05-map",
+      "type": "map",
+      "duration": 5,
+      "vo": "وتتوزع المشاريع بين بغداد والبصرة وأربيل والموصل.",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "أين تُنفَّذ المشاريع؟",
+        "pins": [
+          {
+            "label": "بغداد",
+            "lon": 44.3661,
+            "lat": 33.3152,
+            "at": 0.8
+          },
+          {
+            "label": "البصرة",
+            "lon": 47.7804,
+            "lat": 30.5085,
+            "at": 1.1
+          },
+          {
+            "label": "أربيل",
+            "lon": 44.0092,
+            "lat": 36.1911,
+            "at": 1.4,
+            "labelSide": "right"
+          },
+          {
+            "label": "الموصل",
+            "lon": 43.1189,
+            "lat": 36.3456,
+            "at": 1.7
+          }
+        ],
+        "source": "إحداثيات المدن: Natural Earth"
+      }
+    },
+    {
+      "id": "s06-timeline",
+      "type": "timeline",
+      "duration": 5.5,
+      "claim": "c3",
+      "vo": "يُعدّ مجلس الوزراء المشروع، ثم يصوّت عليه مجلس النواب، ثم يُنشر في الجريدة الرسمية.",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "رحلة الموازنة",
+        "events": [
+          {
+            "date": "الخطوة ١",
+            "label": "مجلس الوزراء يُعدّ المشروع"
+          },
+          {
+            "date": "الخطوة ٢",
+            "label": "مجلس النواب يناقش ويصوّت",
+            "highlight": true
+          },
+          {
+            "date": "الخطوة ٣",
+            "label": "النشر في الجريدة الرسمية"
+          }
+        ],
+        "source": "الإجراءات العامة — تُراجَع مع نص القانون"
+      }
+    },
+    {
+      "id": "s07-cta",
+      "type": "cta",
+      "duration": 3.5,
+      "vo": "تابعنا لنقرأ الأرقام الحقيقية معاً، والمصادر دائماً في الوصف.",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {}
+    }
+  ]
+}

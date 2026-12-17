@@ -64,8 +64,10 @@ export function tokenizeEmphasis(text) {
     let w = raw;
     const open = w.startsWith('*');
     if (open) { emph = true; w = w.slice(1); }
-    const close = w.endsWith('*');
-    if (close) w = w.slice(0, -1);
+    // closing marker may be followed by punctuation: *المال*؟
+    const m = /^(.*)\*([؟?!.,،؛:»”)]*)$/.exec(w);
+    const close = !!m;
+    if (m) w = m[1] + m[2];
     words.push({text: w, emphasis: emph});
     if (close) emph = false;
   }

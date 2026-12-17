@@ -1,0 +1,100 @@
+{
+  "_template": {
+    "id": "quote-reaction-30s",
+    "description": "A statement by an official, its context and the record. ~28-30 s. Label: analysis.",
+    "version": "1.0.0"
+  },
+  "meta": {
+    "title": "TODO",
+    "slug": "",
+    "template": "quote-reaction-30s",
+    "label": "analysis",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": false,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 3,
+      "vo": "TODO",
+      "props": {
+        "kicker": "TODO",
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s02-quote",
+      "type": "quote",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO",
+        "speaker": "TODO",
+        "role": "TODO",
+        "date": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s03-context",
+      "type": "timeline",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c2",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "السياق",
+        "events": [
+          {
+            "date": "TODO",
+            "label": "TODO"
+          },
+          {
+            "date": "TODO",
+            "label": "TODO"
+          }
+        ],
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s04-record",
+      "type": "stat",
+      "duration": 6,
+      "vo": "TODO",
+      "claim": "c3",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "TODO",
+        "value": 0,
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s05-cta",
+      "type": "cta",
+      "duration": 3.5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {}
+    }
+  ]
+}

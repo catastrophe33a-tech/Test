@@ -1,0 +1,4 @@
+{
+  "_readme": "Asset catalogue. Add files ONLY with `ipms library add <file> --kind … --licence … [--credit …]` so licence, credit and sha256 are recorded. `ipms library use <id> <slug>` copies an asset into a project and writes the credit into the project's credits.json.",
+  "assets": []
+}

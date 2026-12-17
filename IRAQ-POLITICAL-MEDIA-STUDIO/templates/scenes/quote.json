@@ -1,0 +1,13 @@
+{
+  "id": "sNN-quote",
+  "type": "quote",
+  "duration": 6,
+  "claim": "c1",
+  "props": {
+    "text": "",
+    "speaker": "",
+    "role": "",
+    "date": "",
+    "source": ""
+  }
+}

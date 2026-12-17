@@ -1,0 +1,20 @@
+{
+  "_readme": "Studio-wide settings. Brand look lives in brand/tokens.json; platform specs in export-presets/presets.json.",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "format": "9:16"},
+  "master": {"codec": "h264", "crf": 18, "pixFmt": "yuv420p", "audio": "aac 48 kHz stereo", "loudness": {"I": -14, "TP": -1.5, "LRA": 11}},
+  "credits": {
+    "paidGeneration": false,
+    "_policy": "The studio contains no client for any paid generation API (MaxFusion, Higgsfield or other) and never spends credits. Paid collage B-roll is produced only through the collage-broll-explainers skill's three user gates, with the user's explicit approval of each step and its quoted cost, tracked in documentary-production-director's cost ledger. Changing this flag does not add any generation capability; it only changes the wording of collage briefs."
+  },
+  "skills": {
+    "_readme": "Where the integrated skills were found when the studio was built (2026-12-17). `ipms skills` re-checks live; these are hints, not requirements.",
+    "motion-graphics": {"repoPath": ".claude/skills/motion-graphics", "knownRef": "origin/claude/zen-cannon-x5tos0"},
+    "documentary-production-director": {"repoPath": ".claude/skills/documentary-production-director", "knownRef": "origin/claude/zen-cannon-x5tos0"},
+    "collage-broll-explainers": {"repoPath": ".claude/skills/collage-broll-explainers", "knownRef": "origin/claude/optimistic-bell-ompzkq"}
+  },
+  "gates": {
+    "finalRenderRequires": ["script", "factcheck", "storyboard"],
+    "exportRequiresFinalMaster": true,
+    "refuseSyntheticExport": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_synthetic": true,
+  "_note": "INVENTED numbers for the pipeline demo. Replace with figures from the budget law text and Ministry of Finance tables, and register them in factcheck.json.",
+  "oilShareOfRevenue": 90,
+  "spending": [
+    {"label": "النفقات التشغيلية (مثال)", "value": 75},
+    {"label": "النفقات الاستثمارية (مثال)", "value": 25}
+  ]
+}

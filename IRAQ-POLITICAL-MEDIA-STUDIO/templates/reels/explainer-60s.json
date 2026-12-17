@@ -1,0 +1,190 @@
+{
+  "_template": {
+    "id": "explainer-60s",
+    "description": "Parliament/governance explainer: hook, context, 3 beats, map or timeline, takeaway, CTA. ~55-60 s.",
+    "version": "1.0.0"
+  },
+  "meta": {
+    "title": "TODO",
+    "slug": "",
+    "template": "explainer-60s",
+    "label": "explainer",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": false,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 3.5,
+      "vo": "TODO",
+      "props": {
+        "kicker": "TODO",
+        "text": "TODO *TODO*؟"
+      }
+    },
+    {
+      "id": "s02-context",
+      "type": "headline",
+      "duration": 5,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s03-broll",
+      "type": "broll",
+      "duration": 5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "brief": "TODO",
+        "illustrative": true
+      },
+      "collage": {
+        "intent": "TODO",
+        "status": "pending-gate1"
+      }
+    },
+    {
+      "id": "s04-stat",
+      "type": "stat",
+      "duration": 5,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "TODO",
+        "value": 0,
+        "suffix": "",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s05-document",
+      "type": "document",
+      "duration": 6,
+      "vo": "TODO",
+      "claim": "c2",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "header": "TODO",
+        "paragraphs": [
+          "TODO"
+        ],
+        "highlight": {
+          "text": "TODO",
+          "at": 1.5
+        },
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s06-timeline",
+      "type": "timeline",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c3",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "TODO",
+        "events": [
+          {
+            "date": "TODO",
+            "label": "TODO"
+          },
+          {
+            "date": "TODO",
+            "label": "TODO"
+          },
+          {
+            "date": "TODO",
+            "label": "TODO",
+            "highlight": true
+          }
+        ],
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s07-quote",
+      "type": "quote",
+      "duration": 6,
+      "vo": "TODO",
+      "claim": "c4",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO",
+        "speaker": "TODO",
+        "role": "TODO",
+        "date": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s08-broll",
+      "type": "broll",
+      "duration": 5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "brief": "TODO",
+        "illustrative": true
+      },
+      "collage": {
+        "intent": "TODO",
+        "status": "pending-gate1"
+      }
+    },
+    {
+      "id": "s09-takeaway",
+      "type": "headline",
+      "duration": 5,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO *TODO*"
+      }
+    },
+    {
+      "id": "s10-cta",
+      "type": "cta",
+      "duration": 3.5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {}
+    }
+  ]
+}

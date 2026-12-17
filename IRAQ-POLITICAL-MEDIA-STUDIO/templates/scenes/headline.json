@@ -1,0 +1,10 @@
+{
+  "id": "sNN-headline",
+  "type": "headline",
+  "duration": 4,
+  "props": {
+    "text": "جملة قصيرة مع *كلمة* مميّزة",
+    "style": "rise",
+    "source": ""
+  }
+}

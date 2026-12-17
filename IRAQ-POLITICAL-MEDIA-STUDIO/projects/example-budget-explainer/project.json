@@ -1,0 +1,13 @@
+{
+  "name": "example-budget-explainer",
+  "title": "مثال: كيف تُقرأ الموازنة؟ (بيانات وهمية)",
+  "studio": "IRAQ-POLITICAL-MEDIA-STUDIO",
+  "template": "data-story-40s",
+  "formats": ["9:16"],
+  "fps": 30,
+  "script": "script.md",
+  "synthetic": true,
+  "calendarEntry": "2027-01-02-economy",
+  "paths": {"assets": "assets", "broll": "broll", "audio": "audio", "data": "data", "motion": "motion", "edit": "edit"},
+  "notes": "EVERY NUMBER, DATE AND QUOTE IN THIS PROJECT IS INVENTED to demonstrate the pipeline. Do not publish. Real map geometry (Natural Earth) and real city coordinates only."
+}

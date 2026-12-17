@@ -1,0 +1,20 @@
+{
+  "id": "sNN-broll",
+  "type": "broll",
+  "duration": 5,
+  "props": {
+    "src": "broll/<file>.mp4",
+    "fit": "cover",
+    "brief": "",
+    "illustrative": true,
+    "credit": "",
+    "overlay": {
+      "kicker": "",
+      "text": ""
+    }
+  },
+  "collage": {
+    "intent": "",
+    "status": "pending-gate1"
+  }
+}

@@ -12,3 +12,7 @@ projects/*/edit/work/
 *.wav
 *.mp3
 !library/assets/**/.gitkeep
+# Library binaries live outside Git (catalog.json is tracked)
+library/assets/**/*
+!library/assets/**/
+!library/assets/**/.gitkeep

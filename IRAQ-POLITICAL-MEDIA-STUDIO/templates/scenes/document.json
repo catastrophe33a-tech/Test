@@ -1,0 +1,17 @@
+{
+  "id": "sNN-document",
+  "type": "document",
+  "duration": 6,
+  "claim": "c1",
+  "props": {
+    "header": "",
+    "paragraphs": [
+      ""
+    ],
+    "highlight": {
+      "text": "",
+      "at": 1.2
+    },
+    "source": ""
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sNN-map",
+  "type": "map",
+  "duration": 5,
+  "props": {
+    "title": "",
+    "highlight": [
+      "iran",
+      "syria",
+      "turkey",
+      "jordan",
+      "kuwait",
+      "saudi-arabia"
+    ],
+    "pins": [
+      {
+        "label": "بغداد",
+        "lon": 44.3661,
+        "lat": 33.3152
+      }
+    ],
+    "note": "الحدود تقريبية لأغراض التوضيح",
+    "source": "Natural Earth"
+  }
+}

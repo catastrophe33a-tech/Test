@@ -1,0 +1,128 @@
+{
+  "_template": {
+    "id": "fact-check-45s",
+    "description": "Fact-check: the claim, where it spread, what the record says, verdict, how to check yourself, CTA. ~40-45 s.",
+    "version": "1.0.0"
+  },
+  "meta": {
+    "title": "TODO",
+    "slug": "",
+    "template": "fact-check-45s",
+    "label": "factcheck",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": false,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 3.5,
+      "vo": "TODO",
+      "props": {
+        "kicker": "تحقّق",
+        "text": "هل *TODO*؟"
+      }
+    },
+    {
+      "id": "s02-claim",
+      "type": "quote",
+      "duration": 5,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO",
+        "speaker": "منشور متداول",
+        "date": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s03-document",
+      "type": "document",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c2",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "header": "TODO",
+        "paragraphs": [
+          "TODO"
+        ],
+        "highlight": {
+          "text": "TODO",
+          "at": 1.5
+        },
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s04-stat",
+      "type": "stat",
+      "duration": 5,
+      "vo": "TODO",
+      "claim": "c3",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "TODO",
+        "value": 0,
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s05-verdict",
+      "type": "verdict",
+      "duration": 6,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "claim": "TODO",
+        "verdict": "unproven",
+        "explanation": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s06-howto",
+      "type": "headline",
+      "duration": 6,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s07-cta",
+      "type": "cta",
+      "duration": 3.5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "sub": "رأيت خطأً؟ راسلنا وسنصحّح علناً"
+      }
+    }
+  ]
+}

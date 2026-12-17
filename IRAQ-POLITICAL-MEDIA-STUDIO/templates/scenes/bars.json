@@ -1,0 +1,23 @@
+{
+  "id": "sNN-bars",
+  "type": "bars",
+  "duration": 5,
+  "claim": "c1",
+  "props": {
+    "title": "",
+    "unit": "",
+    "data": [
+      {
+        "label": "أ",
+        "value": 1
+      },
+      {
+        "label": "ب",
+        "value": 2,
+        "highlight": true
+      }
+    ],
+    "sort": true,
+    "source": ""
+  }
+}
