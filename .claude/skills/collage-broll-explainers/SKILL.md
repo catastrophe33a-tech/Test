@@ -1,6 +1,6 @@
 ---
 name: collage-broll-explainers
-description: Turn a ~5-second voiceover line, opinion sentence, or abstract concept into a premium editorial halftone paper-collage B-roll clip — optionally with a fitted voiceover. Load this skill whenever the user says "collage b-roll", "paper collage b-roll", "halftone collage", "collage-style visuals", "collage explainer" (or the Chinese triggers 纸拼贴 b-roll / 半调拼贴 / 拼贴风格配画面), or wants a script line turned into a collage visual metaphor. Enforces a mandatory three-gate approval flow — propose visual metaphors only, generate color collage stills only after the user confirms, and only after the stills are confirmed generate the assemble-from-empty animation. Video model is gemini-omni-flash, locked — no other video model is ever used and the choice is never offered to the user.
+description: Turn a ~5-second voiceover line, opinion sentence, or abstract concept into a premium editorial halftone paper-collage B-roll clip — optionally with a fitted voiceover. Load this skill whenever the user says "collage b-roll", "paper collage b-roll", "halftone collage", "collage-style visuals", "collage explainer" (or the Chinese triggers 纸拼贴 b-roll / 半调拼贴 / 拼贴风格配画面), or wants a script line turned into a collage visual metaphor. Enforces a mandatory three-gate approval flow — propose visual metaphors only, generate color collage stills only after the user confirms, and only after the stills are confirmed generate the assemble-from-empty animation. Video model is gemini-omni-1.2-flash, locked — no other video model is ever used and the choice is never offered to the user.
 ---
 
 # Collage B-roll Explainers
@@ -53,10 +53,12 @@ If the user approves only some stills, only the approved items advance to Gate 3
 Once the stills are confirmed, generate immediately. The video model is locked:
 
 ```text
-video_model: gemini-omni-flash
+video_model: gemini-omni-1.2-flash
 ```
 
-No other video model is ever used. Do not offer a model choice, do not ask the user which model to use, do not fall back to anything else on failure — apply the repair playbook and re-run on gemini-omni-flash.
+No other video model is ever used. Do not offer a model choice, do not ask the user which model to use, do not fall back to anything else on failure — apply the repair playbook and re-run on gemini-omni-1.2-flash.
+
+(Compatibility note: the upstream skill named `gemini-omni-flash`, which MaxFusion no longer lists. `gemini-omni-1.2-flash` is its replacement and the only model this skill uses. If preflight finds it missing, blocked, or retired, stop and tell the user — never substitute another model.)
 
 ## Success criteria
 
@@ -275,13 +277,26 @@ No scene cuts, no camera movement, no zoom, no morphing, no new objects, no text
 
 Every prompt must state that Image 1 is the empty first frame and Image 2 is the confirmed completed last frame. The final composition must land on Image 2 — do not let the model redesign it. Carry any anti-lettering constraint from the still prompt (tick-marks-only dials, no Zzz) into the video prompt too.
 
+### 2b. Preflight validation (before any video generation)
+
+Run these free, read-only checks for the batch, and stop with a clear report to the user if any fails. Never work around a failure by changing the model.
+
+1. **Tool parameters** — load the `maxfusion_generate_video` schema and confirm it still accepts `video_model`, `ref_image_mode`, `start_frame_file_id`, `end_frame_file_id`, `duration`, `aspect_ratio`, `resolution`, `prompt` and `project_group_id`. If a field was renamed or removed, stop and tell the user.
+2. **Model availability** — call `maxfusion_list_video_models` and find `gemini-omni-1.2-flash`. It must be present, `blocked: false`, with no past `retires_at`. Confirm it has a `frames` mode whose `allowed_inputs` include both `start_frame` and `end_frame`; that `9_16` is in its aspect ratios; that `720p` is in its resolutions; and that 5 seconds is an allowed duration and within `end_frame_max_duration_seconds`. If 9:16, 5 s or 720p is not supported, stop and ask the user — do not pick other values silently. If the model is missing, blocked or retired, stop: do not fall back to any other model.
+3. **Frame uploads** — for every item, both uploads must have returned a 2xx from `upload.url`, and both `file_id`s must be recorded, non-empty, and different from each other. The start frame must be the empty color field built from `background_hex`, and the end frame the normalized confirmed still (both 1080x1920 PNG — check with ffprobe before uploading).
+4. **Cost and limits** — use the model's listed price for 720p × 5 s × the number of items, compare with the workspace balance from `maxfusion_get_me`, and tell the user the total. If the workspace is in demo mode, say when the next call can start.
+
+Write the preflight result to `<project>/omni-jobs.json` alongside the job records.
+
 ### 3. Submit the generation
 
-One `maxfusion_generate_video` call per item. The reference-image order carries the frame roles: the empty first frame is the FIRST id, the normalized last frame is the SECOND, matching "Image 1" / "Image 2" in the prompt.
+Run the preflight (step 2b) first. Then make one `maxfusion_generate_video` call per item in `frames` mode. The dedicated frame fields carry the frame roles: the empty first frame goes in `start_frame_file_id` ("Image 1" in the prompt) and the normalized last frame goes in `end_frame_file_id` ("Image 2" in the prompt). Do not pass the frames in `ref_image_file_ids`.
 
 ```text
-video_model: gemini-omni-flash
-ref_image_file_ids: [<first-frame file_id>, <last-frame file_id>]
+video_model: gemini-omni-1.2-flash
+ref_image_mode: frames
+start_frame_file_id: <first-frame file_id>
+end_frame_file_id: <last-frame file_id>
 prompt: <omni animation prompt>
 duration: 5
 aspect_ratio: 9_16
@@ -289,7 +304,7 @@ resolution: 720p
 project_group_id: <batch project id>
 ```
 
-Record the submitted jobs in `<project>/omni-jobs.json` (prompt, frame file_ids, job id, output path per item). Poll each job with `maxfusion_get_job` (`wait: 60`) until terminal, then download each finished video to `<item>/omni/run-v01/final-5s.mp4`. If an individual job fails, re-run only that job — never re-run items that already passed.
+Record the submitted jobs in `<project>/omni-jobs.json` (prompt, start/end frame file_ids, job id, output path per item). Poll each job with `maxfusion_get_job` (`wait: 60`) until terminal, then download each finished video to `<item>/omni/run-v01/final-5s.mp4`. If an individual job fails, re-run only that job — never re-run items that already passed.
 
 ### 4. Enforce silent delivery
 
@@ -338,7 +353,7 @@ Write the per-item QA verdicts — including the reasoning for any pass-with-not
 - Weak assembly feel: reduce the element count and rewrite the prompt as an explicit piece-by-piece slide-in / snap-into-place order
 - End-frame drift: strengthen "Image 2 is the exact completed last frame" and "End by holding the supplied completed composition"
 - Fake lettering appears (words, digits, Roman numerals on dials, "Zzz" on sleepers): go back and regenerate — a lettered still gets a new still; a lettered video on a clean still gets one video re-run with the explicit ban added to the prompt
-- One video fails: re-run only that job, on gemini-omni-flash, never by switching models
+- One video fails: re-run only that job, on gemini-omni-1.2-flash, never by switching models
 
 ## Phase 4: Voiceover (optional)
 
@@ -394,3 +409,7 @@ If a defect stems from Omni's fast-generation limits, say so plainly; only sugge
 ## Credits
 
 The visual language, three-gate flow, prompt templates, color semantics, and QA/repair playbook originate from [gbro-collage-broll](https://github.com/pyang5166/gbro-collage-broll) by [pyang5166](https://github.com/pyang5166), originally written in Chinese for Codex with local Gemini scripts. This version is an English adaptation for Claude Code + MaxFusion MCP, with an added voiceover-fitting stage.
+
+## Compatibility patch (local)
+
+This installed copy is patched for the current MaxFusion MCP; the unmodified upstream file is kept next to it as `SKILL.upstream.md`. Changes: the video model is `gemini-omni-1.2-flash` (upstream `gemini-omni-flash` is no longer listed); the first and last frames go in `start_frame_file_id` / `end_frame_file_id` with `ref_image_mode: frames` instead of `ref_image_file_ids`; and a preflight step (2b) checks the model, its parameters and the uploaded frames before any video is generated. The workflow, visual style, prompts and three approval gates are unchanged.
