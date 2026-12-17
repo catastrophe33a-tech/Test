@@ -1,0 +1,4 @@
+{"id": "s01-title", "type": "title", "duration": 4,
+ "camera": {"from": {"scale": 1.0}, "to": {"scale": 1.06}, "ease": "inOutSine"},
+ "sfx": [{"at": 0.25, "src": "impact", "gain": 0.5}],
+ "props": {"kicker": "Investigation", "title": "Two lines\nmax 26 chars", "subtitle": "One-sentence promise of the video", "letterbox": true, "serif": false, "align": "left"}}

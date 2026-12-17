@@ -1,0 +1,7 @@
+{
+  "meta": {"title": "Engine demo", "fps": 30, "format": "16:9", "theme": "editorial-dark"},
+  "scenes": [
+    {"id": "demo-title", "type": "title", "duration": 3, "props": {"kicker": "Motion graphics engine", "title": "Edit the JSON,\nnot the code", "subtitle": "Synthetic demo"}},
+    {"id": "demo-stat", "type": "stat", "duration": 3, "transition": {"type": "fade"}, "props": {"label": "Synthetic metric", "value": 1234, "suffix": "k"}}
+  ]
+}

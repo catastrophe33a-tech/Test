@@ -1,0 +1,4 @@
+{"id": "s06-line", "type": "line-chart", "duration": 7, "transition": {"type": "fade", "duration": 0.4},
+ "props": {"title": "Trend title", "subtitle": "Index, 2015 = 100", "unit": "", "drawAt": 0.6, "drawDur": 3.5,
+   "series": [{"name": "Series A", "points": [[2015, 100], [2018, 130], [2021, 180], [2024, 260]]}],
+   "annotations": [{"x": 2021, "label": "Event label"}], "xTicks": [2015, 2018, 2021, 2024], "source": "Source"}}

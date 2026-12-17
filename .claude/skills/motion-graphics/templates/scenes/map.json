@@ -1,0 +1,10 @@
+{"id": "s07-map", "type": "map", "duration": 7, "transition": {"type": "fade", "duration": 0.5},
+ "sfx": [{"at": 0.3, "src": "whoosh", "gain": 0.4}],
+ "props": {"title": "Map title", "subtitle": "Context line",
+   "projection": "mercator", "detail": "50m",
+   "from": {"center": [15, 25], "zoom": 1},
+   "to": {"focus": ["Egypt", "Saudi Arabia"], "zoom": 1},
+   "moveAt": 0.3, "moveDur": 2.4, "dimOthers": true,
+   "highlight": [{"country": "Egypt", "label": "Egypt"}, {"country": "Saudi Arabia", "color": "#f2c14e"}],
+   "pins": [{"lon": 32.55, "lat": 29.97, "label": "Suez"}],
+   "arrows": [{"from": [43.3, 12.6], "to": [32.5, 30.0], "label": "Route", "bend": 0.2}]}}

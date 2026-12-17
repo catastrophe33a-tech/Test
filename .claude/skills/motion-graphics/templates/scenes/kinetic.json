@@ -1,0 +1,10 @@
+{"id": "s03-kinetic", "type": "kinetic", "duration": 4, "transition": {"type": "fade", "duration": 0.4},
+ "vo": "The line the narrator says.",
+ "props": {
+   "style": "rise",
+   "words": [
+     {"text": "Timed", "at": 0.2}, {"text": "to", "at": 0.45}, {"text": "the", "at": 0.6},
+     {"text": "voiceover", "at": 0.8, "emphasis": true}
+   ],
+   "_alt": "or use {\"text\": \"Auto-timed words, *asterisks* mark emphasis\", \"wps\": 2.6}",
+   "size": 120, "align": "center", "uppercase": false}}

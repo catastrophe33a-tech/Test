@@ -1,0 +1,4 @@
+{"id": "s05-bars", "type": "bar-chart", "duration": 6, "transition": {"type": "slide", "duration": 0.5, "direction": "from-right"},
+ "props": {"title": "Chart title", "subtitle": "Unit, period", "unit": "%", "decimals": 0, "sort": true, "stagger": 0.12,
+   "data": [{"label": "Alpha", "value": 48, "highlight": true}, {"label": "Beta", "value": 31}, {"label": "Gamma", "value": 12}],
+   "source": "Source"}}

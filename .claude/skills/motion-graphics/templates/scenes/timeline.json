@@ -1,0 +1,4 @@
+{"id": "s09-timeline", "type": "timeline", "duration": 7, "transition": {"type": "fade", "duration": 0.4},
+ "sfx": [{"at": 0.6, "src": "tick"}, {"at": 1.3, "src": "tick"}, {"at": 2.0, "src": "tick"}],
+ "props": {"title": "Timeline title", "start": 0.6, "per": 0.7,
+   "events": [{"date": "2019", "label": "First event"}, {"date": "2021", "label": "Second event"}, {"date": "2024", "label": "Turning point", "highlight": true}]}}

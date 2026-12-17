@@ -1,0 +1,7 @@
+# heavy / regenerable outputs
+motion/previews/**/*.mp4
+motion/renders/
+edit/final/
+edit/.work/
+audio/sfx/*.wav
+broll/*.mp4

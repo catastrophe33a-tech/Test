@@ -1,0 +1,14 @@
+{
+  "name": "sample-lithium",
+  "title": "The Lithium Triangle (synthetic demo)",
+  "formats": ["16:9", "9:16", "1:1"],
+  "fps": 30,
+  "script": "script.md",
+  "paths": {"assets": "assets", "broll": "broll", "audio": "audio", "data": "data", "motion": "motion", "edit": "edit"},
+  "skills": {
+    "motion-graphics": {"storyboard": "motion/storyboard.json", "renders": "motion/renders"},
+    "collage-broll-explainers": {"broll": "broll", "assets": "assets/cutouts"}
+  },
+  "synthetic": true,
+  "notes": "ALL NUMBERS, QUOTES AND DOCUMENTS IN THIS PROJECT ARE SYNTHETIC. Geography is real (Natural Earth); figures are invented for demonstration."
+}

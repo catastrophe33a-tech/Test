@@ -1,0 +1,2 @@
+{"id": "s11-quote", "type": "quote", "duration": 5, "transition": {"type": "fade", "duration": 0.4},
+ "props": {"text": "A quotation that matters, kept under 30 words.", "highlight": ["matters"], "highlightAt": 1.4, "attribution": "Speaker, role, year"}}

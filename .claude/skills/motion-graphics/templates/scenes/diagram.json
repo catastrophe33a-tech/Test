@@ -1,0 +1,5 @@
+{"id": "s10-diagram", "type": "diagram", "duration": 6, "transition": {"type": "fade", "duration": 0.4},
+ "props": {"title": "How it connects",
+   "nodes": [{"id": "a", "label": "Cause", "sub": "detail", "x": 0.22, "y": 0.55}, {"id": "b", "label": "Mechanism", "x": 0.5, "y": 0.55, "accent": true},
+             {"id": "c", "label": "Effect", "x": 0.78, "y": 0.55}],
+   "edges": [{"from": "a", "to": "b", "label": "drives"}, {"from": "b", "to": "c"}]}}

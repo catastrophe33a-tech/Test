@@ -1,0 +1,3 @@
+{"id": "s02-section", "type": "section", "duration": 3, "transition": {"type": "wipe", "duration": 0.5, "direction": "from-left"},
+ "sfx": [{"at": 0, "src": "whoosh", "gain": 0.5}],
+ "props": {"number": "01", "label": "Chapter", "title": "Chapter title"}}

@@ -1,0 +1,4 @@
+{"id": "s12-document", "type": "document", "duration": 6, "transition": {"type": "slide", "duration": 0.5, "direction": "from-bottom"},
+ "props": {"header": "Document title · page 3",
+   "paragraphs": ["Body text of the excerpt. The key clause is highlighted when the narrator reads it."],
+   "highlights": [{"text": "key clause", "at": 1.5}], "zoom": {"at": 2.2, "dur": 2.5, "scale": 1.3}}}

@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "Untitled",
+    "fps": 30,
+    "format": "16:9",
+    "theme": "editorial-dark",
+    "direction": "ltr"
+  },
+  "theme": {},
+  "scenes": [
+    {
+      "id": "example-title",
+      "type": "title",
+      "duration": 4,
+      "camera": {"from": {"scale": 1}, "to": {"scale": 1.06}},
+      "sfx": [{"at": 0.25, "src": "impact", "gain": 0.5}],
+      "props": {"kicker": "Kicker", "title": "Replace with\nyour title", "subtitle": "Subtitle", "letterbox": true}
+    }
+  ]
+}

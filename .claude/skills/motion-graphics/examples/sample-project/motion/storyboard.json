@@ -1,0 +1,955 @@
+{
+  "meta": {
+    "title": "The Lithium Triangle (synthetic demo)",
+    "fps": 30,
+    "format": "16:9",
+    "theme": "editorial-dark",
+    "direction": "ltr"
+  },
+  "theme": {},
+  "scenes": [
+    {
+      "id": "s01-title",
+      "type": "title",
+      "duration": 4.5,
+      "camera": {
+        "from": {
+          "scale": 1.0
+        },
+        "to": {
+          "scale": 1.06
+        },
+        "ease": "inOutSine"
+      },
+      "sfx": [
+        {
+          "at": 0.25,
+          "src": "impact",
+          "gain": 0.55
+        }
+      ],
+      "notes": "Cold open. Letterbox signals documentary tone.",
+      "props": {
+        "kicker": "Synthetic demo · Resources",
+        "title": "The Lithium\nTriangle",
+        "subtitle": "Who controls the metal inside every battery?",
+        "letterbox": true
+      },
+      "overrides": {
+        "9:16": {
+          "title": "The\nLithium\nTriangle"
+        }
+      }
+    },
+    {
+      "id": "s02-hook",
+      "type": "kinetic",
+      "duration": 5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "vo": "Every phone, every electric car, every grid battery starts with one metal.",
+      "sfx": [
+        {
+          "at": 2.55,
+          "src": "pop",
+          "gain": 0.6
+        }
+      ],
+      "props": {
+        "style": "rise",
+        "size": 112,
+        "words": [
+          {
+            "text": "Every",
+            "at": 0.2
+          },
+          {
+            "text": "phone,",
+            "at": 0.45
+          },
+          {
+            "text": "every",
+            "at": 0.85
+          },
+          {
+            "text": "car,",
+            "at": 1.1
+          },
+          {
+            "text": "every",
+            "at": 1.5
+          },
+          {
+            "text": "battery",
+            "at": 1.75
+          },
+          {
+            "text": "starts",
+            "at": 2.1
+          },
+          {
+            "text": "with",
+            "at": 2.3
+          },
+          {
+            "text": "one",
+            "at": 2.55,
+            "emphasis": true
+          },
+          {
+            "text": "metal.",
+            "at": 2.8,
+            "emphasis": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03-chapter1",
+      "type": "section",
+      "duration": 3,
+      "transition": {
+        "type": "wipe",
+        "duration": 0.5,
+        "direction": "from-left"
+      },
+      "sfx": [
+        {
+          "at": 0,
+          "src": "whoosh",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "number": "01",
+        "label": "Chapter",
+        "title": "Where it comes from"
+      }
+    },
+    {
+      "id": "s04-map-triangle",
+      "type": "map",
+      "duration": 7,
+      "transition": {
+        "type": "fade",
+        "duration": 0.5
+      },
+      "vo": "Beneath the salt flats where Chile, Argentina and Bolivia meet lies most of the world's known lithium brine.",
+      "sfx": [
+        {
+          "at": 0.3,
+          "src": "whoosh",
+          "gain": 0.4
+        },
+        {
+          "at": 3.1,
+          "src": "pop",
+          "gain": 0.5
+        },
+        {
+          "at": 3.4,
+          "src": "pop",
+          "gain": 0.45
+        },
+        {
+          "at": 3.7,
+          "src": "pop",
+          "gain": 0.4
+        }
+      ],
+      "props": {
+        "title": "The Lithium Triangle",
+        "subtitle": "Salt flats at the meeting point of three borders",
+        "from": {
+          "center": [
+            -40,
+            5
+          ],
+          "zoom": 1.1
+        },
+        "to": {
+          "center": [
+            -67.3,
+            -23.2
+          ],
+          "zoom": 11
+        },
+        "moveAt": 0.3,
+        "moveDur": 2.6,
+        "dimOthers": true,
+        "highlight": [
+          {
+            "country": "Chile",
+            "label": "Chile",
+            "labelAt": [
+              -70.0,
+              -25.8
+            ]
+          },
+          {
+            "country": "Argentina",
+            "color": "#f2c14e",
+            "label": "Argentina",
+            "labelAt": [
+              -65.6,
+              -26.6
+            ]
+          },
+          {
+            "country": "Bolivia",
+            "color": "#4fb286",
+            "label": "Bolivia"
+          }
+        ],
+        "pins": [
+          {
+            "lon": -68.25,
+            "lat": -23.5,
+            "label": "Salar de Atacama",
+            "at": 3.1
+          },
+          {
+            "lon": -67.5,
+            "lat": -20.2,
+            "label": "Salar de Uyuni",
+            "at": 3.4
+          },
+          {
+            "lon": -67.0,
+            "lat": -25.4,
+            "label": "Hombre Muerto",
+            "at": 3.7
+          }
+        ]
+      },
+      "overrides": {
+        "9:16": {
+          "to": {
+            "center": [
+              -67.3,
+              -23.0
+            ],
+            "zoom": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "s05-stat",
+      "type": "stat",
+      "duration": 5,
+      "transition": {
+        "type": "flash",
+        "duration": 0.3
+      },
+      "vo": "In our synthetic dataset the triangle holds 58% of identified brine resources.",
+      "sfx": [
+        {
+          "at": 0.3,
+          "src": "riser",
+          "gain": 0.2
+        },
+        {
+          "at": 1.9,
+          "src": "impact",
+          "gain": 0.35
+        }
+      ],
+      "props": {
+        "label": "Share of identified brine resources",
+        "value": 58,
+        "suffix": "%",
+        "countAt": 0.3,
+        "countDur": 1.6,
+        "caption": "held beneath three neighbouring countries",
+        "source": "SYNTHETIC demo data"
+      }
+    },
+    {
+      "id": "s06-bars",
+      "type": "bar-chart",
+      "duration": 8,
+      "transition": {
+        "type": "slide",
+        "duration": 0.5,
+        "direction": "from-right"
+      },
+      "vo": "Production shares in the demo data: Chile 31%, Argentina 18%, Bolivia 4% and the rest of the world 47%.",
+      "sfx": [
+        {
+          "at": 0.5,
+          "src": "tick"
+        },
+        {
+          "at": 0.62,
+          "src": "tick"
+        },
+        {
+          "at": 0.74,
+          "src": "tick"
+        },
+        {
+          "at": 0.86,
+          "src": "tick"
+        }
+      ],
+      "props": {
+        "title": "Share of production",
+        "subtitle": "% of world output, 2025 (synthetic)",
+        "unit": "%",
+        "sort": false,
+        "data": [
+          {
+            "label": "Chile",
+            "value": 31,
+            "highlight": true
+          },
+          {
+            "label": "Argentina",
+            "value": 18,
+            "highlight": true
+          },
+          {
+            "label": "Bolivia",
+            "value": 4,
+            "highlight": true
+          },
+          {
+            "label": "Rest of world",
+            "value": 47
+          }
+        ],
+        "source": "SYNTHETIC demo data (data/production-share.json)"
+      }
+    },
+    {
+      "id": "s07-line",
+      "type": "line-chart",
+      "duration": 7.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "vo": "Demand in the model rises from 100 in 2015 to 410 by 2025, with a sharp jump after 2021.",
+      "props": {
+        "title": "Demand outruns supply",
+        "subtitle": "Index, 2015 = 100 (synthetic)",
+        "drawAt": 0.6,
+        "drawDur": 4,
+        "yMin": 0,
+        "yMax": 450,
+        "yTicks": [
+          0,
+          100,
+          200,
+          300,
+          400
+        ],
+        "xTicks": [
+          2015,
+          2017,
+          2019,
+          2021,
+          2023,
+          2025
+        ],
+        "series": [
+          {
+            "name": "Demand",
+            "points": [
+              [
+                2015,
+                100
+              ],
+              [
+                2016,
+                108
+              ],
+              [
+                2017,
+                117
+              ],
+              [
+                2018,
+                131
+              ],
+              [
+                2019,
+                140
+              ],
+              [
+                2020,
+                152
+              ],
+              [
+                2021,
+                196
+              ],
+              [
+                2022,
+                262
+              ],
+              [
+                2023,
+                318
+              ],
+              [
+                2024,
+                365
+              ],
+              [
+                2025,
+                410
+              ]
+            ]
+          },
+          {
+            "name": "Supply",
+            "area": false,
+            "points": [
+              [
+                2015,
+                104
+              ],
+              [
+                2016,
+                110
+              ],
+              [
+                2017,
+                118
+              ],
+              [
+                2018,
+                128
+              ],
+              [
+                2019,
+                139
+              ],
+              [
+                2020,
+                147
+              ],
+              [
+                2021,
+                170
+              ],
+              [
+                2022,
+                214
+              ],
+              [
+                2023,
+                268
+              ],
+              [
+                2024,
+                330
+              ],
+              [
+                2025,
+                392
+              ]
+            ]
+          }
+        ],
+        "annotations": [
+          {
+            "x": 2021,
+            "label": "EV boom"
+          }
+        ],
+        "source": "SYNTHETIC demo data (data/demand-index.json)"
+      }
+    },
+    {
+      "id": "s08-collage",
+      "type": "collage",
+      "duration": 6.5,
+      "transition": {
+        "type": "paper",
+        "duration": 0.6
+      },
+      "vo": "Mining permits, water rights and export rules shift with every election cycle. The landscape is contested.",
+      "camera": {
+        "from": {
+          "scale": 1.0
+        },
+        "to": {
+          "scale": 1.08
+        },
+        "drift": 0.6
+      },
+      "sfx": [
+        {
+          "at": 0.15,
+          "src": "paper",
+          "gain": 0.6
+        },
+        {
+          "at": 0.75,
+          "src": "paper",
+          "gain": 0.5
+        },
+        {
+          "at": 1.15,
+          "src": "pop",
+          "gain": 0.4
+        },
+        {
+          "at": 1.6,
+          "src": "impact",
+          "gain": 0.3
+        }
+      ],
+      "props": {
+        "parallax": 0.06,
+        "headline": "Contested ground",
+        "headlineAt": 1.6,
+        "layers": [
+          {
+            "src": "assets/cutouts/salt-flat.svg",
+            "x": 0.36,
+            "y": 0.42,
+            "w": 0.46,
+            "aspect": 1.4,
+            "rotate": -3,
+            "depth": 0.2,
+            "at": 0.1,
+            "mono": true,
+            "halftone": true,
+            "tape": true,
+            "9:16": {
+              "x": 0.5,
+              "y": 0.3,
+              "w": 0.86
+            }
+          },
+          {
+            "color": "#c8361d",
+            "x": 0.72,
+            "y": 0.2,
+            "w": 0.26,
+            "aspect": 5,
+            "rotate": 3,
+            "depth": 0.6,
+            "at": 0.7,
+            "enter": "slide-right",
+            "text": "WATER RIGHTS",
+            "textColor": "#fff",
+            "font": "mono",
+            "9:16": {
+              "x": 0.62,
+              "y": 0.52,
+              "w": 0.6
+            }
+          },
+          {
+            "color": "#fbf8f1",
+            "x": 0.7,
+            "y": 0.32,
+            "w": 0.24,
+            "aspect": 5,
+            "rotate": -2,
+            "depth": 0.55,
+            "at": 0.85,
+            "enter": "slide-right",
+            "text": "EXPORT RULES",
+            "textColor": "#1c1b19",
+            "font": "mono",
+            "9:16": {
+              "x": 0.4,
+              "y": 0.58,
+              "w": 0.56
+            }
+          },
+          {
+            "src": "assets/cutouts/ballot.svg",
+            "fit": "contain",
+            "x": 0.74,
+            "y": 0.6,
+            "w": 0.2,
+            "aspect": 1,
+            "rotate": 6,
+            "depth": 0.9,
+            "at": 1.15,
+            "enter": "pop",
+            "9:16": {
+              "x": 0.74,
+              "y": 0.64,
+              "w": 0.36
+            }
+          },
+          {
+            "src": "assets/cutouts/truck.svg",
+            "fit": "contain",
+            "x": 0.2,
+            "y": 0.72,
+            "w": 0.24,
+            "aspect": 1.78,
+            "rotate": -2,
+            "depth": 0.8,
+            "at": 0.5,
+            "enter": "slide-left",
+            "9:16": {
+              "x": 0.3,
+              "y": 0.64,
+              "w": 0.46
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09-timeline",
+      "type": "timeline",
+      "duration": 6.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "vo": "Key moments in the fictional record: 2016, 2019, 2021, 2023 and 2025.",
+      "sfx": [
+        {
+          "at": 0.55,
+          "src": "tick"
+        },
+        {
+          "at": 1.25,
+          "src": "tick"
+        },
+        {
+          "at": 1.95,
+          "src": "tick"
+        },
+        {
+          "at": 2.65,
+          "src": "tick"
+        },
+        {
+          "at": 3.35,
+          "src": "pop"
+        }
+      ],
+      "props": {
+        "title": "A fictional record",
+        "start": 0.6,
+        "per": 0.7,
+        "events": [
+          {
+            "date": "2016",
+            "label": "First export quota"
+          },
+          {
+            "date": "2019",
+            "label": "Water dispute"
+          },
+          {
+            "date": "2021",
+            "label": "Demand shock"
+          },
+          {
+            "date": "2023",
+            "label": "State partnership law"
+          },
+          {
+            "date": "2025",
+            "label": "New refinery deal",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10-chapter2",
+      "type": "section",
+      "duration": 3,
+      "transition": {
+        "type": "wipe",
+        "duration": 0.5,
+        "direction": "from-left"
+      },
+      "sfx": [
+        {
+          "at": 0,
+          "src": "whoosh",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "number": "02",
+        "label": "Chapter",
+        "title": "Who gets the value"
+      }
+    },
+    {
+      "id": "s11-diagram",
+      "type": "diagram",
+      "duration": 10,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "vo": "Brine becomes carbonate, carbonate becomes cathode, and cathode becomes a battery, which means most of the value is added far from the salt flats.",
+      "sfx": [
+        {
+          "at": 0.3,
+          "src": "pop",
+          "gain": 0.4
+        },
+        {
+          "at": 0.8,
+          "src": "click"
+        },
+        {
+          "at": 1.3,
+          "src": "click"
+        },
+        {
+          "at": 1.8,
+          "src": "click"
+        }
+      ],
+      "props": {
+        "title": "Where value is added",
+        "nodes": [
+          {
+            "id": "brine",
+            "label": "Brine",
+            "sub": "salt flats",
+            "x": 0.17,
+            "y": 0.58,
+            "at": 0.3
+          },
+          {
+            "id": "carb",
+            "label": "Carbonate",
+            "sub": "chemical plant",
+            "x": 0.39,
+            "y": 0.58,
+            "at": 0.8
+          },
+          {
+            "id": "cath",
+            "label": "Cathode",
+            "sub": "refiner",
+            "x": 0.61,
+            "y": 0.58,
+            "at": 1.3,
+            "accent": true
+          },
+          {
+            "id": "batt",
+            "label": "Battery",
+            "sub": "cell maker",
+            "x": 0.83,
+            "y": 0.58,
+            "at": 1.8
+          }
+        ],
+        "edges": [
+          {
+            "from": "brine",
+            "to": "carb",
+            "at": 0.6,
+            "bend": 0
+          },
+          {
+            "from": "carb",
+            "to": "cath",
+            "at": 1.1,
+            "bend": 0,
+            "label": "×4 value"
+          },
+          {
+            "from": "cath",
+            "to": "batt",
+            "at": 1.6,
+            "bend": 0,
+            "label": "×3 value"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12-map-flows",
+      "type": "map",
+      "duration": 6.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.5
+      },
+      "vo": "Most of the processed metal leaves the region.",
+      "sfx": [
+        {
+          "at": 1.0,
+          "src": "swoosh-down",
+          "gain": 0.5
+        },
+        {
+          "at": 1.4,
+          "src": "swoosh-down",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "title": "Where the metal goes",
+        "subtitle": "Illustrative flows (synthetic)",
+        "from": {
+          "focus": [
+            "Chile",
+            "Argentina",
+            "Bolivia"
+          ],
+          "zoom": 1.0
+        },
+        "to": {
+          "center": [
+            -35,
+            8
+          ],
+          "zoom": 1.15
+        },
+        "moveAt": 0.1,
+        "moveDur": 1.8,
+        "dimOthers": false,
+        "highlight": [
+          {
+            "country": "Chile",
+            "label": "",
+            "at": 0
+          },
+          {
+            "country": "Argentina",
+            "color": "#f2c14e",
+            "label": "",
+            "at": 0
+          },
+          {
+            "country": "Bolivia",
+            "color": "#4fb286",
+            "label": "",
+            "at": 0
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              -70.4,
+              -23.6
+            ],
+            "to": [
+              -83.0,
+              42.3
+            ],
+            "label": "to cell makers",
+            "at": 1.0,
+            "bend": -0.25,
+            "color": "#f2efe8"
+          },
+          {
+            "from": [
+              -70.4,
+              -23.6
+            ],
+            "to": [
+              4.5,
+              51.9
+            ],
+            "label": "to refiners",
+            "at": 1.4,
+            "bend": 0.2,
+            "color": "#e4572e"
+          }
+        ],
+        "pins": [
+          {
+            "lon": -83.0,
+            "lat": 42.3,
+            "label": "Detroit",
+            "at": 2.0
+          },
+          {
+            "lon": 4.5,
+            "lat": 51.9,
+            "label": "Rotterdam",
+            "at": 2.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13-document",
+      "type": "document",
+      "duration": 6,
+      "transition": {
+        "type": "slide",
+        "duration": 0.5,
+        "direction": "from-bottom"
+      },
+      "vo": "A draft agreement in our demo spells it out.",
+      "sfx": [
+        {
+          "at": 0.1,
+          "src": "paper",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "header": "Synthetic draft agreement · Art. 7",
+        "paragraphs": [
+          "The parties agree that lithium carbonate produced under this concession shall be offered first to domestic refiners at market price.",
+          "Any volume not contracted within ninety days may be exported without further approval."
+        ],
+        "highlights": [
+          {
+            "text": "offered first to domestic refiners",
+            "at": 1.4
+          },
+          {
+            "text": "exported without further approval",
+            "at": 3.0
+          }
+        ],
+        "zoom": {
+          "at": 2.0,
+          "dur": 3,
+          "scale": 1.18
+        }
+      }
+    },
+    {
+      "id": "s14-quote",
+      "type": "quote",
+      "duration": 7,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "vo": "Whoever refines the metal writes the rules of the market, says a fictional analyst in our demo.",
+      "props": {
+        "text": "Whoever refines the metal writes the rules of the market.",
+        "highlight": [
+          "refines",
+          "rules"
+        ],
+        "highlightAt": 1.6,
+        "attribution": "Fictional analyst (synthetic quote)"
+      }
+    },
+    {
+      "id": "s15-lower-third",
+      "type": "lower-third",
+      "duration": 4,
+      "background": "transparent",
+      "notes": "Overlay for B-roll: render with --alpha and use as an EDL overlay.",
+      "props": {
+        "name": "A. Example",
+        "role": "Fictional analyst · synthetic demo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"id": "s04-stat", "type": "stat", "duration": 4, "transition": {"type": "fade", "duration": 0.4},
+ "sfx": [{"at": 0.3, "src": "riser", "gain": 0.25}, {"at": 1.9, "src": "pop", "gain": 0.6}],
+ "props": {"label": "What is measured", "value": 42.5, "decimals": 1, "prefix": "$", "suffix": "bn", "countAt": 0.3, "countDur": 1.6,
+   "delta": 12, "deltaLabel": "vs last year", "caption": "One line of context.", "source": "Name of source, year"}}
