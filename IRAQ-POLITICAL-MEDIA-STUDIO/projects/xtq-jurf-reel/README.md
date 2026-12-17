@@ -20,7 +20,15 @@ npx remotion studio projects/xtq-jurf-reel/src/index.ts   # this composition alo
 - Fact-check: every claim in `factcheck.json` is **unverified**; see the notes per claim and `SOURCES.md`.
 - House style (`editorial/style-guide.md`): Iraqi month names (تشرين الأول / تشرين الثاني / كانون الأول instead of
   أكتوبر / نوفمبر / ديسمبر); three scene bodies exceed ~12 words per screen.
-- This project is not covered by `ipms validate/render/export` (no `reel.json`). Rendering is out of scope for now.
+- Studio gates apply (copy is read straight from `src/scenes.ts`; claims map to scenes via `factcheck.json -> claims.<id>.scene`):
+  ```bash
+  ipms status xtq-jurf-reel
+  ipms validate xtq-jurf-reel [--final]
+  ipms factcheck xtq-jurf-reel --set c3 --status verified --by "<checker>" --source s3
+  ipms approve xtq-jurf-reel --stage script|factcheck|storyboard --by "<name>"
+  ```
+  Approvals are hash-locked to `src/scenes.ts`, `src/Video.tsx`, `factcheck.json` and `SOURCES.md`.
+- `ipms preview/render/assemble/export` refuse custom-composition projects for now (rendering is out of scope).
 
 ## Notes (from the original project)
 - The map is an abstract editorial illustration, not a geographic or operational map.

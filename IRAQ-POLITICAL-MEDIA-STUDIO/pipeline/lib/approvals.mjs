@@ -16,6 +16,21 @@ export const STAGES = {
   legal: ['script.md', 'reel.json', 'factcheck.json', 'data/', 'sources/'],
 };
 
+/**
+ * Custom-composition projects keep their copy in the scene file, so the same stages lock these files instead.
+ */
+export const CUSTOM_STAGES = {
+  script: ['src/scenes.ts'],
+  factcheck: ['src/scenes.ts', 'factcheck.json', 'SOURCES.md'],
+  storyboard: ['src/scenes.ts', 'src/Video.tsx', 'src/Root.tsx', 'factcheck.json'],
+  legal: ['src/scenes.ts', 'src/Video.tsx', 'factcheck.json', 'SOURCES.md', 'sources/'],
+};
+
+function stagesFor(dir) {
+  const pj = path.join(dir, 'project.json');
+  return exists(pj) && readJSON(pj).kind === 'custom-composition' ? CUSTOM_STAGES : STAGES;
+}
+
 /** Approvals a reel needs before its final render: the category's gates (investigation adds `legal`). */
 export function requiredStages(reel) {
   const C = readJSON(path.join(STUDIO, 'editorial', 'categories.json'));
@@ -34,7 +49,7 @@ function filesFor(dir, entries) {
 }
 
 export function stageHash(dir, stage) {
-  const files = filesFor(dir, STAGES[stage] ?? fail(`unknown stage ${stage} (${Object.keys(STAGES).join(', ')})`));
+  const files = filesFor(dir, stagesFor(dir)[stage] ?? fail(`unknown stage ${stage} (${Object.keys(STAGES).join(', ')})`));
   return sha256(files.map((f) => `${f}\0${sha256(fs.readFileSync(path.join(dir, f)))}`).join('\n'));
 }
 

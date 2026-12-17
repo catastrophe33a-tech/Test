@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {STUDIO} from './helpers.mjs';
+import {STUDIO, sandbox, cli} from './helpers.mjs';
+import {validateCustom, virtualReel} from '../pipeline/lib/custom.mjs';
+import {approvalStatus} from '../pipeline/lib/approvals.mjs';
 import {readJSON} from '../pipeline/lib/util.mjs';
 import {loadBrand, loadCategories} from '../pipeline/lib/brand.mjs';
 import {styleFindings} from '../pipeline/lib/style.mjs';
@@ -80,4 +82,66 @@ test('jurf: fact-check log covers every scene with a factual claim and every sou
     for (const src of c.sources) assert.ok(fc.sources[src], `${id}: source ${src} not registered`);
     if (c.status === 'verified') assert.ok(c.checkedBy && c.sources.length, `${id}: verified needs checkedBy and a source`);
   }
+});
+
+/** Sandbox with a copy of the Jurf project; brand/ is linked so the scene file's ../../../brand imports resolve. */
+function jurfSandbox() {
+  const sb = sandbox();
+  fs.cpSync(DIR, path.join(sb.projects, 'xtq-jurf-reel'), {recursive: true});
+  fs.symlinkSync(path.join(STUDIO, 'brand'), path.join(sb.root, 'brand'));
+  return {...sb, jurf: path.join(sb.projects, 'xtq-jurf-reel')};
+}
+
+test('jurf pipeline: listed, status, draft validates, final and fact-check gates block while claims are unverified', () => {
+  const sb = jurfSandbox();
+  try {
+    const list = cli(['list'], sb.env);
+    assert.match(list.out, /xtq-jurf-reel\s+30s\s+news\s+custom:JurfReel/);
+    assert.match(cli(['status', 'xtq-jurf-reel'], sb.env).out, /900 frames @ 30 fps.*custom composition JurfReel[\s\S]*decision\s+headline \[c4,c5\]/);
+    assert.equal(cli(['validate', 'xtq-jurf-reel'], sb.env).code, 0);
+    const fin = cli(['validate', 'xtq-jurf-reel', '--final'], sb.env);
+    assert.equal(fin.code, 1);
+    assert.match(fin.all, /claim c7 is "unverified"/);
+    assert.equal(cli(['factcheck', 'xtq-jurf-reel'], sb.env).code, 1);
+    assert.match(cli(['approve', 'xtq-jurf-reel', '--stage', 'factcheck', '--by', 'Checker'], sb.env).all, /cannot approve factcheck/);
+    for (const c of [['render', 'xtq-jurf-reel', '--final'], ['preview', 'xtq-jurf-reel'], ['export', 'xtq-jurf-reel', '--preset', 'all'], ['assemble', 'xtq-jurf-reel']]) {
+      const r = cli(c, sb.env);
+      assert.equal(r.code, 1, c.join(' '));
+      assert.match(r.all, /custom-composition project/);
+    }
+  } finally { sb.cleanup(); }
+});
+
+test('jurf pipeline: approvals are hash-locked to the scene file; verified claims open the fact-check gate', () => {
+  const sb = jurfSandbox();
+  try {
+    assert.equal(cli(['approve', 'xtq-jurf-reel', '--stage', 'script', '--by', 'Editor'], sb.env).code, 0);
+    assert.equal(approvalStatus(sb.jurf).script, 'current');
+    const f = path.join(sb.jurf, 'src', 'scenes.ts');
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('شنو قصة جرف الصخر؟', 'ما قصة جرف الصخر؟'));
+    assert.equal(approvalStatus(sb.jurf).script, 'stale', 'editing copy in scenes.ts invalidates the approval');
+    // simulate a completed fact-check in the sandbox only
+    const fcFile = path.join(sb.jurf, 'factcheck.json');
+    const fc = readJSON(fcFile);
+    for (const c of Object.values(fc.claims)) Object.assign(c, {status: 'verified', checkedBy: 'Test', sources: c.sources.length ? c.sources : ['s1']});
+    fs.writeFileSync(fcFile, JSON.stringify(fc));
+    assert.equal(cli(['factcheck', 'xtq-jurf-reel'], sb.env).code, 0);
+    assert.equal(cli(['approve', 'xtq-jurf-reel', '--stage', 'factcheck', '--by', 'Checker'], sb.env).code, 0);
+    assert.equal(cli(['validate', 'xtq-jurf-reel', '--final'], sb.env).code, 0);
+    assert.match(cli(['approve', 'xtq-jurf-reel', '--stage', 'storyboard', '--by', 'Editor'], sb.env).all, /ipms preview/, 'storyboard still needs a reviewed preview');
+  } finally { sb.cleanup(); }
+});
+
+test('jurf pipeline: validateCustom catches timeline gaps, bad category and dialect inside a claim', () => {
+  const sb = jurfSandbox();
+  try {
+    const f = path.join(sb.jurf, 'src', 'scenes.ts');
+    const orig = fs.readFileSync(f, 'utf8');
+    fs.writeFileSync(f, orig.replace("id: '2014', from: 120", "id: '2014', from: 125").replace("category: 'news' as", "category: 'gossip' as").replace('قرار بدخول القوات المسلحة', 'هسه قرار بدخول القوات المسلحة'));
+    const v = validateCustom(sb.jurf, {factcheck: readJSON(path.join(sb.jurf, 'factcheck.json'))});
+    assert.ok(v.errors.some((e) => /2014: starts at frame 125, expected 120/.test(e)), v.errors.join('\n'));
+    assert.ok(v.errors.some((e) => /category must be one of/.test(e)));
+    assert.ok(v.errors.some((e) => /scene 2026: Iraqi dialect .* inside a claim/.test(e)));
+    assert.equal(virtualReel(sb.jurf).meta.category, 'gossip');
+  } finally { sb.cleanup(); }
 });

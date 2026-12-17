@@ -16,6 +16,7 @@ import * as FF from './lib/ffmpeg.mjs';
 import * as CAL from './lib/calendar.mjs';
 import * as LIB from './lib/library.mjs';
 import * as SK from './lib/skills.mjs';
+import {isCustom, virtualReel, validateCustom, customLayout} from './lib/custom.mjs';
 import {bridgeMotionGraphics} from './lib/bridges/motion-graphics.mjs';
 import {bridgeDirector} from './lib/bridges/director.mjs';
 import {collageBriefs, ingestClip} from './lib/bridges/collage.mjs';
@@ -61,6 +62,7 @@ function printIssues({errors = [], warnings = []}) {
 }
 
 function prepared(dir, {final = false} = {}) {
+  refuseCustom(dir, final ? 'render --final' : 'preview/render');
   const F = projectFiles(dir);
   const raw = loadReel(dir);
   const fc = loadFactcheck(dir);
@@ -86,6 +88,16 @@ function gateCheck(dir, reel, script, fc) {
 
 // ───────────────────────────── commands
 const C = {};
+
+/** reel.json, or the virtual reel of a custom-composition project (copy read from its scene file). */
+const reelOf = (dir) => (isCustom(dir) ? virtualReel(dir) : loadReel(dir));
+const layoutOf = (dir, reel) => (isCustom(dir) ? customLayout(reel) : layout(reel.scenes, reel.meta.fps ?? 30));
+const validateAny = (dir, opts) => (isCustom(dir) ? validateCustom(dir, opts) : validateReel(loadReel(dir), dir, opts));
+function refuseCustom(dir, what) {
+  if (!isCustom(dir)) return;
+  const pj = readJSON(path.join(dir, 'project.json'));
+  fail(`${path.basename(dir)} is a custom-composition project (${pj.composition}): \`ipms ${what}\` is not wired for it yet. Preview it in Remotion Studio (\`npm run studio\`); gates (validate/factcheck/approve/status) apply.`);
+}
 
 C.templates = () => {
   for (const f of fs.readdirSync(path.join(STUDIO, 'templates', 'reels')).sort()) {
@@ -137,12 +149,12 @@ C.new = ({pos, flags}) => {
 
 function statusOf(dir) {
   const F = projectFiles(dir);
-  const reel = loadReel(dir);
+  const reel = reelOf(dir);
   const all = approvalStatus(dir);
   const st = Object.fromEntries(requiredStages(reel).map((k) => [k, all[k]]));
   const fr = factcheckReport({script: readText(F.script), reel, log: loadFactcheck(dir)});
   const pending = reel.scenes.filter((s) => s.type === 'broll' && !(s.props?.src && exists(path.join(dir, s.props.src)))).length;
-  return {seconds: +layout(reel.scenes, reel.meta.fps ?? 30).seconds.toFixed(1), approvals: st, factcheck: fr.ok ? 'ok' : `${fr.errors.length} issue(s)`, pendingBroll: pending,
+  return {seconds: +layoutOf(dir, reel).seconds.toFixed(1), approvals: st, factcheck: fr.ok ? 'ok' : `${fr.errors.length} issue(s)`, pendingBroll: pending,
     master: exists(path.join(F.final, 'master.mp4')), exports: exists(F.exports) ? fs.readdirSync(F.exports).filter((f) => f.endsWith('.mp4')).length : 0};
 }
 
@@ -154,12 +166,12 @@ C.list = () => {
 
 C.status = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
-  const reel = loadReel(dir);
-  const tl = layout(reel.scenes, reel.meta.fps ?? 30);
+  const reel = reelOf(dir);
+  const tl = layoutOf(dir, reel);
   const s = statusOf(dir);
   if (flags.json) return console.log(JSON.stringify({...s, timeline: tl}, null, 2));
   const cf = categoryOf(reel.meta);
-  console.log(`${reel.meta.title}  (${path.basename(dir)})  ${tl.seconds.toFixed(2)}s, ${tl.total} frames @ ${tl.fps} fps${reel.meta.synthetic ? '  [SYNTHETIC]' : ''}`);
+  console.log(`${reel.meta.title}  (${path.basename(dir)})  ${tl.seconds.toFixed(2)}s, ${tl.total} frames @ ${tl.fps} fps${reel.meta.synthetic ? '  [SYNTHETIC]' : ''}${reel.meta.custom ? `  [custom composition ${reel.meta.composition}]` : ''}`);
   console.log(`category: ${cf.category ?? '—'}${cf.format ? ` / format: ${cf.format}` : ''}${cf.legacy ? ` (legacy label "${reel.meta.label}")` : ''}${reel.meta.author ? `   author: ${reel.meta.author}` : ''}`);
   console.log(`approvals: ${Object.entries(s.approvals).map(([k, v]) => `${k}=${v}`).join('  ')}   factcheck: ${s.factcheck}`);
   for (const x of tl.scenes) {
@@ -172,9 +184,9 @@ C.status = ({pos, flags}) => {
 
 C.validate = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
-  const reel = loadReel(dir);
+  const reel = reelOf(dir);
   const fc = loadFactcheck(dir);
-  const v = validateReel(reel, dir, {mode: flags.final ? 'final' : 'draft', factcheck: fc});
+  const v = validateAny(dir, {mode: flags.final ? 'final' : 'draft', factcheck: fc});
   printIssues(v);
   const fr = factcheckReport({script: readText(projectFiles(dir).script), reel, log: fc});
   if (flags.final && !fr.ok) for (const e of fr.errors) console.error('\x1b[1;31m  ✗\x1b[0m factcheck:', e);
@@ -190,7 +202,7 @@ C.factcheck = ({pos, flags}) => {
     const c = setClaim(F.factcheck, flags.set, {status: flags.status, by: flags.by, source: flags.source, text: flags.text, note: flags.note});
     log(`${flags.set}: ${c.status}${c.checkedBy ? ` (by ${c.checkedBy})` : ''}`);
   }
-  const r = factcheckReport({script: readText(F.script), reel: loadReel(dir), log: loadFactcheck(dir)});
+  const r = factcheckReport({script: readText(F.script), reel: reelOf(dir), log: loadFactcheck(dir)});
   for (const row of r.rows) console.log(`  ${row.id.padEnd(5)} ${row.status.padEnd(11)} script:${row.inScript ? 'y' : '-'} scenes:${(row.scenes.join(',') || '-').padEnd(24)} sources:${row.sources.join(',') || '-'}  ${row.checkedBy}`);
   printIssues(r);
   console.log(r.ok ? '✓ fact-check gate passes' : `✗ fact-check gate: ${r.errors.length} issue(s)`);
@@ -201,16 +213,16 @@ C.approve = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
   const stage = flags.stage ?? fail(`--stage ${Object.keys(STAGES).join('|')}`);
   if (stage === 'factcheck') {
-    const r = factcheckReport({script: readText(projectFiles(dir).script), reel: loadReel(dir), log: loadFactcheck(dir)});
+    const r = factcheckReport({script: readText(projectFiles(dir).script), reel: reelOf(dir), log: loadFactcheck(dir)});
     if (!r.ok) { printIssues(r); fail('cannot approve factcheck while the gate fails'); }
   }
   if (stage === 'legal') {
-    if (loadReel(dir).meta?.category !== 'investigation') warn('legal sign-off recorded on a non-investigation reel (optional there)');
-    const r = factcheckReport({script: readText(projectFiles(dir).script), reel: loadReel(dir), log: loadFactcheck(dir)});
+    if (reelOf(dir).meta?.category !== 'investigation') warn('legal sign-off recorded on a non-investigation reel (optional there)');
+    const r = factcheckReport({script: readText(projectFiles(dir).script), reel: reelOf(dir), log: loadFactcheck(dir)});
     if (!r.ok) { printIssues(r); fail('cannot give legal sign-off while the fact-check gate fails'); }
   }
   if (stage === 'storyboard') {
-    const v = validateReel(loadReel(dir), dir, {mode: 'final', factcheck: loadFactcheck(dir)});
+    const v = validateAny(dir, {mode: 'final', factcheck: loadFactcheck(dir)});
     if (v.errors.length) { printIssues(v); fail('cannot approve storyboard while final validation fails'); }
     if (!exists(path.join(dir, 'previews', 'contact-sheet.jpg'))) fail('run `ipms preview` and review it before approving the storyboard');
   }
@@ -259,6 +271,7 @@ C.render = async ({pos, flags}) => {
 
 C.assemble = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
+  refuseCustom(dir, 'assemble');
   const F = projectFiles(dir);
   const reel = loadReel(dir);
   let edl;
@@ -293,6 +306,7 @@ C.captions = ({pos}) => {
 
 C.export = ({pos, flags}) => {
   const dir = projectDir(pos[0]);
+  refuseCustom(dir, 'export');
   const F = projectFiles(dir);
   const reel = loadReel(dir);
   const pj = exists(F.project) ? readJSON(F.project) : {};
@@ -398,6 +412,7 @@ C.skills = ({pos, flags}) => {
 C.bridge = ({pos}) => {
   const [target, ref] = pos;
   const dir = projectDir(ref);
+  refuseCustom(dir, `bridge ${target}`);
   if (target === 'mg' || target === 'motion-graphics') { const r = bridgeMotionGraphics(dir); log(`motion-graphics: ${r.scenes} scenes → motion/storyboard.json, ${r.brollSlots} B-roll slot(s) in edit/edl.json`); }
   else if (target === 'director') { bridgeMotionGraphics(dir); const r = bridgeDirector(dir); log(`director: ${path.relative(dir, r.style)}, ${path.relative(dir, r.config)} (collage adapter NONE, fallback BLOCK), ${path.relative(dir, r.script)}`); }
   else fail('bridge mg|director <slug>');
@@ -411,6 +426,7 @@ C.bridge = ({pos}) => {
 C.collage = ({pos, flags}) => {
   const [sub, ref] = pos;
   const dir = projectDir(ref);
+  refuseCustom(dir, `collage ${sub}`);
   if (sub === 'brief') { const r = collageBriefs(dir); log(`${r.briefs.length} B-roll slot(s) → collage/briefs.json, collage/gate1-packet.md (paid generation: ${r.paidGeneration})`); }
   else if (sub === 'ingest') { const r = ingestClip(dir, {scene: flags.scene, clip: flags.clip, provenance: flags.provenance, note: flags.note, credit: flags.credit, fit: flags.fit}); log(`${r.scene} ← ${r.file}${r.held > 0.05 ? ` (held last frame ${r.held.toFixed(2)}s)` : ''}`); }
   else fail('collage brief|ingest <slug> …');

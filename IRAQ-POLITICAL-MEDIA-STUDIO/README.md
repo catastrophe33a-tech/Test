@@ -31,7 +31,7 @@ IRAQ-POLITICAL-MEDIA-STUDIO/
 │   └── scenes/                   one editable JSON snippet per scene type
 ├── pipeline/                     5 + 7 + 8 · `ipms` CLI
 │   ├── cli.mjs
-│   └── lib/                      schema · style · brand · factcheck · approvals · captions · render · ffmpeg · calendar · library · skills
+│   └── lib/                      schema · style · brand · custom · factcheck · approvals · captions · render · ffmpeg · calendar · library · skills
 │       └── bridges/              motion-graphics · director · collage   (read-only integration with the skills)
 ├── export-presets/presets.json   10 · instagram-reels · tiktok · youtube-shorts · review-proxy
 ├── library/                      9 · asset catalogue (licence + credit + sha256) and assets/ folders
@@ -192,8 +192,10 @@ A project can also bring its own Remotion composition instead of a `reel.json`, 
 `projects/xtq-jurf-reel` (imported 2026-12-17, see its `IMPORT.md`). It keeps its own editable scene file
 (`src/scenes.ts`) and visuals, takes identity from `brand/` (palette, bundled fonts, `BrandFrame` with wordmark,
 category chip and RTL progress bar, safe area), and is registered in `engine/src/Root.tsx` as `JurfReel`.
-It shares the studio's single Remotion/React install (no nested `package.json`). `ipms validate/render/export`
-do not cover it; `tests/jurf-reel.test.mjs` checks its timeline, identity, house style and fact-check log.
+It shares the studio's single Remotion/React install (no nested `package.json`). The gates cover it through
+`pipeline/lib/custom.mjs`, which reads the scene file as a virtual reel: `ipms list/status/validate/factcheck/approve`
+work as for any reel, with approvals hash-locked to the scene and composition files. `ipms preview/render/assemble/
+export` refuse it for now. `tests/jurf-reel.test.mjs` covers timeline, identity, house style, fact-check and gates.
 
 ## Export presets (10)
 

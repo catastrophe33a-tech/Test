@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {LIBRARY_DIR, PROJECTS_DIR, readJSON, writeJSON, exists, fileSha, fail, today, slugify} from './util.mjs';
+import {isCustom, virtualReel} from './custom.mjs';
 
 /**
  * Asset & project library. library/catalog.json records every reusable asset with licence and credit,
@@ -60,9 +61,10 @@ export function useAsset(id, projectDir, destRel) {
 export function projectIndex(statusOf) {
   const dir = PROJECTS_DIR();
   if (!exists(dir)) return [];
-  return fs.readdirSync(dir).filter((d) => exists(path.join(dir, d, 'reel.json'))).sort().map((d) => {
+  return fs.readdirSync(dir).filter((d) => exists(path.join(dir, d, 'reel.json')) || isCustom(path.join(dir, d))).sort().map((d) => {
     const pj = exists(path.join(dir, d, 'project.json')) ? readJSON(path.join(dir, d, 'project.json')) : {};
-    const reel = readJSON(path.join(dir, d, 'reel.json'));
-    return {slug: d, title: reel.meta?.title ?? pj.title, template: reel.meta?.template, category: reel.meta?.category ?? (reel.meta?.label ? `(${reel.meta.label})` : null), synthetic: !!(pj.synthetic || reel.meta?.synthetic), ...(statusOf ? statusOf(path.join(dir, d)) : {})};
+    const custom = !exists(path.join(dir, d, 'reel.json'));
+    const reel = custom ? virtualReel(path.join(dir, d)) : readJSON(path.join(dir, d, 'reel.json'));
+    return {slug: d, title: reel.meta?.title ?? pj.title, template: custom ? `custom:${pj.composition}` : reel.meta?.template, category: reel.meta?.category ?? (reel.meta?.label ? `(${reel.meta.label})` : null), synthetic: !!(pj.synthetic || reel.meta?.synthetic), ...(statusOf ? statusOf(path.join(dir, d)) : {})};
   });
 }
