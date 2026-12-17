@@ -3,6 +3,8 @@ import path from 'node:path';
 import {lintArabic, hasArabic} from '../../shared/arabic.mjs';
 import {layout, speakSeconds, transitionFrames, toFrames} from '../../shared/timeline.mjs';
 import {readJSON, exists} from './util.mjs';
+import {categoryOf, loadCategories} from './brand.mjs';
+import {styleFindings} from './style.mjs';
 
 /**
  * Scene types and their contract. `needsClaim`: scene shows a checkable fact -> must reference a verified claim.
@@ -22,7 +24,7 @@ export const SCENE_TYPES = {
   cta: {required: [], text: ['text', 'sub']},
 };
 export const VERDICTS = ['true', 'false', 'misleading', 'unproven', 'context'];
-export const LABELS = ['news', 'analysis', 'opinion', 'breaking', 'factcheck', 'explainer'];
+export const LABELS = ['news', 'analysis', 'opinion', 'investigation', 'breaking', 'factcheck', 'explainer']; // legacy meta.label values
 export const TRANSITIONS = ['fade', 'slide', 'wipe', 'push', 'none', 'cut'];
 
 /** "data/x.json#a.b" -> value. Throws on missing file/key. */
@@ -71,8 +73,15 @@ export function validateReel(reel, dir, {mode = 'draft', factcheck = null} = {})
   const fps = m.fps ?? 30;
   if (![24, 25, 30, 60].includes(fps)) E(`meta.fps ${fps} not supported`);
   if (!m.title || hasTodo(m.title)) (mode === 'final' ? E : W)('meta.title missing or TODO');
+  const CAT = loadCategories();
+  const {category, format, legacy} = categoryOf(m);
+  if (m.category && !CAT.categories[m.category]) E(`meta.category must be one of ${Object.keys(CAT.categories).join(', ')}`);
+  if (m.format && !CAT.formats[m.format]) E(`meta.format must be one of ${Object.keys(CAT.formats).join(', ')}`);
+  if (m.format && category && CAT.formats[m.format] && !CAT.formats[m.format].allowedIn.includes(category)) E(`format ${m.format} is not allowed in category ${category} (allowed: ${CAT.formats[m.format].allowedIn.join(', ')})`);
   if (m.label && !LABELS.includes(m.label)) E(`meta.label must be one of ${LABELS.join(', ')}`);
-  if (!m.label) W('meta.label not set: every reel needs a news/analysis/opinion label');
+  if (legacy) W(`legacy meta.label "${m.label}": set meta.category (${Object.keys(CAT.categories).join('/')}) and optional meta.format`);
+  if (!category) (mode === 'final' ? E : W)(`meta.category not set: every reel shows one of ${Object.keys(CAT.categories).map((k) => CAT.categories[k].ar).join(' / ')}`);
+  if (category === 'opinion' && !m.author) (mode === 'final' ? E : W)('opinion reels must name the author on screen (meta.author)');
   if (m.digits && !['arab', 'latn'].includes(m.digits)) E('meta.digits must be arab or latn');
   if (m.voiceover && !exists(path.join(dir, m.voiceover))) (mode === 'final' ? E : W)(`voiceover not found: ${m.voiceover}`);
 
@@ -109,6 +118,7 @@ export function validateReel(reel, dir, {mode = 'draft', factcheck = null} = {})
       if (!hasArabic(v) && v.length > 3 && !['source'].includes(k)) W(`${w}: props.${k} has no Arabic text`);
       for (const issue of lintArabic(v, {maxWords: k === 'text' && s.type === 'quote' ? 30 : k === 'explanation' ? 22 : 12})) W(`${w}: props.${k}: ${issue}`);
     }
+    for (const f of styleFindings(s, {category, mode})) (f.level === 'error' ? E : W)(`${w}: ${f.msg}`);
     if (s.type === 'broll') {
       if (p.src) { if (!exists(path.join(dir, p.src))) (mode === 'final' ? E : W)(`${w}: broll src not found: ${p.src}`); }
       else (mode === 'final' ? E : W)(`${w}: broll slot is PENDING (no src): fill it with \`ipms collage ingest\` or \`ipms library use\``);
@@ -118,7 +128,7 @@ export function validateReel(reel, dir, {mode = 'draft', factcheck = null} = {})
       for (const c of claimsOf(s)) {
         const cl = factcheck.claims?.[c];
         if (!cl) E(`${w}: claim ${c} is not in factcheck.json`);
-        else if (cl.status !== 'verified' && !(cl.status === 'disputed' && m.label === 'factcheck') && !(s.type === 'verdict')) (mode === 'final' ? E : W)(`${w}: claim ${c} is "${cl.status}", must be verified to appear on screen`);
+        else if (cl.status !== 'verified' && !(cl.status === 'disputed' && format === 'factcheck') && !(s.type === 'verdict')) (mode === 'final' ? E : W)(`${w}: claim ${c} is "${cl.status}", must be verified to appear on screen`);
       }
     }
   });

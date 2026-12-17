@@ -8,7 +8,8 @@ import path from 'node:path';
 import {parseArgs, projectDir, projectFiles, readJSON, writeJSON, exists, log, warn, fail, StudioError, STUDIO, PROJECTS_DIR, slugify, today, fileSha, run} from './lib/util.mjs';
 import {validateReel, resolveReel, loadReel, loadFactcheck, readText, SCENE_TYPES} from './lib/schema.mjs';
 import {factcheckReport, setClaim} from './lib/factcheck.mjs';
-import {approve, approvalStatus, STAGES} from './lib/approvals.mjs';
+import {approve, approvalStatus, requiredStages, STAGES} from './lib/approvals.mjs';
+import {brandIssues, categoryOf, exportMetadata, loadBrand, loadCategories} from './lib/brand.mjs';
 import {buildCaptions, toSrt} from './lib/captions.mjs';
 import {layout} from '../shared/timeline.mjs';
 import * as FF from './lib/ffmpeg.mjs';
@@ -22,12 +23,12 @@ import {collageBriefs, ingestClip} from './lib/bridges/collage.mjs';
 const HELP = `ipms: Iraq Political Media Studio
 
 Projects
-  new <slug> --template <id> [--title "…"] [--calendar <entry-id>]   create a project from templates/reels/<id>.json
+  new <slug> --category <c> [--format <f>] [--template <id>] [--title "…"] [--author "…"] [--calendar <entry-id>]
   list                                                             project library with gate status
   status <slug>                                                    gates, timeline, B-roll slots, outputs
   validate <slug> [--final]                                        schema, Arabic copy lint, data refs, claims, assets
   factcheck <slug> [--set <cN> --status verified --by "…" --source <sN> --text "…"]
-  approve <slug> --stage script|factcheck|storyboard --by "<person>" [--note "…"]
+  approve <slug> --stage script|factcheck|storyboard|legal --by "<person>" [--note "…"]   (legal: investigations)
 
 Production
   preview <slug> [--guides] [--scenes a,b] [--scale 0.5]           stills per scene + contact sheet (previews/)
@@ -37,7 +38,8 @@ Production
   captions <slug>                                                  exports/<slug>.ar.srt
 
 Planning & library
-  calendar list|add|status|link|balance|suggest|new-project …
+  calendar list|plan|assign|add|status|link|balance|new-project …
+  brand                                                            production identity + placeholder check
   library add <file> --kind … --licence … [--credit …] | search [q] | use <asset-id> <slug> | projects
   templates                                                        list reel and scene templates
 
@@ -51,7 +53,7 @@ Skills (read-only integration)
   collage ingest <slug> --scene <id> --clip <file> --provenance <p> --note "…" [--credit …]
 `;
 
-const BOOLS = ['final', 'guides', 'allow-synthetic', 'json', 'force', 'keep', 'draft'];
+const BOOLS = ['final', 'guides', 'allow-synthetic', 'json', 'force', 'keep', 'draft', 'rotation'];
 
 function printIssues({errors = [], warnings = []}) {
   for (const w of warnings) warn(w);
@@ -77,8 +79,8 @@ function gateCheck(dir, reel, script, fc) {
   const fr = factcheckReport({script, reel, log: fc});
   if (!fr.ok) problems.push(...fr.errors.map((e) => `factcheck: ${e}`));
   const st = approvalStatus(dir);
-  const cfg = readJSON(path.join(STUDIO, 'studio.config.json'));
-  for (const s of cfg.gates.finalRenderRequires) if (st[s] !== 'current') problems.push(`approval "${s}" is ${st[s]}: run \`ipms approve <slug> --stage ${s} --by "<name>"\` after review`);
+  if (!reel.meta?.synthetic) for (const b of brandIssues()) problems.push(`brand: ${b}`);
+  for (const s of requiredStages(reel)) if (st[s] !== 'current') problems.push(`approval "${s}" is ${st[s]}: run \`ipms approve <slug> --stage ${s} --by "<name>"\` after review`);
   return problems;
 }
 
@@ -101,13 +103,22 @@ C.new = ({pos, flags}) => {
   if (exists(dir)) fail(`project exists: ${dir}`);
   let entry = null;
   if (flags.calendar) entry = CAL.loadCalendar().entries.find((e) => e.id === flags.calendar) ?? fail(`no calendar entry ${flags.calendar}`);
-  const tplId = flags.template ?? entry?.template ?? fail('--template required (see `ipms templates`)');
+  const CATS = loadCategories();
+  const category = flags.category ?? entry?.category ?? null;
+  const format = flags.format ?? entry?.format ?? null;
+  if (category && !CATS.categories[category]) fail(`--category must be one of ${Object.keys(CATS.categories).join(', ')}`);
+  if (format && !CATS.formats[format]) fail(`--format must be one of ${Object.keys(CATS.formats).join(', ')}`);
+  if (format && category && !CATS.formats[format].allowedIn.includes(category)) fail(`format ${format} is not allowed in category ${category} (allowed: ${CATS.formats[format].allowedIn.join(', ')})`);
+  const tplId = flags.template ?? entry?.template ?? (format ? CATS.formats[format]?.template : category ? CATS.categories[category].defaultTemplate : null) ?? fail('--category (or --template) required (see `ipms templates`)');
   const tplPath = path.join(STUDIO, 'templates', 'reels', `${tplId}.json`);
   if (!exists(tplPath)) fail(`unknown template ${tplId}`);
   const tpl = readJSON(tplPath);
   delete tpl._template;
   const title = flags.title ?? entry?.title ?? 'TODO';
-  tpl.meta = {...tpl.meta, title, slug};
+  tpl.meta = {...tpl.meta, title, slug, ...(category ? {category} : {}), ...(format ? {format} : category ? {format: undefined} : {})};
+  if (tpl.meta.format === undefined) delete tpl.meta.format;
+  if (flags.author) tpl.meta.author = flags.author;
+  if (tpl.meta.category === 'opinion' && !tpl.meta.author) tpl.meta.author = 'TODO';
   for (const d of ['data', 'sources', 'assets/cutouts', 'broll', 'audio/vo', 'audio/music', 'audio/sfx', 'edit', 'collage']) {
     fs.mkdirSync(path.join(dir, d), {recursive: true});
     fs.writeFileSync(path.join(dir, d, '.gitkeep'), '');
@@ -127,7 +138,8 @@ C.new = ({pos, flags}) => {
 function statusOf(dir) {
   const F = projectFiles(dir);
   const reel = loadReel(dir);
-  const st = approvalStatus(dir);
+  const all = approvalStatus(dir);
+  const st = Object.fromEntries(requiredStages(reel).map((k) => [k, all[k]]));
   const fr = factcheckReport({script: readText(F.script), reel, log: loadFactcheck(dir)});
   const pending = reel.scenes.filter((s) => s.type === 'broll' && !(s.props?.src && exists(path.join(dir, s.props.src)))).length;
   return {seconds: +layout(reel.scenes, reel.meta.fps ?? 30).seconds.toFixed(1), approvals: st, factcheck: fr.ok ? 'ok' : `${fr.errors.length} issue(s)`, pendingBroll: pending,
@@ -137,7 +149,7 @@ function statusOf(dir) {
 C.list = () => {
   const rows = LIB.projectIndex(statusOf);
   if (!rows.length) return console.log('(no projects)');
-  for (const r of rows) console.log(`${r.slug.padEnd(30)} ${String(r.seconds).padStart(5)}s  ${(r.template ?? '').padEnd(18)} fc:${r.factcheck.padEnd(11)} script:${r.approvals.script} factcheck:${r.approvals.factcheck} storyboard:${r.approvals.storyboard}  broll-pending:${r.pendingBroll}${r.synthetic ? '  [SYNTHETIC]' : ''}`);
+  for (const r of rows) console.log(`${r.slug.padEnd(30)} ${String(r.seconds).padStart(5)}s  ${(r.category ?? '-').padEnd(13)} ${(r.template ?? '').padEnd(18)} fc:${r.factcheck.padEnd(11)} ${Object.entries(r.approvals).map(([k, v]) => `${k}:${v}`).join(' ')}  broll-pending:${r.pendingBroll}${r.synthetic ? '  [SYNTHETIC]' : ''}`);
 };
 
 C.status = ({pos, flags}) => {
@@ -146,7 +158,9 @@ C.status = ({pos, flags}) => {
   const tl = layout(reel.scenes, reel.meta.fps ?? 30);
   const s = statusOf(dir);
   if (flags.json) return console.log(JSON.stringify({...s, timeline: tl}, null, 2));
+  const cf = categoryOf(reel.meta);
   console.log(`${reel.meta.title}  (${path.basename(dir)})  ${tl.seconds.toFixed(2)}s, ${tl.total} frames @ ${tl.fps} fps${reel.meta.synthetic ? '  [SYNTHETIC]' : ''}`);
+  console.log(`category: ${cf.category ?? '—'}${cf.format ? ` / format: ${cf.format}` : ''}${cf.legacy ? ` (legacy label "${reel.meta.label}")` : ''}${reel.meta.author ? `   author: ${reel.meta.author}` : ''}`);
   console.log(`approvals: ${Object.entries(s.approvals).map(([k, v]) => `${k}=${v}`).join('  ')}   factcheck: ${s.factcheck}`);
   for (const x of tl.scenes) {
     const sc = reel.scenes.find((y) => y.id === x.id);
@@ -189,6 +203,11 @@ C.approve = ({pos, flags}) => {
   if (stage === 'factcheck') {
     const r = factcheckReport({script: readText(projectFiles(dir).script), reel: loadReel(dir), log: loadFactcheck(dir)});
     if (!r.ok) { printIssues(r); fail('cannot approve factcheck while the gate fails'); }
+  }
+  if (stage === 'legal') {
+    if (loadReel(dir).meta?.category !== 'investigation') warn('legal sign-off recorded on a non-investigation reel (optional there)');
+    const r = factcheckReport({script: readText(projectFiles(dir).script), reel: loadReel(dir), log: loadFactcheck(dir)});
+    if (!r.ok) { printIssues(r); fail('cannot give legal sign-off while the fact-check gate fails'); }
   }
   if (stage === 'storyboard') {
     const v = validateReel(loadReel(dir), dir, {mode: 'final', factcheck: loadFactcheck(dir)});
@@ -277,7 +296,7 @@ C.export = ({pos, flags}) => {
   const F = projectFiles(dir);
   const reel = loadReel(dir);
   const pj = exists(F.project) ? readJSON(F.project) : {};
-  const brand = readJSON(path.join(STUDIO, 'brand', 'brand.json'));
+  const brand = loadBrand();
   if ((reel.meta.synthetic || pj.synthetic) && !flags['allow-synthetic']) fail('SYNTHETIC project: export refused (it contains invented data). Use --allow-synthetic only for pipeline tests.');
   const master = path.join(F.final, 'master.mp4');
   if (!exists(master)) fail('no edit/final/master.mp4: run `ipms assemble` first');
@@ -286,7 +305,9 @@ C.export = ({pos, flags}) => {
   const rj = exists(path.join(F.renders, 'reel.json')) ? readJSON(path.join(F.renders, 'reel.json')) : null;
   if (!rj?.final && !flags['allow-synthetic']) fail('master is not built from a gated final render (`ipms render --final`)');
   if (rj && rj.reelSha256 !== fileSha(F.reel)) warn('reel.json changed after the final render: re-render before publishing');
-  if (brand.handle === '@your_handle') warn('brand.json handle is still the placeholder "@your_handle"');
+  const synthetic = !!(reel.meta.synthetic || pj.synthetic);
+  if (!synthetic) { const bi = brandIssues(brand); if (bi.length) { for (const b of bi) console.error('\x1b[1;31m  ✗\x1b[0m brand:', b); fail('export refused: production brand has placeholders or inconsistent handles'); } }
+  const meta = exportMetadata({synthetic, title: reel.meta.title});
   const presets = FF.loadPresets();
   const ids = flags.preset === 'all' ? ['instagram-reels', 'tiktok', 'youtube-shorts'] : String(flags.preset ?? fail(`--preset ${Object.keys(presets).join('|')}|all`)).split(',');
   const slug = path.basename(dir);
@@ -298,14 +319,15 @@ C.export = ({pos, flags}) => {
   for (const id of ids) {
     const p = presets[id] ?? fail(`unknown preset ${id}`);
     const out = path.join(F.exports, `${slug}_${id}.mp4`);
-    const r = FF.exportPreset(p, master, out);
+    const r = FF.exportPreset(p, master, out, {metadata: meta});
     let cover = null;
     if (p.cover) {
       const tl = layout(reel.scenes, reel.meta.fps ?? 30);
       cover = FF.coverFrame(out, Math.min(tl.scenes[0].end * 0.6, r.duration - 0.1), path.join(F.exports, `${slug}_${id}_cover.jpg`));
     }
     const entry = {preset: id, file: path.basename(out), sha256: r.sha256, width: r.width, height: r.height, fps: +r.fps.toFixed(3), duration: +r.duration.toFixed(3), lufs: FF.measureLoudness(out),
-      cover: cover && path.basename(cover), captions: path.basename(srt), masterSha256: mj?.sha256 ?? null, approvals: approvalStatus(dir), synthetic: !!(reel.meta.synthetic || pj.synthetic), at: new Date().toISOString()};
+      cover: cover && path.basename(cover), captions: path.basename(srt),
+      account: synthetic ? null : {displayName: brand.account.displayName, handle: brand.account.handle, platform: brand.account.platforms[{'instagram-reels': 'instagram', tiktok: 'tiktok', 'youtube-shorts': 'youtube'}[id]]?.handle ?? brand.account.handle}, metadata: meta, masterSha256: mj?.sha256 ?? null, approvals: approvalStatus(dir), synthetic: !!(reel.meta.synthetic || pj.synthetic), at: new Date().toISOString()};
     manifest.history.push(entry);
     log(`${p.label}: ${entry.file} ${entry.width}x${entry.height} ${entry.duration}s ${entry.lufs} LUFS`);
   }
@@ -314,17 +336,32 @@ C.export = ({pos, flags}) => {
 
 C.calendar = ({pos, flags}) => {
   const sub = pos[0] ?? 'list';
-  if (sub === 'list') {
-    for (const e of CAL.loadCalendar().entries) if (!flags.status || e.status === flags.status) console.log(`${e.date} ${e.time}  ${e.id.padEnd(26)} ${e.status.padEnd(10)} ${e.pillar.padEnd(10)} ${e.template.padEnd(18)} ${e.title}${e.project ? `  → ${e.project}` : ''}`);
-  } else if (sub === 'add') console.log(JSON.stringify(CAL.addEntry({date: flags.date, time: flags.time, pillar: flags.pillar, title: flags.title, angle: flags.angle, template: flags.template, owner: flags.owner}), null, 2));
+  const show = (e) => console.log(`${e.date} ${e.time}  ${e.id.padEnd(26)} ${e.status.padEnd(10)} ${(e.category ?? '').padEnd(13)} ${(e.format ?? '').padEnd(9)} ${e.template.padEnd(18)} ${e.title ?? '(open slot: topic from the newsroom)'}${e.project ? `  → ${e.project}` : ''}`);
+  if (sub === 'list') { for (const e of CAL.loadCalendar().entries) if (!flags.status || e.status === flags.status) show(e); }
+  else if (sub === 'plan') { const c = CAL.planSlots(flags.from ?? today(), Number(flags.weeks ?? 4)); c.forEach(show); log(`${c.length} open slot(s) added`); }
+  else if (sub === 'assign') show(CAL.assign(pos[1], {title: flags.title, angle: flags.angle, desk: flags.desk, owner: flags.owner}));
+  else if (sub === 'add') console.log(JSON.stringify(CAL.addEntry({date: flags.date, time: flags.time, category: flags.category, format: flags.format, desk: flags.desk, title: flags.title, angle: flags.angle, template: flags.template, owner: flags.owner}), null, 2));
   else if (sub === 'status') console.log(JSON.stringify(CAL.setStatus(pos[1], pos[2] ?? flags.status), null, 2));
   else if (sub === 'link') console.log(JSON.stringify(CAL.linkProject(pos[1], pos[2]), null, 2));
-  else if (sub === 'balance') for (const b of CAL.balance({from: flags.from, to: flags.to})) console.log(`${b.pillar.padEnd(12)} ${b.ar.padEnd(16)} ${String(b.count).padStart(3)}  ${(b.share * 100).toFixed(0).padStart(3)}% (target ${(b.target * 100).toFixed(0)}%)`);
-  else if (sub === 'suggest') for (const s of CAL.suggestSlots(flags.from ?? today(), Number(flags.weeks ?? 2))) console.log(`${s.date} ${s.time}  ${s.pillar}`);
+  else if (sub === 'balance') for (const b of flags.rotation ? CAL.rotationMix() : CAL.balance({from: flags.from, to: flags.to})) console.log(`${b.category.padEnd(14)} ${b.ar.padEnd(6)} ${String(b.count).padStart(3)}  ${(b.share * 100).toFixed(0).padStart(3)}%  (target ${(b.target * 100).toFixed(0)}%)${Math.abs(b.share - b.target) > 0.05 ? '  ← off target' : ''}`);
   else if (sub === 'new-project') {
     const e = CAL.loadCalendar().entries.find((x) => x.id === pos[1]) ?? fail(`no calendar entry ${pos[1]}`);
-    return C.new({pos: [flags.slug ?? slugify(`${e.date}-${e.pillar}`)], flags: {calendar: e.id}});
-  } else fail(`calendar ${sub}? (list|add|status|link|balance|suggest|new-project)`);
+    if (!e.title) fail(`slot ${e.id} has no topic yet: \`ipms calendar assign ${e.id} --title "…"\``);
+    return C.new({pos: [flags.slug ?? slugify(e.id)], flags: {calendar: e.id, author: flags.author}});
+  } else fail(`calendar ${sub}? (list|plan|assign|add|status|link|balance|new-project)`);
+};
+
+C.brand = () => {
+  const b = loadBrand();
+  const C2 = loadCategories();
+  console.log(`${b.account.displayName}  ${b.account.handle}  (status: ${b.status})`);
+  console.log(`platforms: ${Object.entries(b.account.platforms).map(([k, v]) => `${k} ${v.handle}`).join(' · ')}`);
+  console.log(`logo: ${b.logo.type} "${b.logo.wordmark.primary} ${b.logo.wordmark.secondary}"`);
+  console.log(`categories: ${Object.entries(C2.categories).map(([k, v]) => `${v.ar} ${k} ${Math.round(v.share * 100)}%${v.gates.includes('legal') ? ' +legal' : ''}`).join(' · ')}`);
+  console.log(`formats: ${Object.entries(C2.formats).map(([k, v]) => `${v.ar} ${k}`).join(' · ')}`);
+  const issues = brandIssues(b);
+  console.log(issues.length ? `✗ ${issues.length} brand issue(s):\n  ${issues.join('\n  ')}` : '✓ production brand complete, no placeholders, handle consistent');
+  if (issues.length) process.exitCode = 1;
 };
 
 C.library = ({pos, flags}) => {

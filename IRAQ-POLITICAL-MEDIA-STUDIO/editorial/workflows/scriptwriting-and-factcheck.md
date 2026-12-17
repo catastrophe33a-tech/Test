@@ -6,6 +6,7 @@ Every reel goes through four stages. The pipeline **enforces** stages 2–4: `ip
 ```
 idea ─▶ 1. research ─▶ 2. script (script.md) ─▶ 3. fact-check (factcheck.json) ─▶ 4. storyboard (reel.json) ─▶ preview ─▶ approve ─▶ render ─▶ export
                               └── approve script ──┘   └── approve factcheck ──┘   └── approve storyboard ──┘
+                                                       investigations also: └── approve legal (mandatory) ──┘
 ```
 
 ## 1. Research
@@ -26,7 +27,8 @@ Write narration in Arabic, one paragraph per beat. Mark **every factual claim** 
 
 Rules:
 - One claim id per checkable fact (number, date, quote, attribution, causal statement).
-- Opinion and analysis must be marked as such in the reel label (`تحليل` / `رأي`), never disguised as news.
+- Every reel has one category (`meta.category`: خبر / تحليل / رأي / تحقيق). Opinion and analysis are never disguised as news; opinion names its author (`meta.author`).
+- Language: simplified MSA; Iraqi dialect only in interactive headlines and questions (`editorial/style-guide.md`).
 - Quotes: verbatim, with the original language kept in `factcheck.json` if translated.
 - No claim about a named person's crime, health, religion or private life unless it is a matter of court record
   and legally reviewed.
@@ -53,6 +55,13 @@ Gates:
 ## 4. Storyboard (`reel.json`)
 Build scenes from the template, wire `claim` ids and `source` captions, then `ipms validate` and `ipms preview`.
 A second person approves the preview: `ipms approve <slug> --stage storyboard --by "<editor>"`.
+
+## Investigations (category `investigation`)
+- Every on-screen claim: at least **two independent sources from different publishers** (enforced).
+- Right of reply requested and logged in `factcheck.json → replies` before the final render (enforced).
+- Allegations attributed on screen («بحسب…»، «يُتّهم…») or carried by a document/quote scene with its source (checked).
+- **Legal sign-off is mandatory**: `ipms approve <slug> --stage legal --by "<legal reviewer>"`. It is hash-locked to
+  `script.md`, `reel.json`, `factcheck.json`, `data/` and `sources/`; any later edit makes it stale and blocks the render.
 
 ## Corrections
 If an error is found after publishing: fix the source log, set the claim to `removed` or correct it, re-render,

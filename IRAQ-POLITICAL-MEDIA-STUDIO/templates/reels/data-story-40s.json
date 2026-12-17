@@ -2,13 +2,14 @@
   "_template": {
     "id": "data-story-40s",
     "description": "Economy/elections data story: hook, headline number, comparison, where (map), what next, CTA. ~35-40 s.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "category": "news"
   },
   "meta": {
     "title": "TODO",
     "slug": "",
     "template": "data-story-40s",
-    "label": "explainer",
+    "category": "news",
     "tone": "standard",
     "digits": "arab",
     "synthetic": false,

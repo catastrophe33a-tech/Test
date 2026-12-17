@@ -75,9 +75,9 @@ test('approvals are hash-locked and go stale on edit', () => {
     assert.throws(() => approve(sb.example, 'script', {}), /--by/);
     approve(sb.example, 'script', {by: 'Editor'});
     approve(sb.example, 'factcheck', {by: 'Checker'});
-    assert.deepEqual(approvalStatus(sb.example), {script: 'current', factcheck: 'current', storyboard: 'missing'});
+    assert.deepEqual(approvalStatus(sb.example), {script: 'current', factcheck: 'current', storyboard: 'missing', legal: 'missing'});
     fs.appendFileSync(path.join(sb.example, 'script.md'), '\nتعديل');
-    assert.deepEqual(approvalStatus(sb.example), {script: 'stale', factcheck: 'stale', storyboard: 'missing'});
+    assert.deepEqual(approvalStatus(sb.example), {script: 'stale', factcheck: 'stale', storyboard: 'missing', legal: 'missing'});
     setClaim(path.join(sb.example, 'factcheck.json'), 'c9', {status: 'verified', by: 'X', text: 'y'});
     assert.equal(readJSON(path.join(sb.example, 'factcheck.json')).claims.c9.checkedBy, 'X');
   } finally { sb.cleanup(); }

@@ -13,12 +13,12 @@ import {toMgScene, mgTheme} from './motion-graphics.mjs';
  *   project.json -> "script": "script.director.md"   (the studio itself keeps using script.md)
  * Never touches the director skill. Existing director.config.json collage settings are preserved.
  */
-export function directorStyle() {
+export function directorStyle({synthetic = false} = {}) {
   const t = readJSON(path.join(STUDIO, 'brand', 'tokens.json'));
   const b = readJSON(path.join(STUDIO, 'brand', 'brand.json'));
   const th = mgTheme();
   return {
-    name: `${b.name.en} identity`, base: 'editorial-dark', direction: 'rtl', kicker: b.name.ar,
+    name: synthetic ? 'Synthetic demo identity' : `${b.account.displayName} identity`, base: 'editorial-dark', direction: 'rtl', kicker: synthetic ? `${b.synthetic.wordmark.primary} ${b.synthetic.wordmark.secondary}` : b.account.displayName,
     colors: {bg: th.bg, ink: th.ink, muted: th.muted, accent: th.accent, accent2: th.accent2, paper: th.paper, grid: th.grid, positive: th.positive, negative: th.negative},
     allowedColors: [...new Set(Object.values(t.color).filter((v) => v.startsWith('#')))],
     fonts: {display: t.font.display, body: t.font.body, serif: t.font.quote, mono: t.font.mono},
@@ -48,7 +48,7 @@ export function bridgeDirector(dir) {
   const reel = resolveReel(readJSON(path.join(dir, 'reel.json')), dir);
   const prod = path.join(dir, 'production');
   const out = {style: path.join(prod, 'style.json'), config: path.join(prod, 'director.config.json'), script: path.join(dir, 'script.director.md')};
-  writeJSON(out.style, directorStyle());
+  writeJSON(out.style, directorStyle({synthetic: !!reel.meta.synthetic}));
   const cfg = exists(out.config) ? readJSON(out.config) : {};
   writeJSON(out.config, {format: '9:16', fps: reel.meta.fps ?? 30, voiceover: reel.meta.voiceover ?? 'audio/vo/voiceover.wav', timingFile: 'audio/vo/timing.json', music: null, brollGain: 0,
     ...cfg, collage: {adapter: 'none', fallback: 'block', ...(cfg.collage ?? {})}});

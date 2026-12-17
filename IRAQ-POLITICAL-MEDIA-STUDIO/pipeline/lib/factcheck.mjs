@@ -23,7 +23,9 @@ export function factcheckReport({script, reel, log}) {
   const onScreen = new Map();
   for (const s of reel?.scenes ?? []) for (const c of s.claim ? [].concat(s.claim) : []) onScreen.set(c, [...(onScreen.get(c) ?? []), s.id]);
   const all = [...new Set([...inScript, ...onScreen.keys(), ...Object.keys(claims)])];
-  const isFactcheckReel = reel?.meta?.label === 'factcheck';
+  const isFactcheckReel = reel?.meta?.format === 'factcheck' || reel?.meta?.label === 'factcheck';
+  const isInvestigation = reel?.meta?.category === 'investigation';
+  if (isInvestigation && !(log?.replies ?? []).length) errors.push('investigation: right of reply not logged (factcheck.json -> replies: [{party, requestedAt, channel, response}])');
   const rows = all.map((id) => {
     const c = claims[id];
     const row = {id, inScript: inScript.includes(id), scenes: onScreen.get(id) ?? [], status: c?.status ?? 'missing', sources: c?.sources ?? [], checkedBy: c?.checkedBy ?? ''};
@@ -38,6 +40,8 @@ export function factcheckReport({script, reel, log}) {
       for (const s of c.sources ?? []) if (!sources[s]) errors.push(`${id}: source ${s} not registered in sources`);
       if (c.status === 'verified' && !c.checkedBy) errors.push(`${id}: verified without checkedBy`);
       if (c.status === 'disputed' && (c.sources?.length ?? 0) < 2) warnings.push(`${id}: disputed claims should cite at least two independent sources`);
+      if (isInvestigation && (c.sources?.length ?? 0) < 2) errors.push(`${id}: investigation claims need at least two independent sources`);
+      if (isInvestigation && (c.sources?.length ?? 0) >= 2 && new Set(c.sources.map((s) => sources[s]?.publisher)).size < 2) errors.push(`${id}: the two sources must come from different publishers`);
     }
     return row;
   });

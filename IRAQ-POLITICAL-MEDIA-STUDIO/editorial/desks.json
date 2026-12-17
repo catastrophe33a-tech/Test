@@ -1,0 +1,55 @@
+{
+  "_readme": "Topic desks (subject areas). A calendar entry has a category (editorial/categories.json) and optionally a desk. The publishing cadence and category mix live in categories.json.",
+  "desks": [
+    {
+      "id": "parliament",
+      "ar": "البرلمان",
+      "en": "Parliament & legislation",
+      "sources": [
+        "Council of Representatives (parliament.iq) official sessions and texts",
+        "Iraqi Official Gazette (Al-Waqa'i Al-Iraqiya)"
+      ]
+    },
+    {
+      "id": "elections",
+      "ar": "الانتخابات",
+      "en": "Elections & representation",
+      "sources": [
+        "Independent High Electoral Commission (IHEC) results and decisions",
+        "UNAMI electoral assistance reports"
+      ]
+    },
+    {
+      "id": "economy",
+      "ar": "الاقتصاد والنفط",
+      "en": "Economy, budget & oil",
+      "sources": [
+        "Ministry of Finance budget law texts",
+        "Central Bank of Iraq statistics",
+        "Ministry of Oil / SOMO export figures",
+        "Central Statistical Organization (COSIT)",
+        "IMF / World Bank country reports"
+      ]
+    },
+    {
+      "id": "governance",
+      "ar": "الحوكمة والخدمات",
+      "en": "Governance, services & corruption cases",
+      "sources": [
+        "Federal Board of Supreme Audit reports",
+        "Federal Commission of Integrity announcements",
+        "Federal Supreme Court rulings"
+      ]
+    },
+    {
+      "id": "region",
+      "ar": "العراق والإقليم",
+      "en": "Kurdistan Region, federal relations & neighbours",
+      "sources": [
+        "Federal and KRG official statements",
+        "Federal Supreme Court rulings",
+        "Ministry of Foreign Affairs statements"
+      ]
+    }
+  ]
+}

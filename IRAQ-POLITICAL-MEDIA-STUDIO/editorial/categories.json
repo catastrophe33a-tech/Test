@@ -1,0 +1,67 @@
+{
+  "_readme": "Editorial categories, formats, gates and the publishing rotation. Approved 2026-12-17. `ipms calendar plan` lays the rotation onto dates; `ipms calendar balance` compares against the target shares.",
+  "categories": {
+    "news": {
+      "ar": "خبر", "share": 0.40, "defaultTemplate": "data-story-40s",
+      "gates": ["script", "factcheck", "storyboard"],
+      "rules": ["Facts only; every on-screen fact verified with a source."]
+    },
+    "analysis": {
+      "ar": "تحليل", "share": 0.30, "defaultTemplate": "explainer-60s",
+      "gates": ["script", "factcheck", "storyboard"],
+      "rules": ["Framed as analysis on screen; facts used are verified; interpretation is attributed to XTQ Reports, not presented as fact."]
+    },
+    "opinion": {
+      "ar": "رأي", "share": 0.15, "defaultTemplate": "opinion-45s",
+      "gates": ["script", "factcheck", "storyboard"],
+      "rules": ["Author named on screen (meta.author).", "Facts used inside the opinion are still verified."]
+    },
+    "investigation": {
+      "ar": "تحقيق", "share": 0.15, "defaultTemplate": "investigation-90s",
+      "gates": ["script", "factcheck", "storyboard", "legal"],
+      "rules": [
+        "Every on-screen claim has at least TWO independent sources.",
+        "Right of reply requested and logged in factcheck.json -> replies before final render.",
+        "Allegations phrased as allegations («بحسب…»، «يُتّهم…»), never as established fact.",
+        "Mandatory legal sign-off: `ipms approve <slug> --stage legal --by \"<legal reviewer>\"` (hash-locked)."
+      ]
+    }
+  },
+  "formats": {
+    "factcheck": {"ar": "تدقيق", "allowedIn": ["news"], "template": "fact-check-45s"},
+    "explainer": {"ar": "شرح", "allowedIn": ["news", "analysis"], "template": "explainer-60s"},
+    "breaking": {"ar": "عاجل", "allowedIn": ["news"], "template": "breaking-20s"}
+  },
+  "cadence": {
+    "timezone": "Asia/Baghdad",
+    "postsPerWeek": 5,
+    "_note": "No Friday posts. Evening slots; replace times with the account's own Instagram insights once available.",
+    "rotationWeeks": 4,
+    "rotation": [
+      {"week": 1, "slots": [
+        {"day": "sat", "time": "20:30", "category": "news"},
+        {"day": "sun", "time": "20:30", "category": "analysis"},
+        {"day": "tue", "time": "20:30", "category": "news", "format": "factcheck"},
+        {"day": "wed", "time": "21:00", "category": "opinion"},
+        {"day": "thu", "time": "21:00", "category": "investigation"}]},
+      {"week": 2, "slots": [
+        {"day": "sat", "time": "20:30", "category": "news"},
+        {"day": "sun", "time": "20:30", "category": "analysis"},
+        {"day": "tue", "time": "20:30", "category": "news", "format": "explainer"},
+        {"day": "wed", "time": "21:00", "category": "analysis"},
+        {"day": "thu", "time": "21:00", "category": "opinion"}]},
+      {"week": 3, "slots": [
+        {"day": "sat", "time": "20:30", "category": "news"},
+        {"day": "sun", "time": "20:30", "category": "analysis"},
+        {"day": "tue", "time": "20:30", "category": "news", "format": "factcheck"},
+        {"day": "wed", "time": "21:00", "category": "opinion"},
+        {"day": "thu", "time": "21:00", "category": "investigation"}]},
+      {"week": 4, "slots": [
+        {"day": "sat", "time": "20:30", "category": "news"},
+        {"day": "sun", "time": "20:30", "category": "analysis"},
+        {"day": "tue", "time": "20:30", "category": "news", "format": "explainer"},
+        {"day": "wed", "time": "21:00", "category": "analysis"},
+        {"day": "thu", "time": "21:00", "category": "investigation"}]}
+    ]
+  }
+}

@@ -1,34 +1,406 @@
 {
-  "_readme": "Editorial calendar. One entry per planned post. status: idea -> research -> scripting -> factcheck -> production -> review -> scheduled -> published (or killed). `ipms calendar add|list|status|new-project`. The entries below are PLACEHOLDER topics to show the format; they are not reporting.",
+  "_readme": "XTQ Reports publishing calendar (Asia/Baghdad). Open slots come from the approved 4-week rotation in categories.json (40% news, 30% analysis, 15% opinion, 15% investigation). Topics are assigned by the newsroom: `ipms calendar assign <id> --title \"…\" [--desk …] [--owner …]`, then `ipms calendar new-project <id>`. Status: open -> idea -> research -> scripting -> factcheck -> legal (investigations) -> production -> review -> scheduled -> published (or killed).",
   "timezone": "Asia/Baghdad",
   "entries": [
     {
-      "id": "2027-01-02-economy",
-      "date": "2027-01-02",
+      "id": "2026-12-19-news",
+      "date": "2026-12-19",
       "time": "20:30",
-      "pillar": "economy",
+      "category": "news",
+      "format": null,
+      "desk": null,
       "template": "data-story-40s",
-      "title": "مثال: كيف تُقرأ أرقام الموازنة؟",
-      "angle": "PLACEHOLDER: explain how to read a budget table (revenue, spending, deficit) with sourced figures.",
-      "status": "idea",
+      "title": null,
+      "angle": "",
+      "status": "open",
       "owner": "",
       "project": null,
-      "platforms": ["instagram-reels", "tiktok", "youtube-shorts"],
-      "notes": "Placeholder entry to demonstrate the format."
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 1"
     },
     {
-      "id": "2027-01-06-factcheck",
-      "date": "2027-01-06",
+      "id": "2026-12-20-analysis",
+      "date": "2026-12-20",
       "time": "20:30",
-      "pillar": "factcheck",
-      "template": "fact-check-45s",
-      "title": "مثال: تحقّق من ادعاء متداول",
-      "angle": "PLACEHOLDER: pick a real viral claim only after it is documented in the fact-check log.",
-      "status": "idea",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
       "owner": "",
       "project": null,
-      "platforms": ["instagram-reels", "tiktok"],
-      "notes": "Placeholder entry to demonstrate the format."
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 1"
+    },
+    {
+      "id": "2026-12-22-news",
+      "date": "2026-12-22",
+      "time": "20:30",
+      "category": "news",
+      "format": "factcheck",
+      "desk": null,
+      "template": "fact-check-45s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 1"
+    },
+    {
+      "id": "2026-12-23-opinion",
+      "date": "2026-12-23",
+      "time": "21:00",
+      "category": "opinion",
+      "format": null,
+      "desk": null,
+      "template": "opinion-45s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 1"
+    },
+    {
+      "id": "2026-12-24-investigation",
+      "date": "2026-12-24",
+      "time": "21:00",
+      "category": "investigation",
+      "format": null,
+      "desk": null,
+      "template": "investigation-90s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 1"
+    },
+    {
+      "id": "2026-12-26-news",
+      "date": "2026-12-26",
+      "time": "20:30",
+      "category": "news",
+      "format": null,
+      "desk": null,
+      "template": "data-story-40s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 2"
+    },
+    {
+      "id": "2026-12-27-analysis",
+      "date": "2026-12-27",
+      "time": "20:30",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 2"
+    },
+    {
+      "id": "2026-12-29-news",
+      "date": "2026-12-29",
+      "time": "20:30",
+      "category": "news",
+      "format": "explainer",
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 2"
+    },
+    {
+      "id": "2026-12-30-analysis",
+      "date": "2026-12-30",
+      "time": "21:00",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 2"
+    },
+    {
+      "id": "2026-12-31-opinion",
+      "date": "2026-12-31",
+      "time": "21:00",
+      "category": "opinion",
+      "format": null,
+      "desk": null,
+      "template": "opinion-45s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 2"
+    },
+    {
+      "id": "2027-01-02-news",
+      "date": "2027-01-02",
+      "time": "20:30",
+      "category": "news",
+      "format": null,
+      "desk": null,
+      "template": "data-story-40s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 3"
+    },
+    {
+      "id": "2027-01-03-analysis",
+      "date": "2027-01-03",
+      "time": "20:30",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 3"
+    },
+    {
+      "id": "2027-01-05-news",
+      "date": "2027-01-05",
+      "time": "20:30",
+      "category": "news",
+      "format": "factcheck",
+      "desk": null,
+      "template": "fact-check-45s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 3"
+    },
+    {
+      "id": "2027-01-06-opinion",
+      "date": "2027-01-06",
+      "time": "21:00",
+      "category": "opinion",
+      "format": null,
+      "desk": null,
+      "template": "opinion-45s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 3"
+    },
+    {
+      "id": "2027-01-07-investigation",
+      "date": "2027-01-07",
+      "time": "21:00",
+      "category": "investigation",
+      "format": null,
+      "desk": null,
+      "template": "investigation-90s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 3"
+    },
+    {
+      "id": "2027-01-09-news",
+      "date": "2027-01-09",
+      "time": "20:30",
+      "category": "news",
+      "format": null,
+      "desk": null,
+      "template": "data-story-40s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 4"
+    },
+    {
+      "id": "2027-01-10-analysis",
+      "date": "2027-01-10",
+      "time": "20:30",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 4"
+    },
+    {
+      "id": "2027-01-12-news",
+      "date": "2027-01-12",
+      "time": "20:30",
+      "category": "news",
+      "format": "explainer",
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 4"
+    },
+    {
+      "id": "2027-01-13-analysis",
+      "date": "2027-01-13",
+      "time": "21:00",
+      "category": "analysis",
+      "format": null,
+      "desk": null,
+      "template": "explainer-60s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 4"
+    },
+    {
+      "id": "2027-01-14-investigation",
+      "date": "2027-01-14",
+      "time": "21:00",
+      "category": "investigation",
+      "format": null,
+      "desk": null,
+      "template": "investigation-90s",
+      "title": null,
+      "angle": "",
+      "status": "open",
+      "owner": "",
+      "project": null,
+      "platforms": [
+        "instagram-reels",
+        "tiktok",
+        "youtube-shorts"
+      ],
+      "notes": "rotation week 4"
     }
   ]
 }

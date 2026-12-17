@@ -2,13 +2,14 @@
   "_template": {
     "id": "quote-reaction-30s",
     "description": "A statement by an official, its context and the record. ~28-30 s. Label: analysis.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "category": "analysis"
   },
   "meta": {
     "title": "TODO",
     "slug": "",
     "template": "quote-reaction-30s",
-    "label": "analysis",
+    "category": "analysis",
     "tone": "standard",
     "digits": "arab",
     "synthetic": false,

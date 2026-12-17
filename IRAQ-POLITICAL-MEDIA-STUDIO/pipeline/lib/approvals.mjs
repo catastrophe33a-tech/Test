@@ -1,18 +1,27 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import {readJSON, writeJSON, exists, sha256, fail} from './util.mjs';
+import {readJSON, writeJSON, exists, sha256, fail, STUDIO} from './util.mjs';
 
 /**
  * Human approval gates, hash-locked to the files they approve. Any later edit makes the approval STALE.
  *   script     -> script.md
  *   factcheck  -> script.md + factcheck.json + data/*
  *   storyboard -> reel.json + factcheck.json + data/* (after preview)
+ *   legal      -> script.md + reel.json + factcheck.json + data/* + sources/*   (mandatory for investigations)
  */
 export const STAGES = {
   script: ['script.md'],
   factcheck: ['script.md', 'factcheck.json', 'data/'],
   storyboard: ['reel.json', 'factcheck.json', 'data/'],
+  legal: ['script.md', 'reel.json', 'factcheck.json', 'data/', 'sources/'],
 };
+
+/** Approvals a reel needs before its final render: the category's gates (investigation adds `legal`). */
+export function requiredStages(reel) {
+  const C = readJSON(path.join(STUDIO, 'editorial', 'categories.json'));
+  const cat = reel?.meta?.category;
+  return C.categories[cat]?.gates ?? ['script', 'factcheck', 'storyboard'];
+}
 
 function filesFor(dir, entries) {
   const out = [];

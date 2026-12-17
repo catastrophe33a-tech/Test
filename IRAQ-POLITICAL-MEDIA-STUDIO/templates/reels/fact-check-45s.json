@@ -2,13 +2,16 @@
   "_template": {
     "id": "fact-check-45s",
     "description": "Fact-check: the claim, where it spread, what the record says, verdict, how to check yourself, CTA. ~40-45 s.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "category": "news",
+    "format": "factcheck"
   },
   "meta": {
     "title": "TODO",
     "slug": "",
     "template": "fact-check-45s",
-    "label": "factcheck",
+    "category": "news",
+    "format": "factcheck",
     "tone": "standard",
     "digits": "arab",
     "synthetic": false,
@@ -22,7 +25,7 @@
       "duration": 3.5,
       "vo": "TODO",
       "props": {
-        "kicker": "تحقّق",
+        "kicker": "تدقيق",
         "text": "هل *TODO*؟"
       }
     },

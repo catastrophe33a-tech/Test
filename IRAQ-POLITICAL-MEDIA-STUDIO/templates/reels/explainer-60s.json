@@ -2,13 +2,16 @@
   "_template": {
     "id": "explainer-60s",
     "description": "Parliament/governance explainer: hook, context, 3 beats, map or timeline, takeaway, CTA. ~55-60 s.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "category": "analysis",
+    "format": "explainer"
   },
   "meta": {
     "title": "TODO",
     "slug": "",
     "template": "explainer-60s",
-    "label": "explainer",
+    "category": "analysis",
+    "format": "explainer",
     "tone": "standard",
     "digits": "arab",
     "synthetic": false,

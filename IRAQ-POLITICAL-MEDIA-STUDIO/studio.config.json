@@ -1,5 +1,5 @@
 {
-  "_readme": "Studio-wide settings. Brand look lives in brand/tokens.json; platform specs in export-presets/presets.json.",
+  "_readme": "Studio-wide settings for XTQ Reports (@xtqreports). Brand look lives in brand/tokens.json, identity in brand/brand.json; platform specs in export-presets/presets.json.",
   "canvas": {"width": 1080, "height": 1920, "fps": 30, "format": "9:16"},
   "master": {"codec": "h264", "crf": 18, "pixFmt": "yuv420p", "audio": "aac 48 kHz stereo", "loudness": {"I": -14, "TP": -1.5, "LRA": 11}},
   "credits": {
@@ -14,6 +14,8 @@
   },
   "gates": {
     "finalRenderRequires": ["script", "factcheck", "storyboard"],
+    "_perCategory": "editorial/categories.json -> categories.<id>.gates is authoritative (investigation adds \"legal\").",
+    "brandMustBeComplete": true,
     "exportRequiresFinalMaster": true,
     "refuseSyntheticExport": true
   }

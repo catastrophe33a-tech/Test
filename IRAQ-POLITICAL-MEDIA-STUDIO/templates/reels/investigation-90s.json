@@ -1,0 +1,211 @@
+{
+  "_template": {
+    "id": "investigation-90s",
+    "category": "investigation",
+    "version": "1.0.0",
+    "description": "Investigation: the question, what we found (documents, numbers, sequence), what the named party says (right of reply), what remains unknown. Two independent sources per claim, legal sign-off mandatory. ~75 s (max 90 s)."
+  },
+  "meta": {
+    "title": "TODO",
+    "slug": "",
+    "template": "investigation-90s",
+    "category": "investigation",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": false,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 4.5,
+      "vo": "TODO",
+      "props": {
+        "kicker": "تحقيق",
+        "text": "TODO *TODO*؟",
+        "sub": "TODO"
+      }
+    },
+    {
+      "id": "s02-context",
+      "type": "headline",
+      "duration": 7,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s03-document",
+      "type": "document",
+      "duration": 9,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "header": "TODO",
+        "paragraphs": [
+          "TODO"
+        ],
+        "highlight": {
+          "text": "TODO",
+          "at": 2
+        },
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s04-stat",
+      "type": "stat",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c2",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "بحسب TODO",
+        "value": 0,
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s05-timeline",
+      "type": "timeline",
+      "duration": 10,
+      "vo": "TODO",
+      "claim": "c3",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "title": "التسلسل",
+        "events": [
+          {
+            "date": "TODO",
+            "label": "TODO"
+          },
+          {
+            "date": "TODO",
+            "label": "TODO"
+          },
+          {
+            "date": "TODO",
+            "label": "TODO",
+            "highlight": true
+          }
+        ],
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s06-broll",
+      "type": "broll",
+      "duration": 6,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "brief": "TODO",
+        "illustrative": true
+      },
+      "collage": {
+        "intent": "TODO",
+        "status": "pending-gate1"
+      }
+    },
+    {
+      "id": "s07-document",
+      "type": "document",
+      "duration": 9,
+      "vo": "TODO",
+      "claim": "c4",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "header": "TODO",
+        "paragraphs": [
+          "TODO"
+        ],
+        "highlight": {
+          "text": "TODO",
+          "at": 2
+        },
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s08-reply",
+      "type": "quote",
+      "duration": 8,
+      "vo": "TODO",
+      "claim": "c5",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO",
+        "speaker": "TODO",
+        "role": "رد الجهة المعنية",
+        "date": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s09-unknown",
+      "type": "headline",
+      "duration": 7,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "ما لا نعرفه بعد: TODO"
+      }
+    },
+    {
+      "id": "s10-question",
+      "type": "headline",
+      "duration": 5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO؟",
+        "interactive": true
+      }
+    },
+    {
+      "id": "s11-cta",
+      "type": "cta",
+      "duration": 4,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "sub": "الوثائق والمصادر في الوصف · حق الرد مكفول"
+      }
+    }
+  ]
+}

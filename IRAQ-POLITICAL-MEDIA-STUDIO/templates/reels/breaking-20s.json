@@ -2,13 +2,16 @@
   "_template": {
     "id": "breaking-20s",
     "description": "Breaking, CONFIRMED only: what happened, the official source, what we do not know yet. ~18-20 s. Tone grave by default.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "category": "news",
+    "format": "breaking"
   },
   "meta": {
     "title": "TODO",
     "slug": "",
     "template": "breaking-20s",
-    "label": "breaking",
+    "category": "news",
+    "format": "breaking",
     "tone": "grave",
     "digits": "arab",
     "synthetic": false,

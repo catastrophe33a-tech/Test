@@ -12,6 +12,7 @@ import {SCENES} from './scenes/registry';
 import {Backdrop, Finish} from './components/Backdrop';
 import {BrandFrame} from './components/BrandFrame';
 import {Captions} from './components/Captions';
+import {AuthorLine} from './components/AuthorLine';
 import type {ReelInput, Scene, Transition} from './lib/types';
 
 ensureFonts();
@@ -58,7 +59,8 @@ export const Reel: React.FC<ReelInput> = ({reel, captions = [], guides = false, 
         </TransitionSeries>
         <Finish />
         {m.captions !== false && !sceneId ? <Captions captions={captions} /> : null}
-        <BrandFrame label={m.label} progress={m.progress !== false && !sceneId} />
+        <BrandFrame category={m.category} format={m.format} label={m.label} progress={m.progress !== false && !sceneId} />
+        {m.author && !sceneId ? <AuthorLine author={m.author} /> : null}
         {m.voiceover && !sceneId ? <Audio src={staticFile(m.voiceover)} volume={m.voiceoverGain ?? 1} /> : null}
       </AbsoluteFill>
     </ReelProvider>

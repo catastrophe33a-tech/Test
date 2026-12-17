@@ -3,19 +3,29 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {brand, SAFE, typeStyle, color} from '../brand/tokens';
 import {useReel} from '../lib/context';
 import {Logo} from './Logo';
-import type {LabelKey} from '../lib/types';
+import type {Category, Format, LabelKey} from '../lib/types';
 
 /** Persistent chrome: logo + editorial label (top-right), RTL progress bar, synthetic watermark, safe-area guides. */
-export const BrandFrame: React.FC<{label?: LabelKey; progress?: boolean}> = ({label, progress = true}) => {
+type Chip = {ar: string; color: string};
+const CATS = brand.categories as Record<string, Chip>;
+const FORMATS = brand.formats as Record<string, {ar: string}>;
+const LEGACY = brand.labels as unknown as Record<string, Chip>;
+
+/** Category chip (خبر/تحليل/رأي/تحقيق) + optional format chip (تدقيق/شرح/عاجل); legacy `label` still supported. */
+export const BrandFrame: React.FC<{category?: Category; format?: Format; label?: LabelKey; progress?: boolean}> = ({category, format, label, progress = true}) => {
   const {theme, guides, synthetic} = useReel();
   const frame = useCurrentFrame();
   const {durationInFrames, width, height} = useVideoConfig();
-  const lab = label ? (brand.labels as Record<string, {ar: string; color: string}>)[label] : undefined;
+  const cat: Chip | undefined = category ? CATS[category] : label ? LEGACY[label] : undefined;
+  const fmt = format ? FORMATS[format] : undefined;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <div style={{position: 'absolute', top: SAFE.top, right: SAFE.left, display: 'flex', alignItems: 'center', gap: 22, flexDirection: 'row-reverse'}}>
-        {lab ? (
-          <div dir="rtl" style={{...typeStyle(theme, 'label'), fontSize: 30, color: theme.text, background: color(theme, lab.color), padding: '4px 22px', borderRadius: 999}}>{lab.ar}</div>
+        {cat ? (
+          <div dir="rtl" style={{...typeStyle(theme, 'label'), fontSize: 30, color: theme.text, background: color(theme, cat.color), padding: '4px 22px', borderRadius: 999}}>{cat.ar}</div>
+        ) : null}
+        {fmt ? (
+          <div dir="rtl" style={{...typeStyle(theme, 'label'), fontSize: 28, color: theme.text, border: `2px solid ${theme.text}`, padding: '2px 18px', borderRadius: 999}}>{fmt.ar}</div>
         ) : null}
         <Logo scale={0.9} />
       </div>

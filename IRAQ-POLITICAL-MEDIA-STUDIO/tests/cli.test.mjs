@@ -24,22 +24,35 @@ test('every reel template creates a project that validates as a draft and is blo
   } finally { sb.cleanup(); }
 });
 
-test('calendar: add, suggest, balance and new-project link the entry', () => {
+test('calendar: plan, assign, add, balance and new-project link the entry', () => {
   const sb = sandbox();
   try {
-    const add = cli(['calendar', 'add', '--date', '2027-02-01', '--pillar', 'elections', '--title', 'مثال'], sb.env);
+    const add = cli(['calendar', 'add', '--date', '2027-02-01', '--category', 'news', '--desk', 'elections', '--title', 'مثال'], sb.env);
     assert.equal(add.code, 0, add.all);
     assert.equal(JSON.parse(add.out).template, 'data-story-40s');
-    assert.equal(cli(['calendar', 'add', '--date', '2027-02-01', '--pillar', 'nope', '--title', 'x'], sb.env).code, 1);
-    assert.match(cli(['calendar', 'suggest', '--from', '2027-01-01', '--weeks', '1'], sb.env).out, /2027-01-0\d \d\d:\d\d {2}\w+/);
-    assert.match(cli(['calendar', 'balance'], sb.env).out, /elections/);
-    const np = cli(['calendar', 'new-project', '2027-02-01-elections'], sb.env);
+    assert.equal(JSON.parse(add.out).desk, 'elections');
+    assert.equal(cli(['calendar', 'add', '--date', '2027-02-02', '--category', 'nope', '--title', 'x'], sb.env).code, 1);
+    assert.equal(cli(['calendar', 'add', '--date', '2027-02-02', '--category', 'opinion', '--format', 'breaking', '--title', 'x'], sb.env).code, 1, 'breaking is news-only');
+    const inv = JSON.parse(cli(['calendar', 'add', '--date', '2027-02-03', '--category', 'investigation', '--title', 'تحقيق'], sb.env).out);
+    assert.equal(inv.template, 'investigation-90s');
+    const plan = cli(['calendar', 'plan', '--from', '2027-03-01', '--weeks', '4'], sb.env);
+    assert.equal(plan.code, 0, plan.all);
+    assert.match(plan.all, /20 open slot/);
+    const mar = readJSON(sb.calendar).entries.filter((e) => e.date >= '2027-03-01');
+    const count = (c) => mar.filter((e) => e.category === c).length;
+    assert.deepEqual([count('news'), count('analysis'), count('opinion'), count('investigation')], [8, 6, 3, 3]);
+    assert.ok(mar.every((e) => new Date(`${e.date}T12:00:00Z`).getUTCDay() !== 5), 'no Friday slots');
+    assert.match(cli(['calendar', 'plan', '--from', '2027-03-01', '--weeks', '4'], sb.env).all, /\b0 open slot/, 'plan is idempotent');
+    const slot = mar[0].id;
+    assert.equal(cli(['calendar', 'new-project', slot], sb.env).code, 1, 'open slot without a title');
+    assert.equal(cli(['calendar', 'assign', slot, '--title', 'ماذا يعني النصاب؟', '--desk', 'parliament'], sb.env).code, 0);
+    const np = cli(['calendar', 'new-project', slot], sb.env);
     assert.equal(np.code, 0, np.all);
-    const cal = readJSON(sb.calendar);
-    const e = cal.entries.find((x) => x.id === '2027-02-01-elections');
-    assert.equal(e.project, '2027-02-01-elections');
+    const e = readJSON(sb.calendar).entries.find((x) => x.id === slot);
+    assert.equal(e.project, slot);
     assert.equal(e.status, 'research');
-    assert.ok(fs.existsSync(path.join(sb.projects, '2027-02-01-elections', 'reel.json')));
+    assert.equal(readJSON(path.join(sb.projects, slot, 'reel.json')).meta.category, e.category);
+    assert.match(cli(['calendar', 'balance', '--rotation'], sb.env).out, /investigation.*15%/);
   } finally { sb.cleanup(); }
 });
 

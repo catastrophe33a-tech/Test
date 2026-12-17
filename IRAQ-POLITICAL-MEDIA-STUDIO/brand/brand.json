@@ -1,40 +1,67 @@
 {
-  "version": "1.0.0",
-  "name": {"ar": "استوديو السياسة العراقية", "en": "Iraq Political Media Studio"},
-  "handle": "@your_handle",
-  "_handle": "Placeholder. Replace with the real account handle before any export.",
+  "version": "2.0.0",
+  "status": "production",
+  "approved": {"by": "account owner", "at": "2026-12-17", "note": "Production configuration approved in session: handle @xtqreports, display name XTQ Reports, programmatic wordmark, palette + Arabic fonts, four categories, تدقيق label, legal sign-off for investigations."},
+  "account": {
+    "displayName": "XTQ Reports",
+    "handle": "@xtqreports",
+    "arabicName": null,
+    "_arabicName": "Not required by the owner. The brand is shown as the Latin wordmark; all editorial text stays Arabic.",
+    "platforms": {
+      "instagram": {"handle": "@xtqreports", "url": "https://www.instagram.com/xtqreports/"},
+      "tiktok": {"handle": "@xtqreports"},
+      "youtube": {"handle": "@xtqreports"}
+    }
+  },
+  "name": {"display": "XTQ Reports"},
+  "handle": "@xtqreports",
   "tagline": {"ar": "السياسة العراقية… بالأرقام والمصادر", "en": "Iraqi politics, with numbers and sources"},
-  "positioning": "Independent, source-first explainers on Iraqi politics, parliament, elections, the economy and regional relations, for an Arabic-speaking audience on short-form video.",
+  "positioning": "Independent, source-first reporting on Iraqi politics (news, analysis, opinion and investigations) for an Arabic-speaking audience on short-form video.",
   "voice": {
     "tone": ["هادئ", "واضح", "موثّق", "غير منحاز"],
     "toneEn": ["calm", "clear", "sourced", "non-partisan"],
-    "language": "Modern Standard Arabic for on-screen text; narration may use light Iraqi register when the host prefers, never slang in on-screen claims.",
+    "language": "Simplified Modern Standard Arabic (فصحى مبسّطة). Iraqi dialect is allowed ONLY in interactive headlines and questions to the audience, never inside a factual claim. Full rules: editorial/style-guide.md.",
     "do": [
       "Lead with the question the viewer has, then the answer, then the source.",
-      "Name institutions precisely (مجلس النواب، المفوضية العليا المستقلة للانتخابات، البنك المركزي العراقي).",
+      "Name institutions precisely, full official name on first mention (editorial/style-lexicon.json).",
       "Show the source and date on every number.",
-      "Separate fact (خبر) from analysis (تحليل) and opinion (رأي) with an on-screen label."
+      "Show the category (خبر / تحليل / رأي / تحقيق) on every reel."
     ],
     "dont": [
-      "No sectarian, ethnic or partisan framing, slurs or nicknames.",
-      "No unverified rumours, leaked documents without verification, or anonymous claims presented as fact.",
+      "No sectarian, ethnic, tribal or regional slurs or labels as political descriptors.",
+      "No unverified rumours, unverified leaked documents, or anonymous claims presented as fact.",
       "No party colours as brand colours; no party logos except as sourced news imagery.",
-      "No AI-generated likeness of a real person, and no fabricated quote."
+      "No AI-generated likeness of a real person, and no fabricated quote or document."
     ]
   },
   "logo": {
-    "wordmark": {"ar": "السياسة العراقية", "en": "IRAQ POLITICS"},
-    "mark": "Vertical red bar + wordmark, rendered as live text by engine/src/components/Logo.tsx (no raster logo is shipped).",
-    "clearSpace": "Height of the mark on every side.",
-    "placement": "Top-right on RTL layouts (reading start), inside the safe area.",
-    "files": "Drop final vector files in library/assets/logos/ and reference them in brand.json -> logo.svg"
+    "type": "programmatic-wordmark",
+    "wordmark": {"primary": "XTQ", "secondary": "REPORTS"},
+    "construction": "Red vertical bar (accent #C8102E, 10x54 design px) + 'XTQ' Cairo 900 + 'REPORTS' IBM Plex Sans Arabic 500, tracked +0.18em (Latin only). Rendered live by engine/src/components/Logo.tsx: no raster or vector file is shipped or generated.",
+    "clearSpace": "Height of the red bar on every side.",
+    "placement": "Top-right inside the safe area (x ≥ 72 px from the right edge, y = 220 px), never over data.",
+    "minHeight": 40,
+    "onPaper": "On paper backgrounds the wordmark switches to textOnPaper (#14202A); the bar stays red."
+  },
+  "categories": {
+    "news":          {"ar": "خبر",    "en": "News",          "color": "tigris"},
+    "analysis":      {"ar": "تحليل",  "en": "Analysis",      "color": "signal"},
+    "opinion":       {"ar": "رأي",    "en": "Opinion",       "color": "muted"},
+    "investigation": {"ar": "تحقيق",  "en": "Investigation", "color": "accent"}
+  },
+  "formats": {
+    "factcheck": {"ar": "تدقيق", "en": "Fact-check"},
+    "explainer": {"ar": "شرح",   "en": "Explainer"},
+    "breaking":  {"ar": "عاجل",  "en": "Breaking"}
   },
   "labels": {
+    "_readme": "Legacy single-label map used by older reels (meta.label). New reels use meta.category + meta.format.",
     "news": {"ar": "خبر", "color": "tigris"},
     "analysis": {"ar": "تحليل", "color": "signal"},
     "opinion": {"ar": "رأي", "color": "muted"},
+    "investigation": {"ar": "تحقيق", "color": "accent"},
     "breaking": {"ar": "عاجل", "color": "accent"},
-    "factcheck": {"ar": "تحقّق", "color": "accent"},
+    "factcheck": {"ar": "تدقيق", "color": "accent"},
     "explainer": {"ar": "شرح", "color": "tigris"}
   },
   "verdicts": {
@@ -48,5 +75,17 @@
     "follow": {"ar": "تابعنا لفهم ما يجري"},
     "sources": {"ar": "المصادر في الوصف"},
     "correction": {"ar": "رأيت خطأً؟ راسلنا وسنصحّح علناً"}
+  },
+  "exportMetadata": {
+    "artist": "XTQ Reports",
+    "comment": "@xtqreports",
+    "copyright": "XTQ Reports (@xtqreports)",
+    "publisher": "XTQ Reports"
+  },
+  "synthetic": {
+    "_readme": "Neutral demo identity shown INSTEAD of the real brand whenever a reel has meta.synthetic = true, so XTQ Reports never appears next to invented data.",
+    "wordmark": {"primary": "DEMO", "secondary": "SYNTHETIC"},
+    "handle": "@demo_only",
+    "exportMetadata": {"artist": "SYNTHETIC TEST", "comment": "synthetic test data, not for publication", "copyright": "", "publisher": ""}
   }
 }

@@ -18,7 +18,7 @@ export function probe(file) {
   const [n, d] = (v?.r_frame_rate ?? '0/1').split('/').map(Number);
   return {
     duration: Number(j.format.duration), width: v?.width, height: v?.height, fps: d ? n / d : 0,
-    vcodec: v?.codec_name, pixFmt: v?.pix_fmt, acodec: a?.codec_name, sampleRate: a ? Number(a.sample_rate) : null,
+    vcodec: v?.codec_name, pixFmt: v?.pix_fmt, acodec: a?.codec_name, sampleRate: a ? Number(a.sample_rate) : null, tags: j.format.tags ?? {},
     channels: a?.channels ?? 0, hasAudio: !!a, bitRate: Number(j.format.bit_rate),
   };
 }
@@ -126,7 +126,7 @@ export function mixAudio(picture, out, audio, baseDir, loud = {I: -14, TP: -1.5,
 }
 
 /** FFmpeg argv for a platform preset (exported for tests / dry runs). */
-export function presetArgs(preset, input, output, {burnText} = {}) {
+export function presetArgs(preset, input, output, {burnText, metadata} = {}) {
   const v = preset.video, a = preset.audio, L = preset.loudness;
   let vf = fitFilter({width: preset.width, height: preset.height, fps: preset.fps, fit: 'contain'});
   if (burnText) vf += `,drawtext=text='${burnText.replace(/[':\\]/g, '')}':fontcolor=white@0.6:fontsize=${Math.round(preset.height / 30)}:x=(w-tw)/2:y=h*0.06:font='DejaVu Sans'`;
@@ -135,6 +135,7 @@ export function presetArgs(preset, input, output, {burnText} = {}) {
     '-pix_fmt', v.pixFmt, '-g', String(v.gop), '-r', String(preset.fps),
     '-af', `loudnorm=I=${L.I}:TP=${L.TP}:LRA=${L.LRA},aresample=${a.sampleRate}`,
     '-c:a', a.codec, '-b:a', a.bitrate, '-ar', String(a.sampleRate), '-ac', String(a.channels)];
+  for (const [k, v] of Object.entries(metadata ?? {})) if (v) args.push('-metadata', `${k}=${v}`);
   if (preset.faststart) args.push('-movflags', '+faststart');
   args.push(output);
   return args;
@@ -144,7 +145,7 @@ export function exportPreset(preset, input, output, opts = {}) {
   const info = probe(input);
   if (preset.maxDuration && info.duration > preset.maxDuration + 0.05) fail(`${preset.label}: ${info.duration.toFixed(1)}s exceeds the ${preset.maxDuration}s limit`);
   fs.mkdirSync(path.dirname(output), {recursive: true});
-  run(FFMPEG, presetArgs(preset, input, output, {burnText: preset.watermark ? 'DRAFT' : opts.burnText}));
+  run(FFMPEG, presetArgs(preset, input, output, {burnText: preset.watermark ? 'DRAFT' : opts.burnText, metadata: opts.metadata}));
   return {output, sha256: fileSha(output), ...probe(output)};
 }
 

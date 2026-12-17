@@ -99,13 +99,14 @@ export const Verdict: SceneFC = ({props}) => {
 /** cta: end card. props: text, sub, handle */
 export const Cta: SceneFC = ({props}) => {
   const t = useT();
-  const {theme} = useReel();
+  const {theme, synthetic} = useReel();
+  const handle = synthetic ? brand.synthetic.handle : props.handle ?? brand.account.handle;
   return (
     <Stage gap={44}>
       <div style={{opacity: prog(t, 0, 0.5), transform: `scale(${1.6 + 0.4 * prog(t, 0, 0.6)})`, transformOrigin: 'right center'}}><Logo /></div>
       <KineticArabic text={props.text ?? brand.cta.follow.ar} start={0.4} fontStyle={{...typeStyle(theme, 'h1'), color: theme.text}} />
       <ArabicText text={props.sub ?? brand.cta.sources.ar} style={{...typeStyle(theme, 'body'), color: theme.muted, opacity: prog(t, 1.2, 0.5)}} />
-      <ArabicText text={props.handle ?? brand.handle} digits={false} style={{...typeStyle(theme, 'h3'), color: theme.signal, opacity: prog(t, 1.5, 0.5)}} />
+      <ArabicText text={handle} digits={false} style={{...typeStyle(theme, 'h3'), color: theme.signal, opacity: prog(t, 1.5, 0.5)}} />
     </Stage>
   );
 };

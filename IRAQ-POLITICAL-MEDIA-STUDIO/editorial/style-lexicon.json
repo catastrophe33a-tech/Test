@@ -1,0 +1,40 @@
+{
+  "_readme": "Machine-readable part of editorial/style-guide.md, used by `ipms validate`. Lists are editable and NOT exhaustive: they catch common slips, an editor still reads every script.",
+  "bannedTerms": {
+    "_why": "Sectarian, ethnic, regional or political slurs. Never in on-screen text or narration, except inside a verbatim, attributed quote scene that is the subject of the story (quote scenes are exempt but warned).",
+    "terms": ["روافض", "رافضة", "رافضي", "نواصب", "ناصبي", "صفوي", "صفويين", "صفوية", "ذيول", "أذناب", "جوكرية", "جوكري", "شروكية", "شروكي", "معدان", "مجوس"]
+  },
+  "dialectMarkers": {
+    "_why": "Iraqi dialect is allowed only in interactive headlines and questions: `hook` scenes, and `headline` scenes with props.interactive = true. Anywhere else it is a warning, and an error inside a scene that carries a claim.",
+    "words": ["شنو", "شلون", "ليش", "هسه", "هسة", "اكو", "ماكو", "شكد", "شكو", "وياك", "ويانا", "چان", "هواية", "كلش", "بلكي", "دا", "راح يصير", "شگد", "ماكو شي"],
+    "letters": ["چ", "گ", "ڤ"]
+  },
+  "months": {
+    "_why": "Iraqi (Syriac) month names with Gregorian years. Egyptian/Gulf transliterated names are flagged.",
+    "iraqi": ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
+    "flag": ["يناير", "فبراير", "مارس", "أبريل", "إبريل", "مايو", "يونيو", "يونيه", "يوليو", "يوليه", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+  },
+  "attribution": {
+    "_why": "Investigation reels: on-screen allegations need an attribution phrase.",
+    "phrases": ["بحسب", "وفق", "وفقاً", "يُتّهم", "يتهم", "تتّهم", "تتهم", "يُزعم", "يزعم", "تزعم", "قالت", "قال", "أفادت", "أفاد", "تشير", "تُظهر", "تظهر", "وثيقة", "وثائق", "ادعاء", "ادعى", "ادّعى", "اتهام", "اتهامات"]
+  },
+  "institutions": {
+    "_why": "Full official name on first mention, short form afterwards.",
+    "names": [
+      {"full": "مجلس النواب العراقي", "short": "البرلمان", "en": "Council of Representatives"},
+      {"full": "مجلس الوزراء", "short": "الحكومة", "en": "Council of Ministers"},
+      {"full": "رئاسة الجمهورية", "short": "الرئاسة", "en": "Presidency of the Republic"},
+      {"full": "المفوضية العليا المستقلة للانتخابات", "short": "المفوضية", "en": "IHEC"},
+      {"full": "المحكمة الاتحادية العليا", "short": "المحكمة الاتحادية", "en": "Federal Supreme Court"},
+      {"full": "مجلس القضاء الأعلى", "short": "القضاء", "en": "Supreme Judicial Council"},
+      {"full": "هيئة النزاهة الاتحادية", "short": "هيئة النزاهة", "en": "Federal Commission of Integrity"},
+      {"full": "ديوان الرقابة المالية الاتحادي", "short": "ديوان الرقابة المالية", "en": "Federal Board of Supreme Audit"},
+      {"full": "البنك المركزي العراقي", "short": "البنك المركزي", "en": "Central Bank of Iraq"},
+      {"full": "الجهاز المركزي للإحصاء", "short": "جهاز الإحصاء", "en": "Central Statistical Organization"},
+      {"full": "شركة تسويق النفط (سومو)", "short": "سومو", "en": "SOMO"},
+      {"full": "حكومة إقليم كوردستان", "short": "حكومة الإقليم", "en": "Kurdistan Regional Government"},
+      {"full": "هيئة الإعلام والاتصالات", "short": "هيئة الإعلام", "en": "Communications and Media Commission"}
+    ]
+  },
+  "money": {"currency": "دينار عراقي", "scale": ["ألف", "مليون", "مليار", "تريليون"], "usd": "دولار أمريكي", "rule": "Dollar figures state the exchange rate used and its source."}
+}

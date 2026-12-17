@@ -5,14 +5,19 @@ voice, labels, verdicts, CTAs). The Remotion engine imports both directly (`engi
 the skill bridges translate them into the `motion-graphics` theme and the `documentary-production-director`
 `style.json`. Edit the JSON, everything else follows.
 
-## 1. Identity
+## 1. Identity (production, approved 2026-12-17)
 
 | | |
 |---|---|
-| Arabic name | استوديو السياسة العراقية (placeholder: change in `brand.json`) |
-| Handle | `@your_handle` (placeholder; `ipms export` warns until changed) |
+| Display name | **XTQ Reports** (no separate Arabic account name) |
+| Handle | **@xtqreports** on Instagram, TikTok and YouTube (one handle everywhere: `ipms brand` checks it) |
+| Logo | programmatic typographic wordmark: red bar + **XTQ** (Cairo 900) + **REPORTS** (IBM Plex 500), rendered live by `engine/src/components/Logo.tsx` (no image file) |
 | Promise | السياسة العراقية… بالأرقام والمصادر (Iraqi politics, with numbers and sources) |
 | Personality | calm, clear, sourced, non-partisan |
+| Export metadata | artist / publisher "XTQ Reports", comment "@xtqreports" (`brand.json → exportMetadata`) |
+
+Synthetic or demo reels (`meta.synthetic: true`) never show the real identity: the engine swaps in a grey **DEMO
+SYNTHETIC** wordmark and `@demo_only`, and exports refuse them.
 
 ## 2. Colour
 
@@ -50,10 +55,12 @@ Confident and restrained: `editorial` ease (fast out, soft land), 0.45 s entranc
 transitions. No playful overshoot on serious stories (casualties, violence, disasters): templates set
 `tone: "grave"`, which turns off pops and SFX accents.
 
-## 5. Editorial labels (required on every reel)
+## 5. Editorial categories and formats (required on every reel)
 
-`خبر` news · `تحليل` analysis · `رأي` opinion · `عاجل` breaking · `تحقّق` fact-check · `شرح` explainer.
-The label chip is part of `BrandFrame` and is set by `meta.label` in `reel.json`.
+Category chip (one per reel): **خبر** news (teal) · **تحليل** analysis (gold) · **رأي** opinion (grey, author named
+on screen) · **تحقيق** investigation (red, legal sign-off mandatory).
+Optional format chip (outlined): **تدقيق** fact-check · **شرح** explainer · **عاجل** breaking.
+Set with `meta.category` / `meta.format` in `reel.json`; rules and gates in `editorial/categories.json`.
 
 ## 6. Imagery
 

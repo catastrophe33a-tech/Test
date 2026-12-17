@@ -1,0 +1,132 @@
+{
+  "_template": {
+    "id": "opinion-45s",
+    "category": "opinion",
+    "version": "1.0.0",
+    "description": "Opinion: a question, the argument in 3 beats with sourced facts, the strongest counter-argument, the author's conclusion. Author named on screen. ~40-45 s."
+  },
+  "meta": {
+    "title": "TODO",
+    "slug": "",
+    "template": "opinion-45s",
+    "category": "opinion",
+    "author": "TODO",
+    "tone": "standard",
+    "digits": "arab",
+    "synthetic": false,
+    "captions": true,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "type": "hook",
+      "duration": 4,
+      "vo": "TODO",
+      "props": {
+        "kicker": "رأي",
+        "text": "TODO *TODO*؟"
+      }
+    },
+    {
+      "id": "s02-argument",
+      "type": "headline",
+      "duration": 6,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s03-fact",
+      "type": "stat",
+      "duration": 5,
+      "vo": "TODO",
+      "claim": "c1",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "label": "TODO",
+        "value": 0,
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s04-argument",
+      "type": "headline",
+      "duration": 6,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO"
+      }
+    },
+    {
+      "id": "s05-counter",
+      "type": "quote",
+      "duration": 7,
+      "vo": "TODO",
+      "claim": "c2",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO",
+        "speaker": "TODO",
+        "role": "TODO",
+        "date": "TODO",
+        "source": "TODO"
+      }
+    },
+    {
+      "id": "s06-conclusion",
+      "type": "headline",
+      "duration": 6,
+      "vo": "TODO",
+      "transition": {
+        "type": "slide",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "TODO *TODO*"
+      }
+    },
+    {
+      "id": "s07-question",
+      "type": "headline",
+      "duration": 4,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "text": "وأنت، TODO؟",
+        "interactive": true
+      }
+    },
+    {
+      "id": "s08-cta",
+      "type": "cta",
+      "duration": 3.5,
+      "vo": "TODO",
+      "transition": {
+        "type": "fade",
+        "duration": 0.35
+      },
+      "props": {
+        "sub": "هذا رأي كاتبه، والمصادر في الوصف"
+      }
+    }
+  ]
+}

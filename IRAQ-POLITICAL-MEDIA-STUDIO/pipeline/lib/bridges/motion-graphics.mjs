@@ -44,7 +44,7 @@ export function toMgScene(s, meta) {
       const v = brand().verdicts[p.verdict]?.ar ?? p.verdict;
       return {...base, type: 'kinetic', props: {text: `الحكم: *${v}*`, style: 'stomp'}, notes: `verdict on: ${p.claim}`};
     }
-    case 'cta': return {...base, type: 'title', props: {kicker: brand().handle, title: p.text ?? brand().cta.follow.ar, subtitle: p.sub ?? brand().cta.sources.ar, align: 'center'}};
+    case 'cta': return {...base, type: 'title', props: {kicker: meta.synthetic ? brand().synthetic.handle : brand().account.handle, title: p.text ?? brand().cta.follow.ar, subtitle: p.sub ?? brand().cta.sources.ar, align: 'center'}};
     case 'broll': return null;
     default: return {...base, type: 'kinetic', props: {text: s.type}};
   }
