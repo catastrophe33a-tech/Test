@@ -22,8 +22,10 @@ const Wordmark: React.FC = () => (
 
 const Progress: React.FC = () => {
   const f = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const progress = Math.min(1, f / Math.max(1, durationInFrames - 1));
   return <div style={{position:'absolute',left:84,right:84,bottom:82,height:5,background:'#263142',borderRadius:10,overflow:'hidden'}}>
-    <div style={{height:'100%',width:`${(f/899)*100}%`,background:C.red,borderRadius:10}} />
+    <div style={{height:'100%',width:`${progress*100}%`,background:C.red,borderRadius:10}} />
   </div>;
 };
 
