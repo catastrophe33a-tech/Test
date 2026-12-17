@@ -17,7 +17,9 @@ export function mgTheme() {
   const t = tokens();
   const c = t.color;
   return {bg: c.ink, ink: c.text, muted: c.muted, accent: c.accent, accent2: c.signal, paper: c.paper, grid: c.grid, positive: c.positive, negative: c.negative,
-    fontDisplay: t.font.display, fontBody: t.font.body, fontSerif: t.font.quote, fontMono: t.font.mono, grain: t.texture.grain, vignette: t.texture.vignette};
+    // fontMono: the engine sets kickers, labels and dates in its mono slot with wide tracking; a monospace font has no
+    // usable Arabic, so the slot gets the Arabic body face (studio storyboards are always RTL Arabic).
+    fontDisplay: t.font.display, fontBody: t.font.body, fontSerif: t.font.quote, fontMono: t.font.body, grain: t.texture.grain, vignette: t.texture.vignette};
 }
 
 const COUNTRY_NAMES = {iraq: 'Iraq', iran: 'Iran', syria: 'Syria', turkey: 'Turkey', jordan: 'Jordan', kuwait: 'Kuwait', 'saudi-arabia': 'Saudi Arabia'};

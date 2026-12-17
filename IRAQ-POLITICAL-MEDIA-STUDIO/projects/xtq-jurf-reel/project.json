@@ -11,5 +11,25 @@
   "status": "factcheck",
   "created": "2026-12-17",
   "importedFrom": "XTQ_Jurf_Reel_Project.zip (see IMPORT.md)",
-  "notes": "Custom Remotion composition registered in engine/src/Root.tsx. Not a reel.json project: `ipms list/validate/render` do not cover it. Fact-check log: factcheck.json (all claims unverified at import)."
+  "notes": "Custom Remotion composition registered in engine/src/Root.tsx. Not a reel.json project: `ipms list/validate/render` do not cover it. Fact-check log: factcheck.json (all claims unverified at import).",
+  "name": "xtq-jurf-reel",
+  "formats": [
+    "9:16"
+  ],
+  "fps": 30,
+  "script": "script.md",
+  "paths": {
+    "assets": "assets",
+    "broll": "broll",
+    "audio": "audio",
+    "data": "data",
+    "motion": "motion",
+    "edit": "edit"
+  },
+  "skills": {
+    "motion-graphics": {
+      "storyboard": "motion/storyboard.json",
+      "renders": "motion/renders"
+    }
+  }
 }

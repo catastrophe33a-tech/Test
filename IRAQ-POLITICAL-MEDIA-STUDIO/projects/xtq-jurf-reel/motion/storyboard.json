@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "title": "ملف جرف الصخر — موشن غرافيك",
+    "fps": 30,
+    "format": "9:16",
+    "theme": "editorial-dark",
+    "direction": "rtl",
+    "note": "XTQ Reports. Motion-graphics inserts for projects/xtq-jurf-reel. Copy = the approved reel copy (src/scenes.ts); claims as in factcheck.json (all unverified at creation)."
+  },
+  "theme": {
+    "bg": "#0E1A24",
+    "ink": "#F7F3EC",
+    "muted": "#8D98A3",
+    "accent": "#C8102E",
+    "accent2": "#E8B23A",
+    "paper": "#F3EDE2",
+    "grid": "rgba(247,243,236,0.10)",
+    "positive": "#3E9B6E",
+    "negative": "#C8102E",
+    "fontDisplay": "\"Cairo\", \"Noto Kufi Arabic\", \"DejaVu Sans\", sans-serif",
+    "fontBody": "\"IBM Plex Sans Arabic\", \"Cairo\", \"DejaVu Sans\", sans-serif",
+    "fontSerif": "\"Noto Naskh Arabic\", \"Amiri\", \"FreeSerif\", serif",
+    "fontMono": "\"IBM Plex Sans Arabic\", \"Cairo\", \"DejaVu Sans\", sans-serif",
+    "grain": 0.05,
+    "vignette": 0.35
+  },
+  "scenes": [
+    {
+      "id": "mg01-title",
+      "type": "kinetic",
+      "duration": 3.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "sfx": [
+        {
+          "at": 0.25,
+          "src": "impact",
+          "gain": 0.4
+        }
+      ],
+      "props": {
+        "style": "rise",
+        "size": 130,
+        "words": [
+          {
+            "text": "١٢",
+            "at": 0.25,
+            "emphasis": true
+          },
+          {
+            "text": "سنة",
+            "at": 0.4,
+            "emphasis": true
+          },
+          {
+            "text": "من",
+            "at": 0.8
+          },
+          {
+            "text": "الإغلاق",
+            "at": 0.95
+          },
+          {
+            "text": "الأمني",
+            "at": 1.15
+          }
+        ]
+      },
+      "notes": "claim c1 (hook). kinetic instead of title: the title scene masks lines with overflow:hidden and line-height 0.98, which clips Arabic dots below (الأمني -> الأمنى)."
+    },
+    {
+      "id": "mg01b-hook",
+      "type": "kinetic",
+      "duration": 2.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.3
+      },
+      "sfx": [
+        {
+          "at": 0.3,
+          "src": "pop",
+          "gain": 0.4
+        }
+      ],
+      "props": {
+        "style": "pop",
+        "size": 78,
+        "words": [
+          {
+            "text": "شنو",
+            "at": 0.25
+          },
+          {
+            "text": "قصة",
+            "at": 0.4
+          },
+          {
+            "text": "جرف",
+            "at": 0.6,
+            "emphasis": true
+          },
+          {
+            "text": "الصخر؟",
+            "at": 0.75,
+            "emphasis": true
+          }
+        ]
+      },
+      "notes": "Hook question (dialect allowed in the hook)."
+    },
+    {
+      "id": "mg02-map",
+      "type": "map",
+      "duration": 6,
+      "transition": {
+        "type": "fade",
+        "duration": 0.5
+      },
+      "sfx": [
+        {
+          "at": 0.3,
+          "src": "whoosh",
+          "gain": 0.4
+        },
+        {
+          "at": 2.9,
+          "src": "pop",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "title": "جرف الصخر",
+        "subtitle": "شمال محافظة بابل · المواقع والحدود تقريبية",
+        "projection": "mercator",
+        "detail": "50m",
+        "from": {
+          "focus": [
+            "Iraq"
+          ],
+          "zoom": 0.8
+        },
+        "to": {
+          "center": [
+            44.22,
+            33.08
+          ],
+          "zoom": 95
+        },
+        "moveAt": 0.4,
+        "moveDur": 2.4,
+        "dimOthers": true,
+        "graticule": false,
+        "highlight": [
+          {
+            "country": "Iraq",
+            "label": "",
+            "color": "#2A3B49"
+          }
+        ],
+        "pins": [
+          {
+            "lon": 44.366,
+            "lat": 33.315,
+            "label": "بغداد",
+            "at": 2.6,
+            "color": "#8D98A3"
+          },
+          {
+            "lon": 44.07,
+            "lat": 32.86,
+            "label": "جرف الصخر",
+            "at": 2.9
+          }
+        ]
+      },
+      "notes": "Geography only (no claim). Coordinates approximate; labelled as approximate on screen."
+    },
+    {
+      "id": "mg03-timeline",
+      "type": "timeline",
+      "duration": 7.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "sfx": [
+        {
+          "at": 0.8,
+          "src": "tick"
+        },
+        {
+          "at": 1.6,
+          "src": "tick"
+        },
+        {
+          "at": 2.4,
+          "src": "tick"
+        },
+        {
+          "at": 3.2,
+          "src": "impact",
+          "gain": 0.4
+        }
+      ],
+      "props": {
+        "title": "كيف وصل الملف إلى هنا",
+        "start": 0.8,
+        "per": 0.8,
+        "events": [
+          {
+            "date": "٢٠١٤",
+            "label": "استعادة المنطقة من تنظيم داعش"
+          },
+          {
+            "date": "تشرين الثاني ٢٠٢٦",
+            "label": "مهلة حكومية لخروج كتائب حزب الله"
+          },
+          {
+            "date": "١٥–١٧ كانون الأول ٢٠٢٦",
+            "label": "إلغاء تشكيلات عسكرية",
+            "highlight": true
+          },
+          {
+            "date": "الجمعة",
+            "label": "انتهاء المهلة"
+          }
+        ]
+      },
+      "notes": "claims c2, c3, c4, c7"
+    },
+    {
+      "id": "mg04-diagram",
+      "type": "diagram",
+      "duration": 6.5,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "sfx": [
+        {
+          "at": 1,
+          "src": "click"
+        },
+        {
+          "at": 2.2,
+          "src": "swoosh-down",
+          "gain": 0.4
+        }
+      ],
+      "props": {
+        "title": "ما نصّ عليه القرار",
+        "autoRotate": false,
+        "nodeWidth": 620,
+        "nodeHeight": 170,
+        "nodes": [
+          {
+            "id": "cmd",
+            "label": "قيادة عمليات الجزيرة",
+            "sub": "إلغاء",
+            "x": 0.5,
+            "y": 0.3,
+            "at": 0.6
+          },
+          {
+            "id": "brig",
+            "label": "الألوية ٤٥ و٤٦ و٤٧",
+            "sub": "إلغاء",
+            "x": 0.5,
+            "y": 0.47,
+            "at": 0.9
+          },
+          {
+            "id": "pmf",
+            "label": "تشكيلات أخرى في الحشد الشعبي",
+            "sub": "إعادة إلحاق المنتسبين",
+            "x": 0.5,
+            "y": 0.75,
+            "at": 1.8,
+            "accent": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "brig",
+            "to": "pmf",
+            "at": 2.2
+          }
+        ]
+      },
+      "notes": "claims c4, c6. Administrative reassignment only, not physical departure (SOURCES.md)."
+    },
+    {
+      "id": "mg05-question",
+      "type": "kinetic",
+      "duration": 4,
+      "transition": {
+        "type": "fade",
+        "duration": 0.4
+      },
+      "sfx": [
+        {
+          "at": 0.4,
+          "src": "pop",
+          "gain": 0.5
+        }
+      ],
+      "props": {
+        "style": "pop",
+        "size": 104,
+        "words": [
+          {
+            "text": "برأيك:",
+            "at": 0.3
+          },
+          {
+            "text": "نهاية",
+            "at": 0.65,
+            "emphasis": true
+          },
+          {
+            "text": "ملف",
+            "at": 0.85,
+            "emphasis": true
+          },
+          {
+            "text": "لو",
+            "at": 1.25
+          },
+          {
+            "text": "إعادة",
+            "at": 1.6,
+            "emphasis": true
+          },
+          {
+            "text": "تموضع؟",
+            "at": 1.85,
+            "emphasis": true
+          }
+        ]
+      },
+      "notes": "Interactive question (dialect \"لو\" allowed). words[] instead of *emphasis* text: the engine leaks the marker before ؟."
+    }
+  ]
+}

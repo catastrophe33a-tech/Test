@@ -1,0 +1,84 @@
+{
+  "project": "xtq-jurf-reel",
+  "renderedAt": "2026-12-17T19:04:44.433Z",
+  "storyboardHash": "b5deefd4f3ded9ba",
+  "outputs": [
+    {
+      "format": "9:16",
+      "scene": "mg01-title",
+      "file": "motion/renders/9x16/mg01-title.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 3.5,
+      "alpha": false,
+      "renderSeconds": 6
+    },
+    {
+      "format": "9:16",
+      "scene": "mg01b-hook",
+      "file": "motion/renders/9x16/mg01b-hook.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 2.5,
+      "alpha": false,
+      "renderSeconds": 4
+    },
+    {
+      "format": "9:16",
+      "scene": "mg02-map",
+      "file": "motion/renders/9x16/mg02-map.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 6,
+      "alpha": false,
+      "renderSeconds": 17
+    },
+    {
+      "format": "9:16",
+      "scene": "mg03-timeline",
+      "file": "motion/renders/9x16/mg03-timeline.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 7.5,
+      "alpha": false,
+      "renderSeconds": 12
+    },
+    {
+      "format": "9:16",
+      "scene": "mg04-diagram",
+      "file": "motion/renders/9x16/mg04-diagram.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 6.5,
+      "alpha": false,
+      "renderSeconds": 9
+    },
+    {
+      "format": "9:16",
+      "scene": "mg05-question",
+      "file": "motion/renders/9x16/mg05-question.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 4,
+      "alpha": false,
+      "renderSeconds": 6
+    },
+    {
+      "format": "9:16",
+      "scene": null,
+      "file": "motion/renders/9x16/full.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 28,
+      "alpha": false,
+      "renderSeconds": 48
+    }
+  ]
+}
