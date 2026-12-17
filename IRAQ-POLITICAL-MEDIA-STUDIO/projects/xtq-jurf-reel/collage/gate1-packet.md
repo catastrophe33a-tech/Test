@@ -7,7 +7,7 @@ Editorial guardrails for this reel: no real people, no faces of officials, no fl
 weapons or party symbols, no readable text or numerals. The metaphors stay abstract; the voiceover and
 the motion-graphics layer carry the facts (all 7 claims are still unverified in `factcheck.json`).
 
-## Style direction (revision 2, from the user's reference `reference/user-style-ref.jpg`)
+## Style direction (revision 2, from the reference the user showed in chat; not stored or copied)
 The user pointed to this look as the target: «قصدي هذا الترتيب هي هاي Collage B-roll».
 - Field: textured purple paper `#5B3A5E` with scattered pale-lilac dots (polka spray).
 - Thick hand-painted ribbon strokes in orange `#E8622C`, yellow `#E8C93A`, red `#C8322B`, pink and teal `#2F9FA8`,
@@ -16,8 +16,7 @@ The user pointed to this look as the target: «قصدي هذا الترتيب ه
   different scales, rough scissor edges, soft drop shadow; small colour accents only (e.g. red gloves).
 - Not used from the reference: its real, recognisable people. All figures here are generic, invented,
   never public figures; no uniforms with insignia, no flags, no weapons, no text.
-- The reference itself is **not** uploaded as an image input (it contains real people); the style is
-  described in the prompt only.
+- The reference image is not stored, uploaded or copied: the user asked «لا تنسخ الصورة». The style is described in words only.
 - Format: 9:16 (reference is 16:9). Motion: strokes paint in first, dots appear, then cut-outs drop in one by one.
 
 ## 1. «١٢ سنة من الإغلاق الأمني» (hook)
