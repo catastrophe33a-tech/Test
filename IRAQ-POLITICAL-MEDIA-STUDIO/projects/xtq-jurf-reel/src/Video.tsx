@@ -80,8 +80,8 @@ const SceneLayer: React.FC<{scene: Scene}> = ({scene}) => {
     <div style={{position:'absolute',top:scene.visual==='map'?1010:850,left:SAFE.left,right:SAFE.right,transform:`translateY(${y}px)`}}>
       {scene.kicker && <div style={{fontSize:24,fontWeight:700,color:C.muted,marginBottom:26,letterSpacing:1}}>{d(scene.kicker)}</div>}
       {scene.date && <div style={{fontSize:42,fontWeight:900,color:accent,marginBottom:28}}>{d(scene.date)}</div>}
-      <div style={{fontSize:scene.visual==='question'?62:58,lineHeight:1.45,fontWeight:900,color:C.white,textShadow:'0 8px 30px #0008'}}>{d(scene.title)}</div>
-      {scene.body && <div style={{fontSize:scene.visual==='question'?42:36,lineHeight:1.7,fontWeight:600,fontFamily:C.bodyFont,color:scene.visual==='question'?C.gold:T.textSoft,marginTop:24,maxWidth:900}}>{d(scene.body)}</div>}
+      <div style={{whiteSpace:'pre-line',fontSize:scene.visual==='question'?62:58,lineHeight:1.45,fontWeight:900,color:C.white,textShadow:'0 8px 30px #0008'}}>{d(scene.title)}</div>
+      {scene.body && <div style={{whiteSpace:'pre-line',fontSize:scene.visual==='question'?42:36,lineHeight:1.7,fontWeight:600,fontFamily:C.bodyFont,color:scene.visual==='question'?C.gold:T.textSoft,marginTop:24,maxWidth:900}}>{d(scene.body)}</div>}
     </div>
   </AbsoluteFill>;
 };

@@ -3,7 +3,8 @@
 //
 // Studio integration: identity (name, handle, palette, fonts, safe area) now comes from the studio's
 // single source of truth, brand/brand.json + brand/tokens.json, instead of hard-coded values. The original
-// values are kept in IMPORT.md. Scene copy and timing below are unchanged from the imported project.
+// values are kept in IMPORT.md. Timing below is unchanged from the imported project; copy edits for the studio
+// house style (2026-12-17) are listed in IMPORT.md.
 import tokens from '../../../brand/tokens.json';
 import brandJson from '../../../brand/brand.json';
 
@@ -30,6 +31,7 @@ export const VIDEO = {
   safeArea: tokens.canvas.safeArea,
 };
 
+/** Copy may use \n for manual line breaks (kept short for 9:16; the house-style lint checks each line). */
 export type Scene = {
   id: string;
   from: number;
@@ -50,27 +52,27 @@ export const SCENES: Scene[] = [
     accent: 'red', visual: 'map',
   },
   {
-    id: '2014', from: 120, duration: 150, date: 'أكتوبر 2014',
+    id: '2014', from: 120, duration: 150, date: '2014',
     title: 'استعادة المنطقة من تنظيم داعش',
-    body: 'ضمن عملية عاشوراء، ثم بقيت المنطقة مغلقة أمنياً.',
+    body: 'ثم بقيت المنطقة مغلقة\nأمنياً منذ ذلك الحين.',
     accent: 'gold', visual: 'timeline',
   },
   {
-    id: '2026', from: 270, duration: 150, date: 'نوفمبر 2026',
+    id: '2026', from: 270, duration: 150, date: 'تشرين الثاني 2026',
     title: 'قرار بدخول القوات المسلحة',
-    body: 'الحكومة أعلنت مهلة لخروج كتائب حزب الله، بعد تحقيق بشأن شبهات مرتبطة بتهريب النفط.',
+    body: 'مهلة حكومية لخروج كتائب\nحزب الله، بعد تحقيق\nفي شبهات تهريب نفط.',
     accent: 'red', visual: 'pipeline',
   },
   {
-    id: 'decision', from: 420, duration: 180, date: '15–17 ديسمبر 2026',
+    id: 'decision', from: 420, duration: 180, date: '15–17 كانون الأول 2026',
     title: 'إلغاء تشكيلات عسكرية',
-    body: 'إلغاء قيادة عمليات الجزيرة والألوية 45 و46 و47، مع توجيه الفرقة المدرعة التاسعة باتجاه المنطقة.',
+    body: 'قيادة عمليات الجزيرة\nوالألوية 45 و46 و47،\nوتوجيه الفرقة المدرعة\nالتاسعة للمنطقة.',
     accent: 'gold', visual: 'breaking',
   },
   {
     id: 'implementation', from: 600, duration: 150, kicker: 'ما الذي نعرفه عن التنفيذ؟',
     title: 'إعادة إلحاق المنتسبين',
-    body: 'القرار نصّ على التحاق منتسبي الألوية بتشكيلات أخرى في هيئة الحشد الشعبي خلال مهلة محددة.',
+    body: 'نصّ القرار على التحاق\nالمنتسبين بتشكيلات أخرى\nفي الحشد الشعبي خلال مهلة.',
     accent: 'red', visual: 'transfer',
   },
   {

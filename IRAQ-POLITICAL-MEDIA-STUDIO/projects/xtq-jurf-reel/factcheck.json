@@ -1,19 +1,109 @@
 {
   "_readme": "Claim log for the Jurf al-Sakhar reel, built at import from SOURCES.md and the copy in src/scenes.ts. Every claim is UNVERIFIED: an editor must check each against the sources before publication. Status: unverified | verified | disputed | false | removed.",
   "claims": {
-    "c1": {"scene": "hook", "text": "12 سنة من الإغلاق الأمني", "status": "unverified", "sources": [], "checkedBy": "", "checkedAt": null, "notes": "Derived from 2014 + 12. No source in SOURCES.md; depends on c2."},
-    "c2": {"scene": "2014", "text": "استعادة المنطقة من داعش في أكتوبر 2014 ضمن عملية عاشوراء", "status": "unverified", "sources": [], "checkedBy": "", "checkedAt": null, "notes": "SOURCES.md says to verify the 2014 operation date and exact name and to keep it general, but the copy names the month and the operation. Verify or generalise."},
-    "c3": {"scene": "2026", "text": "قرار في نوفمبر 2026 بدخول القوات المسلحة ومهلة لخروج كتائب حزب الله بعد تحقيق بشأن شبهات تهريب النفط", "status": "unverified", "sources": ["s3"], "checkedBy": "", "checkedAt": null, "notes": "Oil smuggling must stay an allegation (attributed); Kataib Hezbollah's denial is in s3."},
-    "c4": {"scene": "decision", "text": "إلغاء قيادة عمليات الجزيرة والألوية 45 و46 و47 (15–17 ديسمبر 2026)", "status": "unverified", "sources": ["s1"], "checkedBy": "", "checkedAt": null, "notes": "SOURCES.md summarises s1 as 'PMF Operations Command'; the copy says 'قيادة عمليات الجزيرة'. Confirm the exact name and the date range."},
-    "c5": {"scene": "decision", "text": "توجيه الفرقة المدرعة التاسعة باتجاه المنطقة", "status": "unverified", "sources": ["s2"], "checkedBy": "", "checkedAt": null, "notes": "s2 reports an order; it did not confirm action or movement. Copy must not imply movement happened."},
-    "c6": {"scene": "implementation", "text": "التحاق منتسبي الألوية بتشكيلات أخرى في هيئة الحشد الشعبي خلال مهلة محددة", "status": "unverified", "sources": ["s1"], "checkedBy": "", "checkedAt": null, "notes": "Reassignment is not proof of physical departure (SOURCES.md safeguard)."},
-    "c7": {"scene": "outro", "text": "المهلة تنتهي الجمعة", "status": "unverified", "sources": ["s4"], "checkedBy": "", "checkedAt": null, "notes": "s4 is a relay of an INA report; cite INA directly if possible. Re-check the deadline on publication day."}
+    "c1": {
+      "scene": "hook",
+      "text": "12 سنة من الإغلاق الأمني",
+      "status": "unverified",
+      "sources": [],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "Derived from 2014 + 12. No source in SOURCES.md; depends on c2."
+    },
+    "c2": {
+      "scene": "2014",
+      "text": "استعادة المنطقة من تنظيم داعش عام 2014",
+      "status": "unverified",
+      "sources": [],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "Copy generalised on 2026-12-17 per the SOURCES.md safeguard (the month and the operation name were removed until verified). Still needs a source for the year."
+    },
+    "c3": {
+      "scene": "2026",
+      "text": "مهلة حكومية (تشرين الثاني 2026) لخروج كتائب حزب الله، وقرار بدخول القوات المسلحة، بعد تحقيق في شبهات تهريب نفط",
+      "status": "unverified",
+      "sources": [
+        "s3"
+      ],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "Oil smuggling must stay an allegation (attributed); Kataib Hezbollah's denial is in s3."
+    },
+    "c4": {
+      "scene": "decision",
+      "text": "إلغاء قيادة عمليات الجزيرة والألوية 45 و46 و47 (15–17 كانون الأول 2026)",
+      "status": "unverified",
+      "sources": [
+        "s1"
+      ],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "SOURCES.md summarises s1 as 'PMF Operations Command'; the copy says 'قيادة عمليات الجزيرة'. Confirm the exact name and the date range."
+    },
+    "c5": {
+      "scene": "decision",
+      "text": "توجيه الفرقة المدرعة التاسعة للمنطقة",
+      "status": "unverified",
+      "sources": [
+        "s2"
+      ],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "s2 reports an order; it did not confirm action or movement. Copy must not imply movement happened."
+    },
+    "c6": {
+      "scene": "implementation",
+      "text": "نصّ القرار على التحاق المنتسبين بتشكيلات أخرى في الحشد الشعبي خلال مهلة",
+      "status": "unverified",
+      "sources": [
+        "s1"
+      ],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "Reassignment is not proof of physical departure (SOURCES.md safeguard)."
+    },
+    "c7": {
+      "scene": "outro",
+      "text": "المهلة تنتهي الجمعة",
+      "status": "unverified",
+      "sources": [
+        "s4"
+      ],
+      "checkedBy": "",
+      "checkedAt": null,
+      "notes": "s4 is a relay of an INA report; cite INA directly if possible. Re-check the deadline on publication day."
+    }
   },
   "sources": {
-    "s1": {"publisher": "Asharq Al-Awsat", "title": "Cancellation of PMF Operations Command / brigades 45, 46, 47 and reassignment of members", "url": "https://asharq.com/politics/206491/", "date": "2026-12-17", "accessed": "2026-12-17"},
-    "s2": {"publisher": "964media", "title": "Order for the 9th Armored Division to move toward Jurf al-Sakhar (action not confirmed)", "url": "https://en.964media.com/57377/", "date": "2026-12-17", "accessed": "2026-12-17"},
-    "s3": {"publisher": "Al Jazeera (OSINT)", "title": "Old military-movement footage; government claims and Kataib Hezbollah denial on oil smuggling", "url": "https://www.aljazeera.net/news/2026/11/17/", "date": "2026-11-17", "accessed": "2026-12-17"},
-    "s4": {"publisher": "Iraq News Agency (relayed)", "title": "Deadline described as Friday", "url": "https://a5r5br.net/article/8683953", "date": "2026-12-16", "accessed": "2026-12-17"}
+    "s1": {
+      "publisher": "Asharq Al-Awsat",
+      "title": "Cancellation of PMF Operations Command / brigades 45, 46, 47 and reassignment of members",
+      "url": "https://asharq.com/politics/206491/",
+      "date": "2026-12-17",
+      "accessed": "2026-12-17"
+    },
+    "s2": {
+      "publisher": "964media",
+      "title": "Order for the 9th Armored Division to move toward Jurf al-Sakhar (action not confirmed)",
+      "url": "https://en.964media.com/57377/",
+      "date": "2026-12-17",
+      "accessed": "2026-12-17"
+    },
+    "s3": {
+      "publisher": "Al Jazeera (OSINT)",
+      "title": "Old military-movement footage; government claims and Kataib Hezbollah denial on oil smuggling",
+      "url": "https://www.aljazeera.net/news/2026/11/17/",
+      "date": "2026-11-17",
+      "accessed": "2026-12-17"
+    },
+    "s4": {
+      "publisher": "Iraq News Agency (relayed)",
+      "title": "Deadline described as Friday",
+      "url": "https://a5r5br.net/article/8683953",
+      "date": "2026-12-16",
+      "accessed": "2026-12-17"
+    }
   },
   "replies": []
 }

@@ -73,6 +73,12 @@ test('jurf: copy passes the house-style lint (no errors; warnings are editorial 
   }
 });
 
+test('jurf: copy is clean for the house style (only fact-check warnings remain)', () => {
+  const v = validateCustom(DIR, {factcheck: readJSON(path.join(DIR, 'factcheck.json'))});
+  assert.deepEqual(v.errors, []);
+  assert.deepEqual(v.warnings.filter((w) => !/must be verified to appear on screen/.test(w)), []);
+});
+
 test('jurf: fact-check log covers every scene with a factual claim and every source is registered', async () => {
   const {SCENES} = await loadScenes();
   const fc = readJSON(path.join(DIR, 'factcheck.json'));

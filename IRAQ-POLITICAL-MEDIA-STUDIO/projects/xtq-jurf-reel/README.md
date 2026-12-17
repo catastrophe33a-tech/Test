@@ -18,8 +18,8 @@ npx remotion studio projects/xtq-jurf-reel/src/index.ts   # this composition alo
 
 ## Before publishing
 - Fact-check: every claim in `factcheck.json` is **unverified**; see the notes per claim and `SOURCES.md`.
-- House style (`editorial/style-guide.md`): Iraqi month names (تشرين الأول / تشرين الثاني / كانون الأول instead of
-  أكتوبر / نوفمبر / ديسمبر); three scene bodies exceed ~12 words per screen.
+- House style: done (Iraqi month names, ≤ 12 words and short manual lines per screen; see `IMPORT.md`).
+  Use `\n` in `scenes.ts` for line breaks.
 - Studio gates apply (copy is read straight from `src/scenes.ts`; claims map to scenes via `factcheck.json -> claims.<id>.scene`):
   ```bash
   ipms status xtq-jurf-reel

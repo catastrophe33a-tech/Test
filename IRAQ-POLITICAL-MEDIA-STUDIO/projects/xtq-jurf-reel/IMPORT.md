@@ -6,7 +6,7 @@ come from the studio.
 
 | original file | sha256 (upload) | in the studio |
 |---|---|---|
-| `src/scenes.ts` | `6f64ab9aa71fff0970d59a873efa184595876f8c96c587baed90f43e168fb106` | kept. Scene list, copy and timings **unchanged**; only the `VIDEO` header now reads brand.json/tokens.json, plus `category` and `digits` |
+| `src/scenes.ts` | `6f64ab9aa71fff0970d59a873efa184595876f8c96c587baed90f43e168fb106` | kept. Scene list and timings **unchanged**; the `VIDEO` header now reads brand.json/tokens.json, plus `category` and `digits`; copy edited for house style (below) |
 | `src/Video.tsx` | `6bd63fb63fc9566d03c2c95080f80d0eb1d7eeb3968bc14666cf5ed1130d9e3b` | adapted (see below); same components and visuals |
 | `src/Root.tsx` | `fec74dce08a62a09da95e25ef86ab3975298904db1731545ffb52db1afaabbbc` | kept, plus an exported `JurfReelComposition` that the studio registers |
 | `src/index.ts` | `f9bc4e836a064aca9c58a681e1dc779b62a4d82894450e8e15d5cdd05840e36e` | unchanged (standalone entry) |
@@ -28,3 +28,21 @@ come from the studio.
 | footer "XTQ REPORTS · 04s" at the bottom | removed (duplicate branding, sat in the platform UI zone) |
 | safe area top 190 / bottom 260 / sides 84 | studio safe area top 220 / bottom 420 / left 72 / right 150 |
 | Latin digits on screen | Arabic-Indic digits at render time (`VIDEO.digits: 'arab'`; set `'latn'` to go back). Copy unchanged |
+
+## Copy edits for the house style (2026-12-17)
+
+Applied after import so the copy passes `editorial/style-guide.md` (`ipms validate` now shows no style warnings).
+Facts were not changed, except c2, which was generalised as `SOURCES.md` itself asks.
+
+| scene | field | imported | now | why |
+|---|---|---|---|---|
+| 2014 | date | أكتوبر 2014 | 2014 | SOURCES.md: keep the 2014 date and operation name general until verified |
+| 2014 | body | ضمن عملية عاشوراء، ثم بقيت المنطقة مغلقة أمنياً. | ثم بقيت المنطقة مغلقة / أمنياً منذ ذلك الحين. | same; operation name removed |
+| 2026 | date | نوفمبر 2026 | تشرين الثاني 2026 | Iraqi month names |
+| 2026 | body | الحكومة أعلنت مهلة لخروج كتائب حزب الله، بعد تحقيق بشأن شبهات مرتبطة بتهريب النفط. (14 words) | مهلة حكومية لخروج كتائب / حزب الله، بعد تحقيق / في شبهات تهريب نفط. (12) | ≤ 12 words per screen; still framed as suspicion |
+| decision | date | 15–17 ديسمبر 2026 | 15–17 كانون الأول 2026 | Iraqi month names |
+| decision | body | إلغاء قيادة عمليات الجزيرة والألوية 45 و46 و47، مع توجيه الفرقة المدرعة التاسعة باتجاه المنطقة. (15) | قيادة عمليات الجزيرة / والألوية 45 و46 و47، / وتوجيه الفرقة المدرعة / التاسعة للمنطقة. (12) | ≤ 12 words; "إلغاء" is already the title; "توجيه" (order) kept, no movement implied |
+| implementation | body | القرار نصّ على التحاق منتسبي الألوية بتشكيلات أخرى في هيئة الحشد الشعبي خلال مهلة محددة. (15) | نصّ القرار على التحاق / المنتسبين بتشكيلات أخرى / في الحشد الشعبي خلال مهلة. (12) | ≤ 12 words; keeps "per the decision" (not proof of departure) |
+
+`/` marks a manual line break (`\n` in `scenes.ts`, rendered with `white-space: pre-line` in `Video.tsx`), each line
+≤ 26 characters for 9:16. `factcheck.json` claim texts were updated to match.
