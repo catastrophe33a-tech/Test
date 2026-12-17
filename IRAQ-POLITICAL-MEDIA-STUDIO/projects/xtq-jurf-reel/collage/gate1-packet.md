@@ -1,7 +1,7 @@
 # Collage B-roll — Gate 1 packet (metaphors only)
 
 Project: `xtq-jurf-reel` · skill: collage-broll-explainers @ 4a5627f · date: 2026-12-17
-Status: **revision 2 (user reference style), awaiting approval. No image or video generation has been run.**
+Status: **revision 2. Item 1 approved for Gate 2; its still was generated (15 credits, see jobs.json). Items 2–3 have no generation.**
 
 Editorial guardrails for this reel: no real people, no faces of officials, no flags, insignia, uniforms,
 weapons or party symbols, no readable text or numerals. The metaphors stay abstract; the voiceover and

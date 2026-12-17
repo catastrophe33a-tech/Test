@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "item": 1,
+      "concept": "12 years sealed: closed paint loop, padlocked gate, anonymous villagers outside",
+      "gate": 2,
+      "image_job_id": "fa2b293a-8a53-42cb-be47-01c332591ece",
+      "model": "gpt-image-2",
+      "quality": "high",
+      "aspect_ratio": "9_16",
+      "credits_charged": 15,
+      "approved_by_user": "2026-12-17, «إستخدم الأدة لا تنسخ الصورة» plus permission for this single call",
+      "still_status": "awaiting user review",
+      "video": "not started; needs separate approval (30 credits)"
+    }
+  ],
+  "balance_after": 30
+}
