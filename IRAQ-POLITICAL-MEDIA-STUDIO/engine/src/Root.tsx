@@ -6,6 +6,8 @@ import {Reel} from './Reel';
 import {TypeSpecimen} from './TypeSpecimen';
 import type {ReelInput} from './lib/types';
 import example from '../../projects/example-budget-explainer/reel.json';
+// Custom-composition projects (their own scene files, studio brand chrome).
+import {JurfReelComposition} from '../../projects/xtq-jurf-reel/src/Root';
 
 const {width, height, fps} = tokens.canvas;
 
@@ -20,5 +22,6 @@ export const Root: React.FC = () => (
     <Composition id="Reel" component={Reel as any} width={width} height={height} fps={fps} durationInFrames={300}
       defaultProps={{reel: example as any, captions: [], guides: false} satisfies ReelInput} calculateMetadata={calc as any} />
     <Composition id="TypeSpecimen" component={TypeSpecimen} width={width} height={height} fps={fps} durationInFrames={1} />
+    <JurfReelComposition />
   </>
 );

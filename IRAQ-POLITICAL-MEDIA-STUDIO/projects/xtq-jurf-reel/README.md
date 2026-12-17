@@ -1,0 +1,28 @@
+# XTQ Reports — Jurf al-Sakhar Reel (`xtq-jurf-reel`)
+
+A 30-second, 9:16 Remotion composition (1080×1920, 30 fps, 900 frames), with kinetic Arabic typography and no
+voice-over. Imported 2026-12-17 (see `IMPORT.md`) as a **custom-composition project**: its own scenes and visuals,
+with the studio's XTQ Reports identity (palette, bundled fonts, wordmark, category chip خبر, RTL progress bar, safe area).
+
+## Edit the story
+- All scene copy, start frames, durations, accents and visual types: **`src/scenes.ts`** (`SCENES`).
+  Keep the scenes contiguous; the timeline totals exactly 900 frames (checked by `npm test`).
+- `VIDEO.category` (news/analysis/opinion/investigation) and `VIDEO.digits` (`arab` | `latn`) are in the same file.
+- Visuals and layout: `src/Video.tsx`.
+
+## Preview (no render)
+```bash
+npm run studio                                  # from the studio root; pick the "JurfReel" composition
+npx remotion studio projects/xtq-jurf-reel/src/index.ts   # this composition alone
+```
+
+## Before publishing
+- Fact-check: every claim in `factcheck.json` is **unverified**; see the notes per claim and `SOURCES.md`.
+- House style (`editorial/style-guide.md`): Iraqi month names (تشرين الأول / تشرين الثاني / كانون الأول instead of
+  أكتوبر / نوفمبر / ديسمبر); three scene bodies exceed ~12 words per screen.
+- This project is not covered by `ipms validate/render/export` (no `reel.json`). Rendering is out of scope for now.
+
+## Notes (from the original project)
+- The map is an abstract editorial illustration, not a geographic or operational map.
+- Scene 5 represents administrative reassignment, not verified troop routes or physical movements.
+- The project does not download footage, use paid APIs, or generate external media.

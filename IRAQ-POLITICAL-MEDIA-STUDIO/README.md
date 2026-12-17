@@ -35,7 +35,8 @@ IRAQ-POLITICAL-MEDIA-STUDIO/
 │       └── bridges/              motion-graphics · director · collage   (read-only integration with the skills)
 ├── export-presets/presets.json   10 · instagram-reels · tiktok · youtube-shorts · review-proxy
 ├── library/                      9 · asset catalogue (licence + credit + sha256) and assets/ folders
-├── projects/                     one folder per reel (example-budget-explainer = synthetic demo)
+├── projects/                     one folder per reel (example-budget-explainer = synthetic demo;
+│                                 xtq-jurf-reel = imported custom Remotion composition, see below)
 └── tests/                        node:test suites · render check · verify.sh
 ```
 
@@ -185,6 +186,15 @@ Own or licensed footage uses the same command with `--provenance own-footage|lic
  "loudness": {"I": -14, "TP": -1.5, "LRA": 11}}
 ```
 
+### Custom-composition projects
+
+A project can also bring its own Remotion composition instead of a `reel.json`, for example
+`projects/xtq-jurf-reel` (imported 2026-12-17, see its `IMPORT.md`). It keeps its own editable scene file
+(`src/scenes.ts`) and visuals, takes identity from `brand/` (palette, bundled fonts, `BrandFrame` with wordmark,
+category chip and RTL progress bar, safe area), and is registered in `engine/src/Root.tsx` as `JurfReel`.
+It shares the studio's single Remotion/React install (no nested `package.json`). `ipms validate/render/export`
+do not cover it; `tests/jurf-reel.test.mjs` checks its timeline, identity, house style and fact-check log.
+
 ## Export presets (10)
 
 | preset | video | audio | max | notes |
@@ -221,6 +231,7 @@ npm run test:render -- --keep # keep the render-check stills to inspect Arabic s
 | `gates.test.mjs` | engine ↔ schema registry sync, validation rules, dataRefs, fact-check gate, hash-locked approvals, captions/SRT |
 | `cli.test.mjs` | every template → project → draft OK / final blocked, calendar plan/assign/new-project, library licences, gate refusals, export refusals |
 | `ffmpeg.test.mjs` | conform, EDL assembly with ducking + loudness, presets, cover, collage ingest (synthetic lavfi fixtures) |
+| `jurf-reel.test.mjs` | imported Jurf composition: 900-frame contiguous timeline, studio identity, registered in Root, style lint, fact-check log |
 | `production.test.mjs` | XTQ Reports brand complete and @xtqreports everywhere (incl. file metadata), 40/30/15/15 mix, legal gate, investigation sourcing, opinion author, house-style lint, example untouched |
 | `bridges.test.mjs` | storyboard/director mapping; **live**: skills found in git refs, read-only mounts, repo untouched, bridged project passes `mg validate` and `director analyze/validate` |
 | `render/render-check.mjs` | Remotion: type specimen, every scene of the example, 2 s video; duration = pipeline timeline |
