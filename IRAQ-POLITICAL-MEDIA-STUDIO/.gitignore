@@ -1,0 +1,14 @@
+node_modules/
+.cache/
+# Rendered media and exports are build outputs, never committed
+projects/*/renders/
+projects/*/exports/
+projects/*/previews/
+projects/*/edit/final/
+projects/*/edit/work/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+!library/assets/**/.gitkeep

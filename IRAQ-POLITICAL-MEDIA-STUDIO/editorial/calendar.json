@@ -1,0 +1,34 @@
+{
+  "_readme": "Editorial calendar. One entry per planned post. status: idea -> research -> scripting -> factcheck -> production -> review -> scheduled -> published (or killed). `ipms calendar add|list|status|new-project`. The entries below are PLACEHOLDER topics to show the format; they are not reporting.",
+  "timezone": "Asia/Baghdad",
+  "entries": [
+    {
+      "id": "2027-01-02-economy",
+      "date": "2027-01-02",
+      "time": "20:30",
+      "pillar": "economy",
+      "template": "data-story-40s",
+      "title": "مثال: كيف تُقرأ أرقام الموازنة؟",
+      "angle": "PLACEHOLDER: explain how to read a budget table (revenue, spending, deficit) with sourced figures.",
+      "status": "idea",
+      "owner": "",
+      "project": null,
+      "platforms": ["instagram-reels", "tiktok", "youtube-shorts"],
+      "notes": "Placeholder entry to demonstrate the format."
+    },
+    {
+      "id": "2027-01-06-factcheck",
+      "date": "2027-01-06",
+      "time": "20:30",
+      "pillar": "factcheck",
+      "template": "fact-check-45s",
+      "title": "مثال: تحقّق من ادعاء متداول",
+      "angle": "PLACEHOLDER: pick a real viral claim only after it is documented in the fact-check log.",
+      "status": "idea",
+      "owner": "",
+      "project": null,
+      "platforms": ["instagram-reels", "tiktok"],
+      "notes": "Placeholder entry to demonstrate the format."
+    }
+  ]
+}

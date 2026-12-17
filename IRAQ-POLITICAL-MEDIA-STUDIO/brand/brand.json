@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "name": {"ar": "استوديو السياسة العراقية", "en": "Iraq Political Media Studio"},
+  "handle": "@your_handle",
+  "_handle": "Placeholder. Replace with the real account handle before any export.",
+  "tagline": {"ar": "السياسة العراقية… بالأرقام والمصادر", "en": "Iraqi politics, with numbers and sources"},
+  "positioning": "Independent, source-first explainers on Iraqi politics, parliament, elections, the economy and regional relations, for an Arabic-speaking audience on short-form video.",
+  "voice": {
+    "tone": ["هادئ", "واضح", "موثّق", "غير منحاز"],
+    "toneEn": ["calm", "clear", "sourced", "non-partisan"],
+    "language": "Modern Standard Arabic for on-screen text; narration may use light Iraqi register when the host prefers, never slang in on-screen claims.",
+    "do": [
+      "Lead with the question the viewer has, then the answer, then the source.",
+      "Name institutions precisely (مجلس النواب، المفوضية العليا المستقلة للانتخابات، البنك المركزي العراقي).",
+      "Show the source and date on every number.",
+      "Separate fact (خبر) from analysis (تحليل) and opinion (رأي) with an on-screen label."
+    ],
+    "dont": [
+      "No sectarian, ethnic or partisan framing, slurs or nicknames.",
+      "No unverified rumours, leaked documents without verification, or anonymous claims presented as fact.",
+      "No party colours as brand colours; no party logos except as sourced news imagery.",
+      "No AI-generated likeness of a real person, and no fabricated quote."
+    ]
+  },
+  "logo": {
+    "wordmark": {"ar": "السياسة العراقية", "en": "IRAQ POLITICS"},
+    "mark": "Vertical red bar + wordmark, rendered as live text by engine/src/components/Logo.tsx (no raster logo is shipped).",
+    "clearSpace": "Height of the mark on every side.",
+    "placement": "Top-right on RTL layouts (reading start), inside the safe area.",
+    "files": "Drop final vector files in library/assets/logos/ and reference them in brand.json -> logo.svg"
+  },
+  "labels": {
+    "news": {"ar": "خبر", "color": "tigris"},
+    "analysis": {"ar": "تحليل", "color": "signal"},
+    "opinion": {"ar": "رأي", "color": "muted"},
+    "breaking": {"ar": "عاجل", "color": "accent"},
+    "factcheck": {"ar": "تحقّق", "color": "accent"},
+    "explainer": {"ar": "شرح", "color": "tigris"}
+  },
+  "verdicts": {
+    "true": {"ar": "صحيح", "color": "positive"},
+    "false": {"ar": "زائف", "color": "negative"},
+    "misleading": {"ar": "مضلِّل", "color": "signal"},
+    "unproven": {"ar": "غير مثبت", "color": "muted"},
+    "context": {"ar": "يحتاج سياقاً", "color": "signal"}
+  },
+  "cta": {
+    "follow": {"ar": "تابعنا لفهم ما يجري"},
+    "sources": {"ar": "المصادر في الوصف"},
+    "correction": {"ar": "رأيت خطأً؟ راسلنا وسنصحّح علناً"}
+  }
+}

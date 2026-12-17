@@ -1,0 +1,40 @@
+{
+  "name": "iraq-political-media-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arabic-first production workspace for an Iraqi political media short-form video account: brand system, editorial calendar, script + fact-check gates, Remotion reel templates (1080x1920@30), FFmpeg assembly and platform export presets. Local-only: no paid APIs.",
+  "type": "module",
+  "bin": {"ipms": "pipeline/cli.mjs"},
+  "scripts": {
+    "ipms": "node pipeline/cli.mjs",
+    "studio": "remotion studio engine/src/index.ts",
+    "typecheck": "tsc --noEmit -p engine/tsconfig.json",
+    "test": "node --test tests/",
+    "test:render": "node tests/render/render-check.mjs",
+    "verify": "bash tests/verify.sh"
+  },
+  "engines": {"node": ">=18"},
+  "dependencies": {
+    "@fontsource/cairo": "5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
+    "@fontsource/noto-kufi-arabic": "5.3.1",
+    "@fontsource/noto-naskh-arabic": "5.3.1",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "d3-geo": "^3.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.550",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^5.6.0"
+  }
+}
