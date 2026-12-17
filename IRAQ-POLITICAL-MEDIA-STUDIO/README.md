@@ -194,8 +194,8 @@ A project can also bring its own Remotion composition instead of a `reel.json`, 
 category chip and RTL progress bar, safe area), and is registered in `engine/src/Root.tsx` as `JurfReel`.
 It shares the studio's single Remotion/React install (no nested `package.json`). The gates cover it through
 `pipeline/lib/custom.mjs`, which reads the scene file as a virtual reel: `ipms list/status/validate/factcheck/approve`
-work as for any reel, with approvals hash-locked to the scene and composition files. `ipms preview/render/assemble/
-export` refuse it for now. `tests/jurf-reel.test.mjs` covers timeline, identity, house style, fact-check and gates.
+work as for any reel, with approvals hash-locked to the scene and composition files. `ipms preview` and `ipms render`
+(draft, or `--final` behind the same gates) render the composition by id; `assemble/export` refuse it for now. `tests/jurf-reel.test.mjs` covers timeline, identity, house style, fact-check and gates.
 
 ## Export presets (10)
 

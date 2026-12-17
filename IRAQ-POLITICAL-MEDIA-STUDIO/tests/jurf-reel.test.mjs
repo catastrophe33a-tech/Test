@@ -93,7 +93,7 @@ test('jurf: fact-check log covers every scene with a factual claim and every sou
 /** Sandbox with a copy of the Jurf project; brand/ is linked so the scene file's ../../../brand imports resolve. */
 function jurfSandbox() {
   const sb = sandbox();
-  fs.cpSync(DIR, path.join(sb.projects, 'xtq-jurf-reel'), {recursive: true});
+  fs.cpSync(DIR, path.join(sb.projects, 'xtq-jurf-reel'), {recursive: true, filter: (src) => !/[\\/](renders|previews|exports|edit)([\\/]|$)|approvals\.json$/.test(path.relative(DIR, src) ? `/${path.relative(DIR, src)}` : '')});
   fs.symlinkSync(path.join(STUDIO, 'brand'), path.join(sb.root, 'brand'));
   return {...sb, jurf: path.join(sb.projects, 'xtq-jurf-reel')};
 }
@@ -110,7 +110,11 @@ test('jurf pipeline: listed, status, draft validates, final and fact-check gates
     assert.match(fin.all, /claim c7 is "unverified"/);
     assert.equal(cli(['factcheck', 'xtq-jurf-reel'], sb.env).code, 1);
     assert.match(cli(['approve', 'xtq-jurf-reel', '--stage', 'factcheck', '--by', 'Checker'], sb.env).all, /cannot approve factcheck/);
-    for (const c of [['render', 'xtq-jurf-reel', '--final'], ['preview', 'xtq-jurf-reel'], ['export', 'xtq-jurf-reel', '--preset', 'all'], ['assemble', 'xtq-jurf-reel']]) {
+    const fr = cli(['render', 'xtq-jurf-reel', '--final'], sb.env);
+    assert.equal(fr.code, 1);
+    assert.match(fr.all, /final render blocked/, 'gated before anything is rendered');
+    assert.ok(!fs.existsSync(path.join(sb.jurf, 'renders')), 'nothing rendered');
+    for (const c of [['export', 'xtq-jurf-reel', '--preset', 'all'], ['assemble', 'xtq-jurf-reel']]) {
       const r = cli(c, sb.env);
       assert.equal(r.code, 1, c.join(' '));
       assert.match(r.all, /custom-composition project/);

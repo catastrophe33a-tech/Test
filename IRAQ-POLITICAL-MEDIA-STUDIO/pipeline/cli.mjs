@@ -62,7 +62,6 @@ function printIssues({errors = [], warnings = []}) {
 }
 
 function prepared(dir, {final = false} = {}) {
-  refuseCustom(dir, final ? 'render --final' : 'preview/render');
   const F = projectFiles(dir);
   const raw = loadReel(dir);
   const fc = loadFactcheck(dir);
@@ -96,7 +95,7 @@ const validateAny = (dir, opts) => (isCustom(dir) ? validateCustom(dir, opts) : 
 function refuseCustom(dir, what) {
   if (!isCustom(dir)) return;
   const pj = readJSON(path.join(dir, 'project.json'));
-  fail(`${path.basename(dir)} is a custom-composition project (${pj.composition}): \`ipms ${what}\` is not wired for it yet. Preview it in Remotion Studio (\`npm run studio\`); gates (validate/factcheck/approve/status) apply.`);
+  fail(`${path.basename(dir)} is a custom-composition project (${pj.composition}): \`ipms ${what}\` is not wired for it yet (use \`ipms preview\` / \`ipms render\`; gates validate/factcheck/approve/status apply).`);
 }
 
 C.templates = () => {
@@ -230,8 +229,50 @@ C.approve = ({pos, flags}) => {
   log(`approved ${stage} by ${a.by} (hash ${a.hash.slice(0, 12)})`);
 };
 
+/** Preview stills + contact sheet for a custom composition (its own scene frames; same output as reel previews). */
+async function previewCustom(dir, flags) {
+  const F = projectFiles(dir);
+  const v = validateCustom(dir, {mode: 'draft', factcheck: loadFactcheck(dir)});
+  if (v.errors.length) { printIssues(v); fail(`${v.errors.length} validation error(s): fix the scene file`); }
+  const reel = virtualReel(dir);
+  const {renderStills} = await import('./lib/render.mjs');
+  const only = flags.scenes ? String(flags.scenes).split(',') : null;
+  fs.rmSync(F.previews, {recursive: true, force: true});
+  const frames = reel.scenes.filter((s) => !only || only.includes(s.id)).map((s, i) => ({frame: s.from + Math.round(s.frames * 0.6), out: path.join(F.previews, `${String(i + 1).padStart(2, '0')}.jpg`), id: s.id}));
+  await renderStills(dir, {}, frames, {id: reel.meta.composition, scale: Number(flags.scale ?? 0.5)});
+  writeJSON(path.join(F.previews, 'index.json'), frames.map((f) => ({id: f.id, frame: f.frame, file: path.basename(f.out)})));
+  const cols = Math.min(3, frames.length);
+  run(FF.FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', '1', '-i', path.join(F.previews, '%02d.jpg'),
+    '-vf', `scale=360:-1,tile=${cols}x${Math.ceil(frames.length / cols)}:padding=8:color=0x0E1A24`, '-frames:v', '1', '-q:v', '3', path.join(F.previews, 'contact-sheet.jpg')]);
+  log(`preview: ${frames.length} stills + previews/contact-sheet.jpg (${reel.meta.composition})`);
+  console.log(path.join(F.previews, 'contact-sheet.jpg'));
+}
+
+/** Draft or gated final render of a custom composition. */
+async function renderCustom(dir, flags) {
+  const F = projectFiles(dir);
+  const final = !!flags.final;
+  const fc = loadFactcheck(dir);
+  const v = validateCustom(dir, {mode: final ? 'final' : 'draft', factcheck: fc});
+  if (v.errors.length) { printIssues(v); fail(`${v.errors.length} validation error(s)${final ? ': final render blocked' : ''}`); }
+  const reel = virtualReel(dir);
+  if (final) {
+    const problems = gateCheck(dir, reel, '', fc);
+    if (problems.length) { for (const p of problems) console.error('\x1b[1;31m  ✗\x1b[0m', p); fail('final render blocked by open gates'); }
+  }
+  const {renderVideo} = await import('./lib/render.mjs');
+  const name = final ? 'reel.mp4' : 'reel.draft.mp4';
+  const out = path.join(F.renders, name);
+  const r = await renderVideo(dir, {}, out, {id: reel.meta.composition, scale: Number(flags.scale ?? (final ? 1 : 0.5))});
+  const sceneFile = path.join(dir, readJSON(F.project).sceneFile ?? 'src/scenes.ts');
+  writeJSON(path.join(F.renders, `${path.parse(name).name}.json`), {file: name, final, composition: reel.meta.composition, frames: r.frames, fps: r.fps, sha256: fileSha(out), sceneSha256: fileSha(sceneFile), approvals: approvalStatus(dir), at: new Date().toISOString()});
+  log(`rendered ${path.relative(dir, out)} (${r.frames} frames)`);
+  console.log(out);
+}
+
 C.preview = async ({pos, flags}) => {
   const dir = projectDir(pos[0]);
+  if (isCustom(dir)) return previewCustom(dir, flags);
   const {F, reel, captions} = prepared(dir);
   const {renderStills} = await import('./lib/render.mjs');
   const fps = reel.meta.fps ?? 30;
@@ -254,6 +295,7 @@ C.preview = async ({pos, flags}) => {
 
 C.render = async ({pos, flags}) => {
   const dir = projectDir(pos[0]);
+  if (isCustom(dir)) return renderCustom(dir, flags);
   const final = !!flags.final;
   const {F, reel, captions} = prepared(dir, {final});
   if (final) {

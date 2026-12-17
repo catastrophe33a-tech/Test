@@ -10,10 +10,13 @@ with the studio's XTQ Reports identity (palette, bundled fonts, wordmark, catego
 - `VIDEO.category` (news/analysis/opinion/investigation) and `VIDEO.digits` (`arab` | `latn`) are in the same file.
 - Visuals and layout: `src/Video.tsx`.
 
-## Preview (no render)
+## Preview and render
 ```bash
 npm run studio                                  # from the studio root; pick the "JurfReel" composition
 npx remotion studio projects/xtq-jurf-reel/src/index.ts   # this composition alone
+ipms preview xtq-jurf-reel [--scale 1]          # one still per scene + previews/contact-sheet.jpg
+ipms render xtq-jurf-reel [--scale 1]           # draft: renders/reel.draft.mp4 (not for publishing)
+ipms render xtq-jurf-reel --final               # gated: validation --final, fact-check, approvals, brand
 ```
 
 ## Before publishing
@@ -28,7 +31,7 @@ npx remotion studio projects/xtq-jurf-reel/src/index.ts   # this composition alo
   ipms approve xtq-jurf-reel --stage script|factcheck|storyboard --by "<name>"
   ```
   Approvals are hash-locked to `src/scenes.ts`, `src/Video.tsx`, `factcheck.json` and `SOURCES.md`.
-- `ipms preview/render/assemble/export` refuse custom-composition projects for now (rendering is out of scope).
+- `ipms assemble/export` refuse custom-composition projects for now (no audio mix; export not yet wired).
 
 ## Notes (from the original project)
 - The map is an abstract editorial illustration, not a geographic or operational map.
