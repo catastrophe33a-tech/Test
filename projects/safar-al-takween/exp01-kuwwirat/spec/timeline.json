@@ -1,0 +1,272 @@
+{
+  "$comment": "Single source of truth for timing. Frames are 0-based and identical in Blender (frame_start=0, frame_end=335) and Remotion. Ranges are inclusive [start, end].",
+  "fps": 24,
+  "durationInFrames": 336,
+  "width": 1920,
+  "height": 1080,
+  "beats": [
+    {
+      "id": "B0",
+      "name": "The Line",
+      "start": 0,
+      "end": 47,
+      "haraka": "none (before the word)",
+      "dimension": "1D"
+    },
+    {
+      "id": "B1",
+      "name": "The Terrain",
+      "start": 48,
+      "end": 107,
+      "haraka": "damma (gathering)",
+      "dimension": "2D"
+    },
+    {
+      "id": "B2",
+      "name": "The First Turn",
+      "start": 108,
+      "end": 167,
+      "haraka": "kasra (breaking away)",
+      "dimension": "2D->3D"
+    },
+    {
+      "id": "B3",
+      "name": "The Gathering",
+      "start": 168,
+      "end": 239,
+      "haraka": "shadda (tightening) -> fatha (opening)",
+      "dimension": "3D"
+    },
+    {
+      "id": "B4",
+      "name": "Sukun",
+      "start": 240,
+      "end": 269,
+      "haraka": "sukun (stillness)",
+      "dimension": "3D, at rest"
+    },
+    {
+      "id": "B5",
+      "name": "The Ascent",
+      "start": 270,
+      "end": 335,
+      "haraka": "the whole word",
+      "dimension": "3D->0D"
+    }
+  ],
+  "events": {
+    "hairlineIn": [
+      8,
+      40
+    ],
+    "contourIn": [
+      44,
+      72
+    ],
+    "truck": [
+      48,
+      108
+    ],
+    "tipReached": 96,
+    "tipBreath": [
+      98,
+      102
+    ],
+    "peelOff": [
+      108,
+      120
+    ],
+    "firstRingClosed": 150,
+    "peakWindSpeed": 205,
+    "tuck": 228,
+    "emberIn": [
+      228,
+      236
+    ],
+    "seamSettle": [
+      228,
+      252
+    ],
+    "stillness": [
+      252,
+      269
+    ],
+    "crane": [
+      270,
+      306
+    ],
+    "hold": [
+      306,
+      323
+    ],
+    "lampDim": [
+      324,
+      335
+    ],
+    "emberOut": [
+      330,
+      335
+    ]
+  },
+  "curves": {
+    "wind": {
+      "$comment": "Wound fraction w(f) of the strip, 0..1. Interpolate monotone-cubic, then sample on twos: f2 = floor(f/2)*2. The last segment eases out (the tuck).",
+      "keys": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ],
+        [
+          150,
+          0.06
+        ],
+        [
+          168,
+          0.15
+        ],
+        [
+          190,
+          0.38
+        ],
+        [
+          205,
+          0.62
+        ],
+        [
+          220,
+          0.9
+        ],
+        [
+          228,
+          1.0
+        ],
+        [
+          335,
+          1.0
+        ]
+      ],
+      "interpolation": "monotoneCubic",
+      "cadence": "twos"
+    },
+    "lamp": {
+      "$comment": "Lamp intensity multiplier (1.0 = the M1-approved exposure). Multiply by flicker.",
+      "keys": [
+        [
+          0,
+          0.35
+        ],
+        [
+          60,
+          0.6
+        ],
+        [
+          140,
+          0.85
+        ],
+        [
+          168,
+          1.0
+        ],
+        [
+          323,
+          1.0
+        ],
+        [
+          335,
+          0.0
+        ]
+      ],
+      "interpolation": "monotoneCubic",
+      "easeOnDim": "inCubic"
+    },
+    "flicker": {
+      "amplitude": 0.04,
+      "frequency": 0.08,
+      "cadence": "twos",
+      "seed": "lamp",
+      "type": "noise2D"
+    },
+    "ember": {
+      "$comment": "Ember seam emission. Independent of lamp dim.",
+      "rampIn": [
+        228,
+        236
+      ],
+      "breath": {
+        "amplitude": 0.06,
+        "periodFrames": 36,
+        "startFrame": 236
+      },
+      "fadeOut": [
+        330,
+        335
+      ]
+    },
+    "dust": {
+      "count": 3200,
+      "captureWindow": [
+        140,
+        232
+      ],
+      "capturedFraction": 0.7,
+      "captureEaseFrames": [
+        18,
+        30
+      ],
+      "captureEase": "outCubic",
+      "freeze": [
+        240,
+        252
+      ],
+      "seed": "dust-exp01"
+    },
+    "spinSettle": {
+      "$comment": "After the tuck the sphere's residual spin decays exponentially and the closing seam's plane rotates to horizontal (normal = +Y).",
+      "start": 228,
+      "end": 252,
+      "tauFrames": 6,
+      "seamPlaneNormalAtRest": [
+        0,
+        1,
+        0
+      ]
+    },
+    "contourBoil": {
+      "cadence": "twos",
+      "variants": 3,
+      "seed": "contour",
+      "globalOpacity": {
+        "$comment": "The drawn contour appears as the camera comes to see the strip as a plane; per-point alpha (1 - lift) still applies.",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            44,
+            0
+          ],
+          [
+            72,
+            1
+          ],
+          [
+            335,
+            1
+          ]
+        ]
+      }
+    },
+    "grain": {
+      "cadence": "twos",
+      "opacity": [
+        0.05,
+        0.07
+      ]
+    }
+  }
+}

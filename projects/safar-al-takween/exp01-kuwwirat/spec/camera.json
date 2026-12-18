@@ -1,0 +1,32 @@
+{
+  "$comment": "World units: 1 unit = r (final sphere radius). Y up. Clay at y=0. The sukun anchor is the origin on the clay; +X points toward the start of the word (kaf, screen-right in the final overhead view); +Z points from the diacritic band toward the letter bodies (screen-down overhead). Camera keys are blockout values to be tuned at milestone M1; beats, lens progression and the right-to-left rule are fixed.",
+  "sensor": {"widthMm": 36, "fit": "HORIZONTAL"},
+  "keys": [
+    {"id": "K0", "frame": 0,   "lensMm": 135, "position": [14.9, 1.10, 24.0], "target": [6.0, 0.40, -0.4], "ease": "linear"},
+    {"id": "K1", "frame": 48,  "lensMm": 135, "position": [14.6, 1.10, 23.4], "target": [5.9, 0.40, -0.4], "ease": "editorial"},
+    {"id": "K2", "frame": 108, "lensMm": 85,  "position": [3.5, 1.20, 15.6],  "target": [0.3, 0.70, 0.0],  "ease": "inOutSine"},
+    {"id": "K3", "frame": 168, "lensMm": 50,  "position": [-1.15, 1.25, 16.5],"target": [0.0, 1.15, 0.0],  "ease": "editorial"},
+    {"id": "K4", "frame": 240, "lensMm": 40,  "position": [-2.07, 1.30, 11.7],"target": [0.0, 1.15, 0.0],  "ease": "hold"},
+    {"id": "K5", "frame": 270, "lensMm": 40,  "position": [-2.07, 1.30, 11.7],"target": [0.0, 1.15, 0.0],  "ease": "crane"},
+    {"id": "K6", "frame": 306, "lensMm": 35,  "position": [8.13, 43.5, 7.02], "target": [8.13, 0.0, 7.02], "up": [0, 0, -1], "ease": "hold"}
+  ],
+  "craneControlPoint": [2.0, 12.0, 20.0],
+  "interpolation": {
+    "position": "catmullRom (centripetal) through keys; K5->K6 passes the crane control point",
+    "orientation": "quaternion slerp between per-key orientations (never lookAt during the crane)",
+    "lens": "interpolate focal length with the same ease as position"
+  },
+  "eases": {
+    "linear": [0, 0, 1, 1],
+    "editorial": [0.2, 0.8, 0.2, 1],
+    "inOutSine": [0.37, 0, 0.63, 1],
+    "crane": [0.6, 0, 0.2, 1]
+  },
+  "microDrift": {"frames": [240, 305], "amplitude": 0.003, "periodFrames": [91, 67]},
+  "focus": {
+    "B0": {"target": "strip edge", "fStop": 4.0},
+    "B1": {"target": "strip (rack along the truck)", "fStop": 2.8},
+    "B2-B4": {"target": "sphere centre", "fStop": 2.0},
+    "B5": {"target": "clay plane (rack during crane)", "fStop": 8.0}
+  }
+}

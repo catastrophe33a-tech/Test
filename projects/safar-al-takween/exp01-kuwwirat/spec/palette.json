@@ -1,0 +1,21 @@
+{
+  "$comment": "Colour tokens for Experiment 01. sRGB hex, display-referred. Blender: convert to linear for shader inputs (Blender's color picker does this when you paste hex). Remotion: use as-is.",
+  "VOID":        "#0E0B09",
+  "CLAY_SHADOW": "#2A211A",
+  "CLAY":        "#6B5646",
+  "CLAY_BURR":   "#9C8268",
+  "INK_NIGHT":   "#16182A",
+  "INK_BROWN":   "#3B2B1F",
+  "PAPER_DAY":   "#D9C8A5",
+  "PAPER_SHADE": "#8E7757",
+  "LINE_CHALK":  "#CDBB98",
+  "LAMP":        "#E8A55A",
+  "LAMP_CORE":   "#FFE1B0",
+  "EMBER":       "#FF8A3D",
+  "rules": {
+    "minimumBlack": "#0A0806",
+    "maximumWhite": "#FFE1B0",
+    "onlySaturatedToken": "EMBER",
+    "onlyCoolToken": "INK_NIGHT"
+  }
+}

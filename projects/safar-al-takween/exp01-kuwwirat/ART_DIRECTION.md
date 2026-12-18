@@ -2,559 +2,863 @@
 
 ## «عندَما كُوِّرَتْ» — *ʿindamā kuwwirat* — "When it was wound into a sphere"
 
-**Document:** Art direction, storyboard, and implementation handoff
-**Poem:** *Safar Al-Takween* — Abdulrazzaq Abdulwahid
-**Scope:** This one line only. A prototype of about 14 s, with no voice and no music.
-**Status:** Pre-production. Nothing here is built or rendered yet.
-**Audience:** The director and producer (Parts 1–4), and Codex, which implements it (Parts 5–9).
+| | |
+|---|---|
+| **Document** | Art direction, storyboard, visual specification, and implementation requirements for Blender and Remotion |
+| **Version** | v2, 2026-12-18. Supersedes v1, which used a Three.js-only plan. |
+| **Poem** | *Safar Al-Takween*, by Abdulrazzaq Abdulwahid |
+| **Scope** | This one line only. One continuous shot of about 14 s, with no voice and no music. |
+| **Status** | Pre-production. **Nothing is built or rendered.** The storyboard panels are tonal sketches drawn as SVG, not frames of the film. |
+| **Readers** | The director (Parts I–III), and the Blender and Remotion implementers (Parts IV–V). Part VI is the verification. |
+
+**Supporting files** (all paths are relative to this document):
+
+| File | What it is |
+|---|---|
+| `storyboard/contact-sheet.jpg` | All 12 panels with frame, time, beat, and notes |
+| `storyboard/panels/P01_f000.jpg` … `P12_f333.jpg` (and `.svg`) | Key panels at the review frames |
+| `storyboard/diagrams/timing-score.jpg` | Winding, lamp, ember, and lens curves on a single time axis |
+| `storyboard/diagrams/pipeline.jpg` | The work split between Blender and Remotion, and the handoff |
+| `storyboard/palette.jpg` | The palette tokens |
+| `storyboard/typography/sukun-check.jpg` | Proof that the sukūn is a ring, and why that matters |
+| `storyboard/tools/build-storyboard.js` | Regenerates every image above from the spec files |
+| `spec/timeline.json` | Beats, events, and curves: **the single source of truth for timing** |
+| `spec/camera.json` | Camera keys, lenses, crane path, and focus |
+| `spec/world.json` | Geometry, word measurements, strip, lamp, clay, and volume |
+| `spec/palette.json` | Colour tokens |
+| `spec/passes.json` | The per-frame handoff contract from Blender to Remotion |
+
+![Contact sheet](storyboard/contact-sheet.jpg)
 
 ---
 
 ## Contents
 
+**Part I: Vision**
 1. [Reading the line](#1-reading-the-line)
 2. [The concept: From Line to Point](#2-the-concept-from-line-to-point)
-3. [Visual identity: "Ṭīn wa Qirṭās" (Clay & Paper)](#3-visual-identity-ṭīn-wa-qirṭās-clay--paper)
-4. [Storyboard](#4-storyboard)
-5. [Timing master sheet](#5-timing-master-sheet)
-6. [Camera specification](#6-camera-specification)
-7. [How 2D and 3D interact](#7-how-2d-and-3d-interact)
-8. [Assets and production techniques](#8-assets-and-production-techniques)
-9. [Remotion implementation plan (for Codex)](#9-remotion-implementation-plan-for-codex)
-10. [Acceptance criteria](#10-acceptance-criteria)
-11. [Open decisions](#11-open-decisions)
+3. [The ḥarakāt score](#3-the-ḥarakāt-score)
+4. [The emotional curve](#4-the-emotional-curve)
+5. [The four dimensional transitions](#5-the-four-dimensional-transitions)
+
+**Part II: Visual identity, "Ṭīn wa Qirṭās"**
+6. [The laws](#6-the-laws)
+7. [Materials](#7-materials) · 8. [Palette](#8-palette) · 9. [Light](#9-light) · 10. [Camera language](#10-camera-language) · 11. [Motion language](#11-motion-language) · 12. [Typography](#12-typography) · 13. [Image surface](#13-image-surface) · 14. [References and anti-references](#14-references-and-anti-references)
+
+**Part III: Storyboard**
+15. [Shot cards B0–B5](#15-shot-cards)
+
+**Part IV: Technical specification**
+16. [Timing](#16-timing) · 17. [Camera](#17-camera) · 18. [Lighting](#18-lighting) · 19. [Materials and shaders](#19-materials-and-shaders) · 20. [Geometry and motion systems](#20-geometry-and-motion-systems) · 21. [Assets and production techniques](#21-assets-and-production-techniques)
+
+**Part V: Implementation**
+22. [Repository findings](#22-repository-findings) · 23. [Pipeline and why it is split](#23-pipeline-and-why-it-is-split) · 24. [Project structure](#24-project-structure) · 25. [Blender requirements](#25-blender-requirements) · 26. [Remotion requirements](#26-remotion-requirements) · 27. [Milestones and approval gates](#27-milestones-and-approval-gates)
+
+**Part VI: Verification**
+28. [Audit against the four checks](#28-audit-against-the-four-checks) · 29. [What changed from v1](#29-what-changed-from-v1) · 30. [Acceptance criteria](#30-acceptance-criteria) · 31. [Open decisions](#31-open-decisions)
 
 ---
+
+# PART I: VISION
 
 ## 1. Reading the line
 
-The line is only two words, and both matter.
+The line is two words, and each one carries meaning the image has to honour.
 
-**كُوِّرَتْ: a verb about winding, not about balls.** The root *k-w-r* (كوّر) first means *to wind*, as when a turban is wound around the head (كوّر العمامة). A sphere in this sense is not carved or inflated. It is made by wrapping something long around itself until it closes. That gives us our central image. **The sphere is wound, not assembled.**
+**كُوِّرَتْ: a verb of winding.** The root *k-w-r* first means *to wind*, as when a turban is wound around the head (كوّر العمامة). A sphere in this sense is not carved, cast, or inflated. It comes into being when something long is wrapped around itself until it closes. **The sphere is wound, not assembled.**
 
-**The line has a deep echo.** Any Arabic listener hears two Qur'anic uses of this verb:
-- *إِذَا الشَّمْسُ كُوِّرَتْ* (81:1): the sun wound up and folded away. That use is apocalyptic, an ending.
-- *يُكَوِّرُ اللَّيْلَ عَلَى النَّهَارِ* (39:5): night wound over day, and day over night.
+**The echo.** An Arabic listener hears two Qur'anic uses of this verb: *إِذَا الشَّمْسُ كُوِّرَتْ* (81:1), the sun wound up and folded away, an ending; and *يُكَوِّرُ اللَّيْلَ عَلَى النَّهَارِ* (39:5), night wound over day. A poem called *The Journey of Genesis* takes a verb of ending and uses it for a beginning. We honour that with restraint. **No scripture appears on screen.** The second echo becomes material instead: the strip has a night face of ink and a day face of bare paper, so the sphere is **night wound over day**.
 
-A poem called *The Journey of Genesis* takes a verb of ending and uses it for a beginning. We honour that turn with restraint. **No scripture appears on screen.** Instead, the second echo becomes a material fact. The strip that is wound has a night face of ink and a day face of bare paper. The sphere is **night wound over day**.
+**The passive voice.** *Kuwwirat* means "it was wound". Someone wound it, but they are never named. **No hand, figure, or visible force is ever shown.**
 
-**The passive voice.** *Kuwwirat* means "it was wound". Someone did the winding, but they are never named. **No hand, figure, or source of force is ever shown.** The sphere turns as if held in an invisible palm.
+**The unnamed subject.** The verb is feminine, but we never learn what *she* is: sun, earth, soul, or the poem itself. **The image never answers that.** The sphere has no continents, craters, or face.
 
-**The unnamed subject.** The verb is feminine, but we never learn what *she* is: the sun, the earth, a soul, or the poem itself. **We never answer that question.** The entity has no surface features that would identify it: no continents, no craters, no face.
+**عندما: "when".** This is a subordinate clause that has not finished: a held breath, waiting for the next line. **The shot ends in suspension, not conclusion.**
 
-**عندما: "when".** This is a subordinate clause that has not finished. It is a held breath, waiting for the next line. **The shot must end in suspension, not in a conclusion.**
-
-**The final mark.** In the fully vocalised word, the last letter *tāʾ* carries a **sukūn** (ـْ). The sukūn is a small circle, and its name means *stillness* or *silence*. The word therefore ends with a round mark that means stillness. **This is the key to the whole shot.**
-
----
+**The final mark.** In the fully vocalised word, the last letter (*tāʾ*) carries a **sukūn** (ـْ). The sukūn is a small **hollow ring**, and its name means *stillness* or *silence*. The word itself ends in a ring that means stillness. That is the key to the shot.
 
 ## 2. The concept: From Line to Point
 
-> A thin line of light in darkness turns out to be the edge of a paper strip lying on a strange terrain. The strip lifts, winds itself around nothing, and draws night over day until a sphere exists. The sphere settles and goes still. The camera rises, and the terrain turns out to be a single word pressed into clay. The sphere we watched being born is the **sukūn**, the mark of stillness, in **كُوِّرَتْ**.
+> A thin line of light lies in darkness. It is the edge of a paper strip resting on an unfamiliar terrain. The strip lifts, winds itself around nothing, and draws night over day until a sphere exists. The sphere goes still, and its closing seam settles into a horizon of ember light. The camera rises. The terrain turns out to be a single word pressed into clay, and the horizon of light turns out to be a ring: the **sukūn** of **كُوِّرَتْ**.
 
-The shot is one unbroken camera move that passes through **every dimension**:
+The shot is one unbroken camera move through every dimension:
 
-| Phase | Dimension | What we see | Meaning |
+| Phase | Dimension | We see | It means |
 |---|---|---|---|
 | Void | **1D: line** | An edge-on hairline of lit paper | The undefined state; a possibility |
-| Terrain | **2D: plane** | A flat, hand-painted strip lying on the ground | Writing and potential, still lying on the page |
-| Winding | **2D → 3D** | The strip leaves the ground and gains volume as it wraps | *Takwīr*, formation |
+| Terrain | **2D: plane** | A flat, *drawn* strip lying on the ground | Writing and design, still lying on the page |
+| Winding | **2D → 3D** | The strip leaves the ground and gains a body | *Takwīr*, formation |
 | Sukūn | **3D: volume** | A complete, still sphere | Being |
-| Reveal | **0D: point** | Seen from above, the sphere is a vowel mark | The cosmos was a word, and the act of creation was a single diacritic |
+| Reveal | **0D: point** | From above, the sphere is a vowel mark | The cosmos was a word; creation was one diacritic |
 
-Three rules make the shot work:
+**Three rhymes hold the shot together.** Each pair is the same visual idea, seen twice:
 
-1. **Dimension is earned by winding.** Anything lying flat is drawn: it has painted outlines and no lighting. Anything that has lifted into the air is sculpted: it is lit, casts shadows, and has volume. The moment a part of the strip leaves the ground, its contour line dissolves and light takes over.
-2. **Every journey moves right to left.** The camera, the strip, and the light's shadows all travel in the direction Arabic is read. The strip begins at the **damma** on the kāf (the word's first vowel, at the right) and ends at the **sukūn** on the tāʾ (its last vowel, at the left). The shot travels from the first vowel of the word to the last. That journey is the *safar*.
-3. **One light.** A single low lamp lights the whole film, like a lamp in a scriptorium before dawn. Nothing glows unless it has a reason to.
+1. **The hairline of B0 ↔ the ember horizon of B4.** A line of light in the void becomes a line of light across the sphere.
+2. **The first ring of B2 ↔ the last ring of B5.** The strip's first wrap is a ring around nothing. The last image is a ring of light around darkness. Creation begins and ends as a ring.
+3. **The ḍamma ↔ the sukūn.** The strip's path begins at the word's first vowel and ends at its last.
 
-What this deliberately avoids: particles swirling into a glowing orb, starfields, nebulae, planets, lens flares, gold arabesque wallpapers, and type that types itself onto the screen.
+The central visual sentence of the film is: **a line seen from the side is a circle seen from above.** The ember seam is one object. From the side it is a horizon, and from above it is the sukūn. The camera's ascent is what turns one into the other.
+
+## 3. The ḥarakāt score
+
+In Arabic, the short vowel marks are called **ḥarakāt**, "movements", and the **sukūn** is the absence of movement. The word كُوِّرَتْ carries, from right to left: **ḍamma** on the kāf, **shadda and kasra** on the wāw, **fatḥa** on the rāʾ, and **sukūn** on the tāʾ. Each mark's name is an action. The shot follows them in the order the word does, so every beat performs the mark it belongs to:
+
+| Beat | Mark | Its name means | What the beat performs |
+|---|---|---|---|
+| B0 The Line | (none) | before the word | Silence before any movement |
+| B1 The Terrain | **ḍamma** (ُ) | *ḍamm*: gathering, joining | The strip lies along its path, which begins at the ḍamma; the camera gathers the scene |
+| B2 The First Turn | **kasra** (ِ) | breaking | The strip breaks from the ground; the first ring opens around nothing |
+| B3 The Gathering | **shadda** (ّ) → **fatḥa** (َ) | tightening and doubling → opening | Layers double over layers; at the tuck, light *opens* along the seam |
+| B4 Sukūn | **sukūn** (ْ) | stillness | Total stillness |
+| B5 The Ascent | the whole word | | The movements are revealed as the word they made |
+
+The strip's dragged trail in the final image runs over the ḍamma, shadda, and fatḥa to the sukūn. **The journey (*safar*) passes through the movements and ends in stillness.**
+
+## 4. The emotional curve
+
+| Beat | Emotion in the viewer | Tension (1–5) | Pace |
+|---|---|---|---|
+| B0 | Uncertainty and attention: *is something there?* | 1 | Nearly still |
+| B1 | Curiosity and slight disorientation of scale | 2 | Patient travel |
+| B2 | Wonder at a birth: the first ring around nothing | 3 | Slow, deliberate |
+| B3 | Effort and ecstasy: accumulation, days passing | 5 | Gathering, then a quiet tuck |
+| B4 | Awe; the held breath | 2, held | Total stillness |
+| B5 | Revelation, then humility: *the cosmos was a word* | 4 → 1 | A rising crane, then a long dark |
+
+The peak is not the reveal. It is the **tuck** at f228, the moment the verb completes. The reveal releases that tension, and the last frame leaves the viewer suspended.
+
+## 5. The four dimensional transitions
+
+The brief requires 2D and 3D to interact. Here, each change of dimension has to mean something. A transition that does not carry meaning is cut.
+
+### T1: Line → Plane (B0 → B1). *Seeing more makes more dimensions.*
+- **We see:** the hairline of light widens into a flat painted strip as the camera rises and trucks.
+- **It means:** the world's dimensions are not given. They are revealed by attention. The viewer's movement creates the plane.
+- **How it is built:** purely by camera. At 135 mm and a 3° grazing angle the strip projects to a line. Rising to 1.2 r and moving to 85 mm opens it. The drawn contour fades in over f44–72, so the drawing appears as we come to see it.
+- **Failure:** if the line reads as a lens flare or a UI divider, or if it moves before the camera does. **Test:** a viewer describes P02 as "a line of light", not as "a light effect".
+
+### T2: Drawing → Body (B2 lift-off). *Leaving the page is entering being.*
+- **We see:** while the strip lies on the ground it is a **drawing**: a pale chalk contour that boils on twos, and flat, unmodulated colour. Where it lifts off, the contour dissolves *ahead* of the light. Then it gains a terminator, thickness, translucency, and a cast shadow.
+- **It means:** a line is an idea or a design; light is existence. *Takwīn* is the passage from one to the other.
+- **How it is built:** the contour is literally 2D, drawn in Remotion as SVG. The light is literally 3D, rendered in Blender. **The lift-off is also the handover between the two engines.** Both sides read one value, `lift`, so they agree to the pixel (§19.3, §23).
+- **Failure:** a cross-fade between two looks (a "filter switch") instead of a moving front along the strip. **Test:** in P05 the boundary between drawn and lit sits exactly at the lift-off, and it travels with the strip.
+
+### T3: Flat space → Deep space (B0 → B4). *Space forms with the sphere.*
+- **We see:** the opening is shot on a long lens, so the image is flat, layered like paper cut-outs, and nearly orthographic. As the winding progresses, the lens widens from 135 to 40 mm while the camera closes in to keep the subject's size. Foreground ravines loom, and perspective deepens.
+- **It means:** before formation there is no depth. Space is made together with the entity: *takwīn* of space itself.
+- **How it is built:** a slow dolly-zoom tied to the winding (lens curve in `timing-score.jpg`). It is never fast enough to read as the "Vertigo" trick.
+- **Failure:** a visible zoom pump. **Test:** viewers feel space opening without being able to say why.
+
+### T4: Line → Ring, Volume → Point (B4 → B5). *A line seen from the side is a circle seen from above.*
+- **We see:** after the tuck, the sphere's spin settles so that its closing ember seam lies on the equator, a horizon across the sphere. As the camera cranes overhead, the horizon opens into an ellipse and then a perfect **ring**. From above, the sphere is a ring of light the size of the sukūn, sitting exactly where the sukūn belongs.
+- **It means:** the volume becomes a point, a mark in a word. The thing we watched being born was the stillness at the end of a verb.
+- **Legibility (a hard requirement):** the sukūn is a **hollow ring**. A solid disc in its place would read as a third dot above the tāʾ, turning ت into ث and the word into «كوّرث» (see `typography/sukun-check.jpg`). The ember ring is not decoration. **It is what makes the word read correctly.**
+- **Failure:** the ring is too faint against the lit body; the shadow lands on a letter; the sphere is offset from the sukūn position. **Test:** an Arabic reader reads كُوِّرَتْ at the K6 hold, and again at f333 when only the ring remains.
 
 ---
 
-## 3. Visual identity: "Ṭīn wa Qirṭās" (Clay & Paper)
+# PART II: VISUAL IDENTITY, "ṬĪN WA QIRṬĀS" (CLAY & PAPER)
 
-The film is cosmic in scale but made only of things a hand could hold. **Clay** is the ground: the substance of formation, and the soil of the poet's Mesopotamia, where writing first began as impressions in clay. **Paper** is time: its night side and its day side. **Ink** is night. **Light** comes from one lamp.
+The film is cosmic in scale but made only of things a hand could hold:
+- **Clay** is the ground: the substance of formation, and the soil of the poet's Mesopotamia, where writing began as impressions in clay.
+- **Paper** is time, with a night face and a day face.
+- **Ink** is night.
+- **Light** comes from one lamp.
 
-### 3.1 Materials
+## 6. The laws
 
-| Material | Role | Surface qualities |
+1. **Wound, not assembled.** Nothing forms by particles flying together. Dust is *gathered*, not summoned.
+2. **Outline is 2D; light is 3D.** Anything lying on the ground is drawn. Anything that has risen is lit.
+3. **One lamp.** The only other light source is the ember, and it appears only after closure.
+4. **Everything travels right to left:** camera, strip, light shaft, and shadows.
+5. **No pure black, no pure white.** Ember is the only saturated colour, and ink the only cool one.
+6. **No visible agent.** The passive voice is honoured.
+7. **No conclusion.** The last light is the ring of stillness, and then darkness.
+8. **No cuts.** One shot.
+
+## 7. Materials
+
+| Material | Role | Qualities |
 |---|---|---|
-| **Leather-hard river clay** | The ground and the "void". The word is pressed into it. | Matte with a faint sheen on the burrs. Fine cracks, thumb-smoothed areas, a raised burr along every impressed edge. Never glossy. |
-| **Handmade paper strip** (*qirṭās*: mulberry or kozo look) | The thing that is wound | Visible fibres and a torn deckle edge on both long sides. About 0.4 r wide (r = the sphere's radius), very thin. It cups slightly, so its edges catch a line of light. |
-| **Iron-gall ink wash** | The night face of the strip | Deep blue-black that browns where it thins, as iron-gall ink does with age. Brush marks run along the strip. Faint manuscript ruling lines (*misṭara*) are pressed into it, and no readable text. |
-| **Bare paper** | The day face, and the reverse of the strip | Warm and unbleached. Translucent when backlit. |
-| **Clay dust and paper fibre** | Particles suspended in the light | Uneven grains, never perfect dots. They settle into the sphere's seams as a crust. |
-| **Ember** | The one light source *inside* the world | A single hairline seam of warm light that appears only once the sphere has closed. |
+| **Leather-hard river clay** | Ground, "void", and the word | Matte, with a faint sheen on burrs. Fine cracks and thumb-smoothed areas. Every impressed stroke has soft walls (0.5 r deep) and a raised burr (0.1 r). |
+| **Handmade paper strip** (*qirṭās*: mulberry or kozo) | The thing that is wound | Fibrous, torn deckle edges, 0.5 r wide, about 0.012 r thick. Cupped, so its edges catch a line of light. Translucent when backlit. |
+| **Iron-gall ink wash** | The night face | Blue-black that browns where it is thin. Brushed lengthwise, with pressed ruling lines (*misṭara*) but no legible text. |
+| **Bare paper** | The day face and the entire reverse | Warm and unbleached |
+| **Clay dust and paper fibre** | Air, and later the seam crust | Uneven grains, never perfect dots |
+| **Ember** | The only light inside the world | A hairline along the closing seam, warm-orange, with a small halation |
 
-### 3.2 Palette
+## 8. Palette
 
-The palette has no pure black and no pure white. Saturation stays low everywhere except one ember accent.
+Tokens are defined in `spec/palette.json` and shown in `storyboard/palette.jpg`.
 
 | Token | Hex | Use |
 |---|---|---|
-| `VOID` | `#0E0B09` | Unlit space: warm, bitumen-black |
-| `CLAY_SHADOW` | `#2A211A` | Clay in shadow and inside impressions |
-| `CLAY` | `#6B5646` | Clay lit by the lamp |
-| `CLAY_BURR` | `#9C8268` | Raised edges catching raking light |
-| `INK_NIGHT` | `#16182A` | Night face of the strip |
+| `VOID` | `#0E0B09` | Unlit space |
+| `CLAY_SHADOW` | `#2A211A` | Clay in shadow; the floor of impressions |
+| `CLAY` | `#6B5646` | Lit clay |
+| `CLAY_BURR` | `#9C8268` | Burrs and lit impression walls |
+| `INK_NIGHT` | `#16182A` | Night face (the only cool colour) |
 | `INK_BROWN` | `#3B2B1F` | Thin iron-gall washes and ink edges |
-| `PAPER_DAY` | `#D9C8A5` | Day face and reverse of the strip |
+| `PAPER_DAY` | `#D9C8A5` | Day face and reverse |
 | `PAPER_SHADE` | `#8E7757` | Paper in its own shadow |
-| `LAMP` | `#E8A55A` | Colour of the key light |
+| `LINE_CHALK` | `#CDBB98` | The drawn contour of the 2D strip: like silverpoint or chalk on black paper, the line of a design not yet made |
+| `LAMP` | `#E8A55A` | Key light colour |
 | `LAMP_CORE` | `#FFE1B0` | Brightest highlight allowed |
-| `EMBER` | `#FF8A3D` | The closing seam (the only saturated colour) |
+| `EMBER` | `#FF8A3D` | The seam (the only saturated colour) |
 
-**Grade:** lifted, warm blacks (no pixel below about `#0A0806`) and a soft highlight roll-off into `LAMP_CORE`. Shadows lean toward green-brown, never blue. The only cool colour is the ink.
+**Grade:** lifted, warm blacks (no pixel below `#0A0806`) with a soft roll-off into `LAMP_CORE`. Shadows lean green-brown, never blue.
 
-### 3.3 Light
+## 9. Light
 
-- **Key:** one warm lamp, low and raking. It sits at screen-left, about 14° above the clay, and slightly behind the subject. It casts long shadows to the right, so every shadow points back along the way the strip came.
-- **Volumetric:** because the lamp is low, its beam crosses the frame almost **horizontally** through drifting dust, like light through a gap under a door. The shaft is shallow and soft, never a cone from the sky.
-- **The sphere has a natural terminator.** Lit from the side, it is always half in light and half in shadow. The night and day of the strip echo the night and day of the light.
-- **Flicker:** a slow, uneven change in lamp intensity of about ±4%, sampled on twos like a flame. No strobing.
-- **Fill:** none. The shadow side gets only a little bounce light from the clay (`CLAY` at about 6%).
-- **Ember:** the closing seam is emissive, with a small local halation. It is the last thing visible when the lamp dims.
+- **Key:** a single warm spot lamp, **low (14° elevation), from screen-right and behind** in B0–B4 (30° behind the X axis). This makes three things happen:
+  - The strip's deckle edge is **backlit**: the B0 hairline is light passing through paper fibres.
+  - The shaft travels **right to left** across the frame, through dust.
+  - In the overhead view the light comes from the upper-right, so **the sukūn's shadow falls lower-left, into the empty clay beyond the end of the word**, toward the unwritten next line. It never lands on a letter.
+- **Volumetric:** a shallow, nearly horizontal beam through drifting dust, like light under a door. It is never a cone from the sky.
+- **The sphere's terminator** is natural: half light, half dark. The day and night of the strip echo the day and night of the light.
+- **Bounce as time:** in B3, as day faces (high albedo) and night faces (low albedo) pass the lit side, the clay beneath the sphere **pulses warm and dark**. Days pass on the land. This is real global illumination in Cycles, with a fallback in §18.
+- **Flicker:** lamp intensity varies ±4%, sampled on twos like a flame.
+- **Fill:** none, apart from the clay's own bounce.
+- **Ember:** emissive, in its own light group, independent of the lamp dim. It is the last light in the film.
 
-### 3.4 Texture and image surface
+## 10. Camera language
 
-- Paper grain over the whole frame at 5–7%, with a new seed every 2 frames.
-- A soft, uneven vignette, heavier at the bottom.
-- Depth of field is suggested through blur rather than computed with a heavy post-process (see §7).
-- No chromatic aberration, bloom haze, or lens dirt. This is a workshop, not a sci-fi lens.
+- A **slow, low observer**, ending in a god's-eye view.
+- **Lens progression, which makes space:** 135 mm (flat) → 85 → 50 → 40 mm (deep) → 35 mm overhead. See T3.
+- No cuts. All lateral travel is right to left.
+- At macro scale the impressed strokes read as **ravines and curved slivers of lit wall**: a landscape. They resolve into letters only during the crane.
+- Depth of field is real (Cycles), tuned per beat in `spec/camera.json`. Foreground ravines are soft, the strip and sphere are sharp, and in B5 focus racks to the clay.
+- Camera motion blur is on, at a 180° shutter. **Object motion blur is off for the strip and sphere**, because stop-motion objects do not blur.
 
-### 3.5 Typography
-
-There is **no overlaid text**. The only text in the film is the word **كُوِّرَتْ**, pressed physically into the clay and readable only once the camera rises. It is a sculpted impression lit by the same lamp, not a title card.
-
-- **Production:** commission a calligrapher to write the word in *naskh* with a reed pen (qalam), including every diacritic except the final sukūn. Scan it, then convert it to a height map.
-- **Prototype:** use **Amiri** (OFL, a classical naskh font) rendered to a height map. **Check that the font's sukūn is a round circle.** If Amiri draws it as a *jazma* (a ج-head shape), try *Noto Naskh Arabic* instead. The sphere must look like the sukūn it replaces.
-- Scale the word so that the sukūn's diameter equals the sphere's diameter (2 r).
-
-### 3.6 Motion language: mixed cadence
-
-The rhythm is deliberately uneven, to make the film feel hand-made rather than simulated:
+## 11. Motion language
 
 | Element | Cadence | Why |
 |---|---|---|
-| Camera, lamp intensity, sphere settling | **On ones** (24 fps) | Cinematic and continuous: the observer is smooth |
-| Winding progress of the strip | **On twos** (12 poses/s) | Stop-motion. The making is hand-made. *(A/B test against ones in milestone M5.)* |
-| Painted contour "boil" on flat strip parts | **On twos**, 3 drawings cycling | Shows that the line is drawn |
+| Camera, lamp level, sphere settle, lens | **On ones** | The observer is continuous and cinematic |
+| Winding progress `w(f)` | **On twos** | The making is hand-made: stop-motion. *(A/B against ones at M5.)* |
+| Drawn contour boil | On twos, cycling 3 variants | It is drawn |
+| Lamp flicker samples | On twos | Flame, not electricity |
 | Dust drift | On ones, very slow | Air |
-| Lamp flicker samples | On twos | A flame, not electricity |
+| Grain reseed | On twos | Film and paper surface |
 
-**Easing vocabulary:** nothing starts or stops linearly. Arrivals settle with long decelerations. The only accelerating moment is the gathering in B3, and it ends in a soft **tuck**, not a bounce. **No overshoot, springs, or wobble.** This is not a UI.
+**Easing:** long decelerations. B3 is the only accelerating passage, and it ends in a soft **tuck**. **No overshoot, springs, bounce, or wobble.**
 
-### 3.7 Camera language
+## 12. Typography
 
-- The camera is a **slow, low observer**. It starts a few millimetres above the clay (in the film's own scale) and ends high above it, like a god's-eye view.
-- Lens: macro-like with a narrow field of view (24–28° vertical) for B0–B4. Moving to a wider 32° for the overhead reveal adds a slight change in perspective.
-- There are no cuts. The whole line is a single shot.
-- At the start, foreground clay ridges are out of focus and look like **dunes or a mountain range**. In the reveal, they turn out to be the strokes of letters.
+The only text in the film is **كُوِّرَتْ**, impressed in the clay. There are no overlays, titles, or subtitles.
 
-### 3.8 Tone references (for mood, not for copying)
+- **Verified on 2026-12-18** by rendering in Chromium: Amiri and Noto Naskh Arabic both draw the sukūn as a **hollow ring**. The sphere replaces the sukūn, and its ember ring reproduces it (§5 T4).
+- **Prototype typeface:** **Amiri Regular** (OFL), bundled at `assets/fonts/Amiri-Regular-arabic.woff2` with its licence. It is classical naskh with pen modulation. In Amiri the kasra sits *below* the word under the wāw, and the shadda sits above. **Fallback:** Noto Naskh Arabic, which has more compact diacritics.
+- **Production:** commission a calligrapher to write the word with a reed pen in naskh, without the final sukūn. Scan it at 1200 dpi and turn it into a height map. Re-measure `spec/world.json` afterwards.
+- **Scale (measured):** with the sukūn ring's outer diameter equal to 2 r, the word with its diacritics is **25.4 r × 18.9 r**, and one em is about 11.5 r. Mark positions are listed in `spec/world.json → word.marks`.
+- **Blender cannot shape Arabic.** Its text objects draw unjoined letters, left to right. The word must therefore come into Blender as a **height map image made by a browser** (Chromium shapes Arabic correctly) or from the calligrapher's scan. **Never use a Blender text object for this word.**
 
-- **Georges de La Tour:** single-flame chiaroscuro, and stillness as drama.
-- **Isamu Noguchi's *Akari* lamps:** paper wound around light.
-- **Yuri Norstein's *Tale of Tales*:** haze, layered planes, and time that seems to breathe.
-- **Sergei Parajanov's *The Color of Pomegranates*:** frontal, ritual stillness.
-- **Mesopotamian clay tablets and cylinder-seal impressions:** writing as relief, and light as the reader.
-- **Hassan Massoudy:** the gesture and breath inside an Arabic letter.
+## 13. Image surface
 
----
+- Paper grain over the whole frame at 5–7%, reseeded on twos.
+- A soft vignette, heavier at the bottom.
+- No chromatic aberration, global bloom, lens dirt, or flares.
 
-## 4. Storyboard
+## 14. References and anti-references
 
-**Format:** 1920×1080, 24 fps, **336 frames (14.0 s)**. One continuous shot.
-**World units:** r is the sphere's final radius (1.0). The clay plane is at y = 0. The sphere's centre **S** is at (0, 1.4, 0), floating above the sukūn position of the tāʾ. The word extends toward +x, which is screen-right in the final overhead view, and the damma on the kāf sits at about x ≈ +36. Screen directions assume the camera faces −z.
+**Tone references** (for mood, never for imitation):
+- Georges de La Tour: single-flame chiaroscuro.
+- Isamu Noguchi's *Akari* lamps: paper wound around light.
+- Yuri Norstein's *Tale of Tales*: haze, layered planes, breathing time.
+- Sergei Parajanov's *The Color of Pomegranates*: ritual stillness.
+- Mesopotamian clay tablets and seal impressions: writing as relief read by light.
+- Hassan Massoudy: breath and gesture in the Arabic letter.
 
----
-
-### B0 — THE LINE · f0–47 · 0:00.0–0:02.0
-
-```
-┌────────────────────────────────────────────────┐
-│ ░░  ·        ·            ·      ·        ░░░░ │
-│ ░    ·   ════lamp shaft (soft, horizontal)═══  │
-│        ·        ·    ·         ·        ·      │
-│   ─────────────────────────────────────────    │ ← lit hairline (strip edge)
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ ← unlit clay (black)
-└────────────────────────────────────────────────┘
-```
-
-- **Image:** Nearly black, but not black: the paper grain is alive. A soft, horizontal lamp shaft from frame-left shows dust (clay grains and paper fibres) hanging almost still. About 60% of the way down the frame, a **single thin line of warm light** fades in across about two thirds of the width. It is the cupped edge of the paper strip lying on the clay, seen edge-on from a camera only 0.45 r above the ground. We cannot tell what it is.
-- **Action:** The line fades in from f8 to f40. Dust drifts.
-- **Camera:** Nearly locked off, with an imperceptible 1.5% push-in. It is positioned over the body of the strip, to the right of the sphere's eventual position.
-- **Light:** Lamp at 35% intensity.
-- **2D/3D:** Everything is 3D, but at this angle the strip reads as a 1D line. Its painted contour is present but too thin to see.
-- **Out:** No transition. The camera simply begins to move.
+**Anti-references** (if a frame looks like any of these, it is wrong):
+- Particle swirls into a glowing orb
+- Starfields, nebulae, planets, and rings
+- Lens flares
+- Gold arabesque or girih wallpapers
+- Type that "writes itself on"
+- Ken Burns moves on stills
+- AI-slideshow cross-fades
+- Hands, figures, or faces
+- Any visible "magic" force effect
 
 ---
 
-### B1 — THE TERRAIN · f48–107 · 0:02.0–0:04.5
+# PART III: STORYBOARD
 
-```
-┌────────────────────────────────────────────────┐
-│ ░   ·      ·  ═══shaft═══     ·        ·       │
-│     ·  ▲▲          ·        ▲▲▲       ·        │ ← blurred clay ridges = "dunes"
-│  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~>>>~~~~  │ ← flat painted strip, receding R
-│   ◄ camera trucks right→left, rising slightly  │
-│  ▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │
-└────────────────────────────────────────────────┘
-```
+## 15. Shot cards
 
-- **Image:** The camera trucks **right to left** and rises from 0.45 r to 0.7 r. The line opens into a **plane**: a flat paper strip lying on the clay, receding to the right into darkness (back toward the damma, which we do not see). Its night face is up: ink-black and brown-edged, with faint ruling lines. Out-of-focus ridges rise in the foreground and background like a dune landscape. They are the walls of letters (rāʾ and tāʾ), but nobody can tell yet.
-- **Action:** The strip is **flat and drawn**. It has a hand-painted contour line that boils on twos and no lit shading of its own; only the lamp's cast shadows fall across it. At f96 the camera reaches the **tip** of the strip, which lies directly under S. The tip trembles: it lifts about 0.05 r for 4 frames, as if breathing.
-- **Camera:** K1 → K2 (§6). Smooth editorial ease. Focus is suggested on the strip; the ridges are pre-blurred.
-- **Light:** Lamp ramps to 60%.
-- **2D/3D:** This is the strip's purely 2D state: an unlit, painted material with a contour line, lying in the ground plane.
-- **Out:** Continuous into B2. The tip's tremble becomes the lift.
+Every card gives the shot's **purpose** first. If a choice in the card does not serve that purpose, drop the choice.
+World units are r = 1 (the sphere's final radius). Positions and lenses come from `spec/camera.json` and `spec/world.json`.
 
 ---
 
-### B2 — THE FIRST TURN · f108–167 · 0:04.5–0:07.0
+### B0 — THE LINE · f0–47 · 0.00–2.00 s · *before the word*
 
-```
-┌────────────────────────────────────────────────┐
-│ ·      ═══shaft══╗      ·                ·     │
-│     ·          ╔═╝  ←── tip rising, curling    │
-│        ·      ( ○ )      first ring: around    │
-│   ·           ╰─┬─╯      NOTHING (dark centre) │
-│  ~~~~~~~~~~~~~~~┘~~~~~~~~~~~~~~~~~~~~~~~~~~~>   │ ← tail still flat/painted
-│  ▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │
-└────────────────────────────────────────────────┘
-```
+| P01 · f0 | P02 · f40 |
+|---|---|
+| ![P01](storyboard/panels/P01_f000.jpg) | ![P02](storyboard/panels/P02_f040.jpg) |
 
-- **Image:** The tip **peels up off the clay** (f108–120) and rises into the lamp beam. As it leaves the ground, **its painted contour dissolves and light takes over**: it gains a terminator, thickness, and a cast shadow. It curls around **an empty centre**. The first full ring completes at about f150, and through it we see darkness: the strip is winding around nothing. A second ring begins on a tilted axis, like the first turns of a ball of string.
-- **Action:** The winding begins slowly (about 15% wound by f167). The sphere-in-progress starts to **turn**, as if held in an invisible hand. The feed point stays roughly fixed in the world, and the tail on the ground slides toward it (reeling in), right to left.
-- **Camera:** K2 → K3. It **arcs about 25°** around S from the right side toward the front, rises to 1.4 r, and tilts up slightly so the forming sphere sits against the dark above the horizon. The clay ridges fill the lower third.
-- **Light:** Lamp ramps to 85%. The dust nearest the core starts to drift toward it.
-- **2D/3D:** This is the hand-off: one continuous strip that is 2D on the ground and 3D in the air (§7).
-- **Out:** Continuous. The rate of winding increases.
-
----
-
-### B3 — THE GATHERING · f168–239 · 0:07.0–0:10.0
-
-```
-┌────────────────────────────────────────────────┐
-│  ·   ═══shaft═══╗   ·  · ⋰                     │
-│    · ⋱         ╔╩════╗  ⋰ dust drawn into seams │
-│       ⋱       ║▒░▓▒░▓║ ⋰                        │
-│         ⋱     ║░▓▒░▓▒║   night/day striations   │
-│               ╚══╤═══╝                          │
-│  ~~~~~~~~~~~~~~~~┘<<<<< tail reels in R→L       │
-│  ▓▓▓▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │
-└────────────────────────────────────────────────┘
-```
-
-- **Image:** The winding **gathers pace**. The sphere tumbles and its axes keep shifting, so the strip lands in criss-crossing bands. The strip's face alternates between long stretches of **night ink** and **bare day paper**, so **night is wound over day** and the surface builds up irregular stripes. Dust from the beam is **drawn into the seams** and settles there as a pale clay crust. The tail slides faster across the ground from right to left and leaves a faint **dragged trail** in the clay dust.
-- **Action:** The speed peaks around f205. Then the last length of strip whips in from out of frame on the right and **tucks into the sphere at f228**. This is a quiet, decisive stop: the passive verb completes. **At f228 a hairline of ember** appears along the final seam (ramping in over 8 frames).
-- **Camera:** K3 → K4. The arc slows to a stop, with a slight push-in. The sphere fills about 28% of the frame height.
-- **Light:** Lamp at 100%. Dust density near the sphere thins out as particles are captured.
-- **2D/3D:** By f228 nothing 2D remains. Only the dragged trail is left on the ground, and it is part of the clay surface.
-- **Out:** The momentum carries the sphere into B4.
+- **Purpose:** establish the undefined state and make the viewer *look*. The first form in the film is one-dimensional: a line, with no scale, no identity, and no name.
+- **Emotion:** attention and uncertainty.
+- **Composition:** warm near-black. A soft lamp shaft from frame-right sits in the upper-middle third. The hairline lies about 58% down the frame, spans two thirds of the width, and rises very slightly to the right (it recedes toward the lamp). Negative space dominates.
+- **Camera:** K0 → K1, 135 mm, 1.1 r above the clay, 26 r from the strip. A grazing angle of about 2.5° makes the strip a line. Nearly locked off, with a 1.5% push. f/4, focus on the strip edge.
+- **Lighting:** lamp at 35% → 60%. The strip edge is **backlit**, so the line is light through paper fibres. The ground is barely separated from the void.
+- **Materials:** visible only as the paper's translucent deckle edge and dust motes (clay grains, fibres, rare ink droplets).
+- **Animation:** the line fades in over f8–40 *as the lamp rises* (it is not keyed separately). Dust drifts at about 0.002 r per frame. Nothing else moves.
+- **2D/3D:** all 3D, reading as 1D. Contour opacity is 0 (it fades in from f44).
+- **Out:** no event. The camera simply begins to travel.
+- **Engines:** Blender (all). Remotion: void plate, grain, vignette.
+- **Must not:** look like a lens flare, a UI line, or a horizon glow.
+- **Review frames:** 0, 40.
 
 ---
 
-### B4 — SUKŪN (STILLNESS) · f240–269 · 0:10.0–0:11.25
+### B1 — THE TERRAIN · f48–107 · 2.00–4.50 s · *ḍamma (gathering)*
 
-```
-┌────────────────────────────────────────────────┐
-│                                                │
-│              ╔══════════╗                      │
-│              ║ ▒░▓▒░▓▒░ ║  ← a thread of EMBER  │
-│              ║ ░▓▒━━━━━ ║     along one seam    │
-│              ╚══════════╝                      │
-│         (dust motionless; flicker only)        │
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │
-└────────────────────────────────────────────────┘
-```
+| P03 · f72 | P04 · f100 |
+|---|---|
+| ![P03](storyboard/panels/P03_f072.jpg) | ![P04](storyboard/panels/P04_f100.jpg) |
 
-- **Image:** The completed sphere: layers of wound paper striped night and day, with clay crust in the seams and one ember thread breathing at its closing seam. Half of it is lit and half is dark.
-- **Action:** The remaining spin **decays to zero by f252** (an exponential settle with no overshoot). Then **everything stops**: the dust stops drifting, and the sphere is still. Only the lamp flicker and the ember's breathing (±6%, about 1.5 s period) remain. This is the held breath of «عندما».
-- **Camera:** Locked at K5, with a sub-pixel breathing drift (amplitude ≤ 0.003 r).
-- **Out:** The camera begins to ascend.
-
----
-
-### B5 — THE ASCENT / REVEAL · f270–335 · 0:11.25–0:14.0
-
-```
- f270 ───────────────► f306 (overhead, locked)           f324–335 dim
-┌────────────────────────────────────────────────┐
-│            ·  .  ·  ˙˙˙ dragged trail ˙˙˙·.    │
-│      ●≈≈≈≈≈              ˙˙˙             ⌒     │ ← ● sphere = SUKŪN ; ⌒ damma
-│     [TA]    [RA]    [WAW+shadda]   [KAF]       │   (letters IMPRESSED in clay,
-│     ═══     ═══       ═══          ═══         │    lit by raking lamp)
-│            fatha     kasra                     │
-│ lamp from screen-left → shadows fall right     │
-└────────────────────────────────────────────────┘
-   Reads right→left: KAF (with damma) … TA (with sukūn = the sphere)
-```
-
-- **Action, f270–305 (1.5 s):** The camera **cranes up and back** along a curved path while tilting down, from K5 to a **top-down** view (K6). Over 36 frames the scale changes by about 15×. The "dunes" resolve into the **impressed strokes of letters**, and the "void" into a field of clay. The whole word **كُوِّرَتْ** appears in the clay, lit by the raking lamp. The sphere, seen from above as a lit circle with a long soft shadow pointing back to the right, **sits exactly where the sukūn belongs above the tāʾ**. A faint, dust-drawn arc of dragged trail runs across the top of the word from the **damma on the kāf** (far right, the journey's start) to the sphere (far left, the journey's end).
-- **Hold, f306–323 (0.75 s):** The composition is locked and fully readable.
-- **Dim, f324–335 (0.5 s):** The lamp fades to 0. The clay and the word sink back into the void. **The ember seam on the sukūn is the last thing visible**, and it goes dark on the final frame. The film ends in suspension, ready for the next line.
-- **Camera:** K5 → K6. Orientation is **interpolated with quaternions**, not `lookAt`, to avoid a flip at the vertical (§6). The field of view widens from 26° to 32°.
-- **Light:** The lamp holds at 100% through the crane so the impressions read, then dims. Its azimuth is fixed: from screen-left in the overhead view, about 14° above the clay.
+- **Purpose:** the journey (*safar*) and the deception of scale. The line opens into a **plane**, the strip, which is **drawn, not lit**: writing lying on a page. The ground is a landscape of curved lit slivers that the viewer reads as terrain. In fact they are letters.
+- **Emotion:** curiosity and slight disorientation.
+- **Composition:** the strip runs diagonally from near-left to far-right, toward the lamp and the unseen ḍamma. Ravines (impressed strokes) cross the lower half, soft in the foreground. The upper half is void and shaft. By P04 the strip's **tip** sits left of centre, with empty darkness above it where the sphere will be.
+- **Camera:** K1 → K2. Trucks **right to left** from x 14.6 → 3.5, pushes in from z 23.4 → 15.6, and rises 1.1 → 1.2 r. The lens moves 135 → 85 mm (the start of T3). Editorial ease. Focus racks along the strip, with f/2.8 keeping the foreground soft.
+- **Lighting:** lamp at 60% → 80%. Raking light picks out the far walls of the impressions as thin bright curves. The strip's top surface is evenly lit (the flat shader, §19.3).
+- **Materials:** the strip's night face is up: ink wash, brown thin edges, faint ruling lines, and two short stretches of bare day paper. The clay is leather-hard with burrs.
+- **Animation:**
+  - The contour fades in over f44–72 and boils on twos.
+  - The strip is still.
+  - At **f98–102 the tip breathes**: it lifts 0.05 r and settles, the first sign of will.
+- **2D/3D:** this is the strip's pure 2D state: flat colour plus the contour, and receiving only cast shadows.
+- **Out:** the breath becomes the lift.
+- **Engines:** Blender: strip, clay, light. Remotion: contour layer, which reads `contour_####.json` and is masked by `matte_####.png`.
+- **Must not:** read as a road or a rail. Keep the strip thin and organic, with a torn edge.
+- **Review frames:** 72, 100.
 
 ---
 
-## 5. Timing master sheet
+### B2 — THE FIRST TURN · f108–167 · 4.50–7.00 s · *kasra (breaking away)*
 
-All timing comes from a single `timeline.ts` (§9). Frames are at 24 fps; times run from the start of a beat to the start of the next.
+| P05 · f114 | P06 · f150 |
+|---|---|
+| ![P05](storyboard/panels/P05_f114.jpg) | ![P06](storyboard/panels/P06_f150.jpg) |
 
-| Beat | Frames | Time | Key events (frame) |
-|---|---|---|---|
-| B0 Line | 0–47 | 0.00–2.00 | Hairline fades in 8→40 |
-| B1 Terrain | 48–107 | 2.00–4.50 | Truck begins 48 · tip reached 96 · tip breathes 98–102 |
-| B2 First turn | 108–167 | 4.50–7.00 | Peel-off 108–120 · first ring closes ≈150 · winding 15% at 167 |
-| B3 Gathering | 168–239 | 7.00–10.00 | Peak speed ≈205 · **tuck 228** · ember 228→236 |
-| B4 Sukūn | 240–269 | 10.00–11.25 | Spin settles to 0 by 252 · total stillness 252–269 |
-| B5 Reveal | 270–335 | 11.25–14.00 | Crane 270→306 · hold 306–323 · dim 324–335 |
-
-### 5.1 Curves
-
-**Winding fraction `w(f)`** (0 = nothing wound, 1 = fully wound). Interpolate monotonically between the keys (for example, monotone cubic), then **quantise to twos**: `f2 = floor(f/2)*2`.
-
-| f | 120 | 150 | 168 | 190 | 205 | 220 | 228 |
-|---|---|---|---|---|---|---|---|
-| w | 0.00 | 0.06 | 0.15 | 0.38 | 0.62 | 0.90 | 1.00 |
-
-The last segment (220–228) eases out like a quadratic: the tuck.
-
-**Lamp intensity `I(f)`:** 0.35 at f0 → 0.60 at f60 → 0.85 at f140 → 1.00 at f168 → 1.00 at f323 → 0.00 at f335 (ease-in on the dim). Multiply by flicker `1 + 0.04·noise2D('lamp', f2·0.08, 0)`.
-
-**Ember `E(f)`:** 0 until f228, ramping to 1 at f236, then breathing `1 + 0.06·sin(2π·(f−236)/36)`. It is **not** affected by the lamp dim: it fades from 1 to 0 over f330–335 only.
-
-**Dust:** Each particle *i* has a seeded capture time `tc_i ∈ [140, 232]` (about 70% of particles are captured, and the rest keep drifting). It eases out (`outCubic`, 18–30 frames) from its drifting position to a seam point on the sphere's surface, then moves with the sphere. All drift is multiplied by `stillness(f)`, which is 1 until f240 and reaches 0 at f252.
-
-**Sphere residual spin after the tuck:** the angular velocity at f228 decays as `ω(f) = ω₀·e^{−(f−228)/6}`, and is clamped to 0 at f252.
+- **Purpose:** the birth. The strip **breaks** from the ground (kasra) and, crossing from drawing to body (T2), makes **its first ring around nothing**. This is the most important image of the first half.
+- **Emotion:** wonder.
+- **Composition:** the lifting strip rises from the lower centre into the beam. The first ring is centred slightly left of the frame centre, tilted about 18°, and its empty centre shows the void. The tail runs away to the lower right.
+- **Camera:** K2 → K3. Arcs about 16° from right to front-left, 85 → 50 mm, and retreats to 16.5 r to keep the ring's size while depth grows (T3). It tilts up slightly so the ring sits against the void. f/2.0 on the sphere centre.
+- **Lighting:** lamp at 80% → 100%. The lifted strip gains a terminator, a rim highlight on its edges, and a translucent glow where the paper's day face is backlit. It casts a soft shadow on the clay, falling left.
+- **Materials:** the lifted part uses the full paper shader (translucent, rough, with fibre bump). Front and back faces differ (ink or paper versus always paper).
+- **Animation:**
+  - **Peel-off over f108–120:** the lift point travels along the strip, and the drawn-to-lit front travels with it.
+  - Winding begins at f120 (`w` = 0). The first ring closes at **f150** (`w` ≈ 0.06), and `w` reaches 0.15 by f167, stepped on twos.
+  - The ball starts to turn as if held in an invisible palm. The feed point stays fixed in the world, and the tail reels in right to left.
+  - Dust near the core starts to lean toward it.
+- **2D/3D:** **T2 happens here.** It is one strip: drawn where it lies flat, lit where it has lifted.
+- **Out:** continuous. The winding accelerates.
+- **Engines:** Blender computes `lift` and renders the light. Remotion fades the contour by the same `lift` value through `contour.alpha`.
+- **Must not:** show a hand, a pivot, or a visible axle. The centre must stay **empty** until the third wrap.
+- **Review frames:** 114, 150.
 
 ---
 
-## 6. Camera specification
+### B3 — THE GATHERING · f168–239 · 7.00–10.00 s · *shadda (tightening) → fatḥa (opening)*
 
-The values are in world units (r = 1). Sphere centre **S** = (0, 1.4, 0). The word lies along +x on the clay at y = 0, with its centre at about x = +19. The damma is at about (+36, 0, −3).
+| P07 · f190 | P08 · f228 |
+|---|---|
+| ![P07](storyboard/panels/P07_f190.jpg) | ![P08](storyboard/panels/P08_f228.jpg) |
 
-| Key | f | Position | Look-at | vFOV | Ease to next |
-|---|---|---|---|---|---|
-| K0 | 0 | (6.5, 0.45, 5.0) | (4.0, 0.15, 0.0) | 24° | linear, 1.5% push |
-| K1 | 48 | (6.35, 0.45, 4.9) | (3.9, 0.15, 0.0) | 24° | `editorial` |
-| K2 | 108 | (1.8, 0.70, 5.2) | (0.3, 0.50, 0.0) | 24° | `inOutSine` |
-| K3 | 168 | (−1.2, 1.40, 4.6) | S | 26° | `editorial` |
-| K4 | 240 | (−1.6, 1.50, 4.1) | S | 26° | hold |
-| K5 | 270 | = K4 (with micro-drift) | S | 26° | `crane` = bezier(0.6, 0, 0.2, 1) |
-| K6 | 306 | (19.0, 68.0, 2.0) | (19.0, 0.0, 0.0) | 32° | hold to end |
-
-- **Interpolation:** position follows a Catmull-Rom spline through the keys. For K5 → K6, add a control point at about (4, 14, 9) so the crane **arcs up and back** instead of passing through the sphere. Orientation is **slerped** between quaternions computed per key. The overhead key's "up" vector is −z, so the word reads correctly from right to left.
-- **Final composition at K6:** the word spans about 70% of the frame width and sits slightly above centre. There is clay negative space below.
-- **Tune in Studio:** These numbers are the starting blockout. Change them freely while keeping the beats and the **right-to-left travel rule**.
+- **Purpose:** labour and accumulation. Layer doubles on layer (shadda), and **night is wound over day**. The land feels days passing. The beat climaxes in the **tuck** (f228), the moment the passive verb completes. Light *opens* along the closing seam (fatḥa).
+- **Emotion:** effort, rising to ecstasy, then a quiet decisive stop.
+- **Composition:** the sphere is centred slightly left and fills about 33% of the frame height. The tail and its feed come in from the lower right. Ravines fill the lower third. The dust converging on the sphere gives the frame its only diagonal energy, running right to left.
+- **Camera:** K3 → K4. Pushes in to 11.7 r, 50 → 40 mm, and the arc decelerates to a stop. f/2.0.
+- **Lighting:** lamp at 100%. **Ground pulse:** the bounce under the sphere alternates warm and dark as day and night faces pass the lit side (§18).
+- **Materials:**
+  - Striations of ink and paper accumulate in criss-cross bands.
+  - Captured dust settles into the seams as a pale clay crust (a crust tint on the strip's edges, grown by capture density).
+  - From f228, the ember emitter appears along the last wrap's edge.
+- **Animation:**
+  - `w`: 0.15 at f168 → 0.38 at f190 → 0.62 at f205 (peak speed) → 0.90 at f220 → **1.0 at f228**, with an ease-out on the last segment. Stepped on twos.
+  - The tail slides right to left. Its last length whips in from out of frame on the right.
+  - About 70% of the dust is captured between f140 and f232.
+  - The ember ramps in over f228–236.
+- **2D/3D:** by f228 nothing 2D remains. The only trace is the dragged trail in the clay dust, part of the clay surface.
+- **Out:** momentum carries the sphere into the settle.
+- **Engines:** Blender, plus Remotion's halation from the ember pass.
+- **Must not:** become a CG spin-up. Keep it on twos with heavy, hand-turned inertia, and no motion blur on the sphere.
+- **Review frames:** 190, 228.
 
 ---
 
-## 7. How 2D and 3D interact
+### B4 — SUKŪN · f240–269 · 10.00–11.25 s · *sukūn (stillness)*
 
-The visual idea in one sentence: **outline is the sign of 2D, and light is the sign of 3D.** One object, the strip, carries both and changes from one to the other along its length.
+| P09 · f250 |
+|---|
+| ![P09](storyboard/panels/P09_f250.jpg) |
 
-### 7.1 The strip: one mesh, two natures
+- **Purpose:** the held breath of «عندما». **Absolute stillness** after labour. This beat also prepares T4: the seam has levelled into a **horizon of ember** across the sphere, rhyming with the B0 hairline.
+- **Emotion:** awe.
+- **Composition:** the sphere is centred slightly left, with the ember horizon exactly level. Half of it is lit from the right and half is dark. Ravines lie still below.
+- **Camera:** K4 = K5, locked, with a sub-pixel breathing drift (≤ 0.003 r).
+- **Lighting:** lamp at 100% with flicker. The ember breathes ±6% over a 36-frame period.
+- **Materials:** the completed sphere: paper strata, seam crust, ember thread.
+- **Animation:**
+  - Over f228–252, the residual spin decays (τ = 6 frames) **and** the closing seam's plane rotates to horizontal, so its normal points +Y.
+  - From **f252**: nothing moves except flicker and ember breath. Dust is frozen; drift is multiplied by zero.
+- **Out:** the camera begins to rise at f270.
+- **Must not:** contain any secondary motion: no floating dust, no camera wobble, no shimmer.
+- **Review frames:** 250.
 
-- The strip is a **single ribbon mesh** parameterised by its length *s* ∈ [0, S_total]. *s* = 0 is the tip, the first part wound.
-- **Wound path `W(s)`** on the sphere, in sphere-local coordinates. It is a **precessing great circle**: a great circle whose axis rotates slowly as *s* increases, with the radius growing slightly per layer (r₀ = 0.82 → 1.0). This gives a ball-of-string criss-cross without any sharp turns. About 10 wraps at a width of 0.4 r give double coverage.
-- **Tail path `T(u)`**, which lies on the clay. It is an art-directed Catmull-Rom spline that starts at the sphere's foot and arcs across the top of the word to the damma. Its length is S_total, so stretch the middle control points if needed.
-- **Reeling in:** at wound length L(f) = w(f)·S_total, material point *s* lies on `W(s)` if *s* < L, otherwise on `T(s − L)`. A short **lift-off segment** (about 0.6 r) blends smoothly between the tail tangent on the ground and the current wrap tangent.
-- **Sphere orientation `R(f)`** is solved analytically each frame: it is the rotation that takes the local frame at `W(L)` (point, tangent, normal) to the fixed world feed point and the direction of the tail. This keeps the feed point still while the ball turns in an invisible hand. **No physics simulation.**
-- **Per-vertex attribute `aLift` ∈ [0, 1]:** 0 on the ground, 1 once lifted (smoothstep across the lift-off segment). The strip's shader uses it:
-  - `aLift = 0`: **2D**. Unlit painted albedo, a hand-drawn contour along both deckle edges (a texture-space edge mask that boils on twos between 3 variants), and only received cast shadows.
-  - `aLift = 1`: **3D**. Fully lit (a standard PBR-like model, rough paper), back-face translucency when backlit, casts shadows, and no contour.
-  - In between, both cross-fade, with the contour's alpha leading the lighting by about 0.2 so that the line disappears before the light fully arrives.
-- **Two faces:** use `gl_FrontFacing` to pick the front texture (alternating night/day stretches along *s*, with ragged brushed transitions) or the back texture (always bare paper).
-- **Cross-section:** a slight cup (the edges lift 0.02 r) so the deckle edge catches a highlight. This is what makes the B0 hairline.
+---
 
-### 7.2 Other 2D/3D pairings
+### B5 — THE ASCENT · f270–335 · 11.25–14.00 s · *the whole word*
 
-| Element | Built as | How it reads |
+| P10 · f288 | P11 · f312 | P12 · f333 |
 |---|---|---|
-| Void above the horizon | **2D** screen-space plate (scanned ink wash on black paper, very low contrast) behind a transparent Three canvas | Depth without stars |
-| Clay ground and impressed word | **3D** dense plane, displaced by a height map | A sculpted relief lit by the scene light |
-| Dragged trail | **2D** decal painted into the clay's albedo/roughness texture, revealed progressively along `T` as the tail passes | A trace left on the ground |
-| Dust | **3D** instanced billboards (12 clay sprites, 8 fibre sprites, 4 rare ink droplets) | Size and alpha come from distance to the focal plane (a fake circle of confusion), and they are brighter inside the beam |
-| Light shaft | **3D** soft volume (a box or cone with an analytic falloff shader and a noise mask) along the lamp direction | Volumetric without ray-marching |
-| Focus | Simulated: pre-blurred mip levels sampled by distance on the clay shader for the foreground ridges, and CoC on the dust | No post-process DOF pass |
-| Ember halation | **3D** additive soft sprite along the seam | A local glow, not global bloom |
-| Grain and vignette | **2D** screen-space overlay (SVG `feTurbulence` reseeded on twos, as in the existing `reel2` project) | One surface over everything |
+| ![P10](storyboard/panels/P10_f288.jpg) | ![P11](storyboard/panels/P11_f312.jpg) | ![P12](storyboard/panels/P12_f333.jpg) |
+
+- **Purpose:** revelation through scale inversion. The ravines were **letters**, the void was a **field of clay**, and the sphere is the **sukūn**. The horizon of ember becomes a **ring** (T4). Then humility: the lamp leaves, and only the ring of stillness remains.
+- **Emotion:** revelation, then quiet, then suspension.
+- **Composition (P11):** top-down. The word is centred, at 57% of the frame width, with clay negative space around it. The sphere sits at the sukūn position, upper-left of the word. Its soft shadow falls lower-left into empty clay. The faint dragged trail arcs from beyond the right edge, over the ḍamma, shadda and fatḥa, to the sphere.
+- **Camera:** K5 → K6.
+  - **Crane, f270–306:** up and back through the crane control point (2, 12, 20), then over the word. 40 → 35 mm.
+  - Orientation is **slerped with quaternions**. The final up vector is −Z, so the word reads correctly.
+  - Focus racks to the clay, at f/8.
+  - **Hold, f306–323:** locked.
+- **Lighting:** lamp at 100% through the crane. The impressions read by raking light from the upper-right.
+  - **Dim, f324–335:** ease-in to 0.
+  - Ember fades only over f330–335, so **the ring is the last light**, and it goes out on the final frame.
+- **Materials:** clay impressions with burrs; the dragged trail as disturbed, lighter dust on the clay.
+- **Animation:** only the camera, the dim, and the ember breath.
+- **Engines:** Blender: everything lit. Remotion: halation (which strengthens the ring's read as the lamp dims), grain, and vignette.
+- **Must not:** let the shadow land on a letter, offset the sphere from the sukūn position, or let the word appear by any means other than light (no fades or overlays).
+- **Review frames:** 288, 312, 333.
 
 ---
 
-## 8. Assets and production techniques
+# PART IV: TECHNICAL SPECIFICATION
 
-The **prototype** runs with no external assets: everything procedural, with placeholders. The **production** column is what replaces each one later.
+## 16. Timing
 
-| # | Asset | Prototype (Codex builds) | Production (physical or scanned) |
+All numbers live in `spec/timeline.json`. Frames are 0-based, identical in Blender (frame_start = 0) and Remotion, and run at 24 fps for 336 frames.
+
+![Timing score](storyboard/diagrams/timing-score.jpg)
+
+| Beat | Frames | Seconds | Key events |
 |---|---|---|---|
-| A1 | Strip front (night/day) | Canvas-generated: noise-driven ink wash, brush streaks along the length, ruling lines, alternating stretches. 4096×256, can be offset | Paint 3–4 one-metre kozo strips with iron-gall ink washes, scan at 600 dpi, stitch, and map along *s* |
-| A2 | Strip back | Canvas fibre noise over `PAPER_DAY` | Scan of the reverse |
-| A3 | Deckle-edge alpha and contour, 3 boil variants | Procedural noise edge, drawn 3× with different seeds | A reed-pen contour drawn 3 times on tracing paper, scanned |
-| A4 | Paper normal/roughness | Derived from A1/A2 noise | Photometric-stereo scan of the paper |
-| A5 | Clay albedo, normal, and roughness | Layered noise with cracks and thumb-smoothing | Photogrammetry or scans of a real leather-hard clay slab |
-| A6 | Word height map | Amiri, rendered to canvas after fonts load, with the sukūn omitted, blurred for the slopes, plus a burr ring | Calligrapher's reed-pen naskh, scanned and turned into a height map (or press real type or a stylus into a clay slab and scan it) |
-| A7 | Dragged trail | Procedural, accumulated along `T` | Same |
-| A8 | Void plate | Procedural, very dark warm noise | Scanned ink wash on black paper, 4K |
-| A9 | Dust sprites | 24 small procedural sprites | Macro photos of clay grains and paper fibres on black, keyed |
-| A10 | Grain | SVG `feTurbulence` | Scanned paper grain |
-| A11 | Seam crust | A dust-coloured roughness tint near the wound edges of the strip | Same, plus a scanned crust texture |
+| B0 | 0–47 | 0.00–2.00 | Hairline in 8→40 |
+| B1 | 48–107 | 2.00–4.50 | Truck 48→108 · contour in 44→72 · tip breath 98–102 |
+| B2 | 108–167 | 4.50–7.00 | Peel-off 108–120 · first ring closes 150 |
+| B3 | 168–239 | 7.00–10.00 | Peak speed 205 · **tuck 228** · ember in 228→236 |
+| B4 | 240–269 | 10.00–11.25 | Seam settle and spin decay 228→252 · stillness 252–269 |
+| B5 | 270–335 | 11.25–14.00 | Crane 270→306 · hold 306–323 · lamp dim 324–335 · ember out 330–335 |
 
-**Strongly recommended before production:** a half-day **physical reference shoot**. Wind a real 2 cm-wide kozo strip around nothing (the first turns over a removable pin) into a 6 cm ball, under one tungsten lamp at 14°, on leather-hard clay. Film at 24 fps. This gives the strip's real light and translucency, its cupping, how dust behaves, and the terminator, which the shader can be tuned to match. Pressing the calligraphy into a real clay slab at the same session gives a ground-truth model for asset A6.
+**Curves** (keys are in the JSON):
+- `wind` uses monotone-cubic interpolation, sampled on twos.
+- `lamp` uses monotone-cubic interpolation, with an `inCubic` dim, multiplied by flicker (`noise2D`, ±4%, on twos).
+- `ember` is a ramp, then a breath (±6% over 36 frames), then a fade.
+- `dust` captures a fraction (0.7) between f140 and f232 with an `outCubic` ease over 18–30 frames, and freezes over f240–252.
+- `spinSettle` decays with τ = 6 and ends with the seam normal at +Y.
+- `contourBoil.globalOpacity` runs from 0 at f44 to 1 at f72.
 
-**Pipeline:** reference shoot → scans → Remotion + Three.js scene (procedural geometry and custom shaders) → React/SVG 2D overlays → a single Remotion composite. There is no separate compositing application: Remotion is the compositor.
+## 17. Camera
+
+The values come from `spec/camera.json`. The sensor is 36 mm wide with horizontal fit. Units are r.
+
+| Key | f | Lens | Position | Target | Ease to next |
+|---|---|---|---|---|---|
+| K0 | 0 | 135 | (14.9, 1.10, 24.0) | (6.0, 0.40, −0.4) | linear (1.5% push) |
+| K1 | 48 | 135 | (14.6, 1.10, 23.4) | (5.9, 0.40, −0.4) | editorial |
+| K2 | 108 | 85 | (3.5, 1.20, 15.6) | (0.3, 0.70, 0.0) | inOutSine |
+| K3 | 168 | 50 | (−1.15, 1.25, 16.5) | S = (0, 1.15, 0) | editorial |
+| K4 | 240 | 40 | (−2.07, 1.30, 11.7) | S | hold |
+| K5 | 270 | 40 | = K4, micro-drift | S | crane = bezier(0.6, 0, 0.2, 1) |
+| K6 | 306 | 35 | (8.13, 43.5, 7.02) | (8.13, 0, 7.02), up −Z | hold |
+
+- **Interpolation:** position uses centripetal Catmull-Rom through the keys, plus the crane control point (2, 12, 20) between K5 and K6. Orientation is a quaternion slerp. Lens uses the position's ease.
+- **Implementation:** evaluate per frame in a script and bake one key per frame (CONSTANT interpolation) in Blender. Do not rely on Blender's own Bézier handles.
+- **Focus distance** is baked per frame from the focus target in `camera.json → focus`.
+- **Blockout status:** these are starting values, to be tuned at M1. The beats, the lens progression, and the right-to-left rule are fixed.
+
+## 18. Lighting
+
+| Light | Spec | Notes |
+|---|---|---|
+| **Lamp** | Spot at (50.4, 16.7, −29.1), aimed at S. Cone 30°, blend 0.6, radius 2.0 r. Colour `LAMP` (or blackbody about 2700 K, matched to `LAMP`). | Light group `LG_lamp`. Power baked per frame = exposure × `lamp(f)` × flicker. **Constraint:** the sukūn shadow falls into empty clay to the lower-left at K6. Adjust the azimuth between 20° and 35° if it does not. |
+| **Volume** | A box 70 × 8 × 40 r around the action. Principled Volume, density 0.015–0.04, anisotropy 0.45, colour slightly warm. Density is modulated by a slow 4D noise (W = frame × 0.002). | Rendered in its own view layer, `VL_volume`, with solids as holdout → `volume_####.png` |
+| **Ember** | Emission tube (radius 0.006 r) along the closing seam, colour `EMBER`, strength from `ember(f)` | Light group `LG_ember` → `ember_####.png`. It lights the nearby paper. |
+| **Bounce pulse** | Natural global illumination from the day and night faces | **Fallback** if it reads too weakly at M3: an area light under the sphere (light-linked to the clay only), driven by the albedo of the sphere's lit hemisphere. The bake script exports this as a per-frame value. Part of `LG_lamp`. |
+| **World** | Black, strength 0 | All light is motivated |
+
+## 19. Materials and shaders
+
+All materials are Blender Cycles node recipes. Colour values come from `palette.json`, converted to linear.
+
+### 19.1 Clay (`M_clay`)
+- Principled BSDF:
+  - Base colour `CLAY` with a large-scale noise variation (±6% value).
+  - Roughness 0.78, falling to 0.62 on burrs (from the word height-map gradient and a curvature mask).
+  - No subsurface.
+- Bump: fine noise, plus the scanned clay normal map in production.
+- **Displacement (geometry):** a grid at 0.02 r resolution over the word area, with a Displace modifier driven by `T_word_height` (16-bit). Impressions are −0.5 r (−0.3 r for diacritics), the burr is +0.1 r, and wall softness is 0.2 r. A coarser grid is used elsewhere.
+- **Trail:** a texture (`T_trail`) baked by the strip script, accumulated where the tail lay. It lightens the albedo by 8% and raises roughness, which reads as disturbed dust.
+
+### 19.2 Word height map (`T_word_height`)
+- `tools/make_word_mask.js`: Chromium renders **كُوِّرَت** (without the sukūn) in Amiri at 8192 px wide, white on black, using the anchor and scale in `world.json`.
+- `blender/scripts/heightmap_from_mask.py` (numpy): distance-field walls, burr ring, and blur → **16-bit PNG**.
+- Blender's text objects are **forbidden** for this word (§12).
+
+### 19.3 Strip (`M_strip`): the 2D ↔ 3D shader
+- **Inputs:**
+  - The mesh attribute `s` (length coordinate in r), baked into UV.x.
+  - A driver value `L` (wound length this frame).
+  - A lift-off length of 0.6 r.
+- **Lift:** `lift = smoothstep(L − 0.6, L, s)`. It is 1 for material already wound, 0 for the flat tail, and blends across the lift-off. (Convention: *s* = 0 is the tip, wound first, so `s < L` means wound.)
+- **Flat state (`lift = 0`, "drawn"):** Diffuse BSDF with **its normal replaced by the constant direction to the lamp**. The surface is then lit evenly, with no shading by its own form, yet **it still receives cast shadows**. Albedo comes from the painted texture. There is no bump.
+- **Lifted state (`lift = 1`, "body"):**
+  - A Principled BSDF (roughness 0.85, sheen 0.1) mixed with a Translucent BSDF (0.25), plus fibre bump.
+  - Thin-walled, with no refraction.
+- **Faces:** `Geometry → Backfacing` selects the front texture (A1: alternating stretches of night ink and day paper along U) or the back texture (A2: always paper).
+- **AOV `flat` = 1 − lift.** Remotion uses this matte to mask the contour.
+- **Seam crust:** a `CLAY_BURR` tint within 0.04 r of the strip's edges, weighted by a per-frame crust-density attribute baked from dust capture.
+
+### 19.4 Dust (`M_dust_*`)
+- Three instanced meshes: a clay grain (diffuse, `CLAY_BURR` ± 10%), a fibre (translucent `PAPER_DAY`), and an ink droplet (glossy `INK_NIGHT`, roughness 0.15, rare).
+
+### 19.5 Ember (`M_ember`)
+- Emission `EMBER`, strength = base × `ember(f)`, assigned to `LG_ember`. The base is set at M3 so that the overhead ring reads at f333 with the lamp at 0.
+
+### 19.6 Volume (`M_air`)
+- As in §18. Its tint is the `LAMP` colour at 20% saturation.
+
+## 20. Geometry and motion systems
+
+Everything is a **pure function of the frame**. There are **no simulations** (no particle physics, cloth, or rigid bodies). All shared maths lives in **`blender/scripts/strip_math.py`** (numpy). Its outputs are baked to caches that Blender reads.
+
+1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt, and its radius grows from 0.82 to 1.0 over 9 wraps. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length.
+2. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r). It bridges the hollows of the impressed diacritics instead of draping into them. Its final control point is adjusted so that the tail's length equals `S_total`.
+3. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. Point *s* lies on `W(s)` if *s* < L, otherwise on `T(s − L)`. A blend across the 0.6 r lift-off connects the two.
+4. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (point, tangent, normal) to the fixed feed point and the tail direction. After the tuck it is slerped to `R_rest` (spin decay τ = 6, closing seam normal → +Y) by f252.
+5. **The tip breath (f98–102)** and the **peel-off (f108–120)** are offsets on the tip segment only.
+6. **Dust.** 3,200 seeded particles. Their drift is closed-form noise. Each captured particle has a seeded capture time `tc_i`, eases to a seam point on the sphere's surface, and then rides `R(f)`. Drift is multiplied by `stillness(f)`.
+7. **Caches:**
+   - `cache/strip.pc2`: fixed topology of about 5,200 segments × 3 cross-section vertices (cupped), 336 frames.
+   - `cache/dust.pc2`: a point mesh, read by a Mesh Cache modifier, then instanced with Geometry Nodes (*Instance on Points*).
+   - `cache/strip_L.json`: L(f) for the shader driver.
+   - `cache/ember_curve.json`: the closing seam's path.
+
+## 21. Assets and production techniques
+
+The **prototype** column is procedural and needs no scans. The **production** column replaces it later.
+
+| # | Asset | Prototype | Production |
+|---|---|---|---|
+| A1 | Strip front (night/day stretches) | Procedural texture: ink-wash noise, lengthwise brush streaks, ruling lines. 8192 × 256. | Iron-gall washes on 3–4 one-metre kozo strips, scanned at 600 dpi and stitched |
+| A2 | Strip back | Fibre noise over `PAPER_DAY` | Scan |
+| A3 | Deckle-edge alpha | Procedural noise edge | Scan of the torn edge |
+| A4 | Paper normal and roughness | From A1/A2 | Photometric-stereo scan |
+| A5 | Clay albedo, normal, roughness | Layered noise with cracks | Photogrammetry or a scanned clay slab |
+| A6 | Word height map | Amiri via Chromium → numpy (16-bit) | The calligrapher's reed-pen naskh, or a real clay impression, scanned |
+| A7 | Trail | Baked by the strip script | Same |
+| A8 | Void plate (Remotion) | Procedural, very dark warm noise | Scanned ink wash on black paper, 4K |
+| A9 | Dust meshes | 3 low-poly meshes plus variations | Macro photos used as reference |
+| A10 | Grain (Remotion) | SVG `feTurbulence` | Scanned paper grain |
+| A11 | Contour variants | 3 seeds of SVG displacement | A reed-pen contour drawn 3× and scanned, used as an SVG brush |
+
+**Physical reference shoot** (recommended before M3, about half a day): wind a real 2 cm kozo strip, starting around a removable pin, into a 6 cm ball, under one tungsten lamp at 14°, on leather-hard clay. Shoot at 24 fps. Press the calligraphy into a clay slab at the same session. The result is ground truth for translucency, cupping, the terminator, and how the impressions read in raking light.
 
 ---
 
-## 9. Remotion implementation plan (for Codex)
+# PART V: IMPLEMENTATION
 
-### 9.1 What exists in the repository today
+## 22. Repository findings
 
-I inspected the repository on 2026-12-18:
+These were inspected on 2026-12-18.
 
-- **This branch** (`claude/hopeful-shannon-soyrky`, the same as `main`) contains only the **Archive Desk** Node/Express app: `server.js`, `public/`, `data/`, `uploads/`, root `package.json`, and `archive-system-unzipped.zip`. **It has no Remotion code.** All of it must remain untouched.
-- Earlier Remotion work exists on **other branches** and is not merged:
-  - `claude/eloquent-cerf-j5n5ah` → `reel2/`: a standalone Remotion 4.0.550 project rendering with an SVG collage, `useCurrentFrame` and `spring`, stepped-on-twos timing, and the existing SVG `feTurbulence` grain technique. Its `remotion.config.ts` points to the pre-installed headless shell.
-  - `claude/optimistic-bell-ompzkq` → `projects/XTQ_Jurf_Reel/`: an Arabic reel. Its `src/fonts.ts` is a **good pattern to reuse**: local `FontFace` loading inside `delayRender`, and `cancelRender` on a missing font, so the render never silently falls back to a system font.
-  - `claude/zen-cannon-x5tos0` → `.claude/skills/motion-graphics/engine/`: a data-driven engine on Remotion 4.0.550 with React 19 and `@remotion/transitions`. Its `remotion.config.ts` resolves the browser from an environment variable or `/opt/pw-browsers/chromium_headless_shell` and sets `setChromiumOpenGlRenderer('swangle')`. Its `lib/easing.ts` includes an `editorial` bezier that this document reuses.
-- **None** of these projects uses three.js yet.
+- **This branch** (`claude/hopeful-shannon-soyrky`) holds the **Archive Desk** Node/Express app at the repository root. **It must stay untouched.** All film work lives under `projects/safar-al-takween/`.
+- **Earlier Remotion projects** exist on other, unmerged branches: `reel2` (Remotion 4.0.550), `XTQ_Jurf_Reel` (with a useful pattern: local `FontFace` plus `delayRender`/`cancelRender`), and a `motion-graphics` engine (React 19, with environment-based browser resolution). None of them uses 3D. **Do not import from them.** Copy patterns only.
+- **Blender is not installed** in this cloud container. The current Blender release line is **5.3** (the `bpy` package on PyPI is at 5.3.1). All Blender work in this document is specification only. **Nothing has been run in Blender.**
+- **Chromium and Playwright are available** here. They produced the storyboard images and the typography measurements.
 
-**Decision:** create a **new, self-contained Remotion project** at `projects/safar-al-takween/`, with its own `package.json`. Do not add dependencies to the root `package.json`, and do not import code from other branches. Copy the small patterns named above (font loader, config, easing) as needed.
+## 23. Pipeline and why it is split
 
-### 9.2 Proposed structure
+![Pipeline](storyboard/diagrams/pipeline.jpg)
+
+**Blender renders everything that is 3D or lit**, because the look depends on true global illumination (the day/night bounce pulse), volumetrics through dust, real depth of field, paper translucency, and light groups. A WebGL renderer cannot match these well. This replaces v1's Three.js plan.
+
+**Remotion draws everything that is 2D and assembles the film:**
+- the painted void plate
+- **the chalk contour of the drawn strip** (from Blender's exported edge polylines, masked by Blender's `flat` AOV)
+- the ember halation
+- grain and vignette
+- the timing of all 2D elements, read from the same `timeline.json`
+
+**This split is the meaning of T2 made literal.** A drawn line lives in the 2D engine, and light lives in the 3D engine. The lift-off is where the strip passes from one to the other.
+
+## 24. Project structure
+
+Items marked ✅ exist now. Items marked ⬜ are planned and must be created by the implementer.
 
 ```
 projects/safar-al-takween/
-├── README.md
-├── .gitignore                 # node_modules/, out/, .remotion/
-├── package.json               # pinned versions (below)
-├── tsconfig.json
-├── remotion.config.ts
+├── README.md                                   ✅ project index
+├── assets/
+│   ├── fonts/Amiri-Regular-arabic.woff2        ✅ (+ Bold, Amiri-OFL.txt)
+│   └── scans/                                  ⬜ production scans (large files outside git or in LFS)
 ├── exp01-kuwwirat/
-│   └── ART_DIRECTION.md       # this document
-├── public/
-│   ├── fonts/Amiri-Regular.ttf (+ OFL licence)
-│   └── exp01/                 # optional scanned assets later (A1–A11)
-└── src/
-    ├── index.ts               # registerRoot
-    ├── Root.tsx               # <Composition id="Exp01Kuwwirat" 1920×1080 @24fps, 336 frames>
-    ├── lib/
-    │   ├── fonts.ts           # delayRender / cancelRender loader (pattern from XTQ_Jurf_Reel)
-    │   ├── easing.ts          # editorial, crane, outCubic, inOutSine
-    │   ├── cadence.ts         # onTwos(f), stepped helpers
-    │   └── seeded.ts          # wraps remotion `random(seed)` — NEVER Math.random
-    └── exp01/
-        ├── timeline.ts        # ALL frame numbers and curve keys from §5: single source of truth
-        ├── palette.ts         # tokens from §3.2
-        ├── Exp01.tsx          # 2D plate → <ThreeCanvas> world → 2D grain/vignette
-        ├── world/
-        │   ├── CameraRig.tsx  # §6 keys, Catmull-Rom position + quaternion slerp
-        │   ├── Lamp.tsx       # directional/spot key, shadow map, intensity I(f)
-        │   ├── LightShaft.tsx # volume shader
-        │   ├── Clay.tsx       # displaced plane, word height map, trail decal
-        │   ├── Strip.tsx      # ribbon geometry from W/T/L(f), aLift, two-face shader
-        │   ├── Sphere.tsx     # group with orientation R(f); hosts Strip's wound part + ember
-        │   └── Dust.tsx       # instanced billboards, closed-form motion + capture
-        ├── geometry/
-        │   ├── spherePath.ts  # precessing great circle W(s) + arc-length table
-        │   ├── tailPath.ts    # T(u) spline, arc-length table, length matched to S_total
-        │   ├── ribbon.ts      # builds BufferGeometry positions/normals/uv/aLift for a frame
-        │   └── orientation.ts # solves R(f)
-        ├── textures/          # procedural canvas generators for A1–A11 (prototype)
-        └── overlay/
-            ├── Grain.tsx
-            └── Vignette.tsx
+│   ├── ART_DIRECTION.md                        ✅ this document
+│   ├── spec/                                   ✅ timeline · camera · world · palette · passes (.json)
+│   ├── storyboard/                             ✅ panels/, contact-sheet, diagrams/, palette, typography/, tools/
+│   └── tools/
+│       └── make_word_mask.js                   ⬜ Chromium → 8192 px word mask (no sukūn)
+├── blender/                                    ⬜
+│   ├── BLENDER_VERSION                         ⬜ "5.3.x" (pin)
+│   ├── exp01.blend                             ⬜ GENERATED by build_scene.py (commit only once approved)
+│   ├── scripts/
+│   │   ├── build_scene.py                      ⬜ scene from spec: units, frames, colour, camera bake, lamp, collections, materials, view layers, compositor outputs
+│   │   ├── strip_math.py                       ⬜ W, T, L, R, lift, dust: pure numpy, unit-tested
+│   │   ├── bake_strip.py                       ⬜ → cache/strip.pc2, strip_L.json, ember_curve.json, T_trail
+│   │   ├── bake_dust.py                        ⬜ → cache/dust.pc2
+│   │   ├── heightmap_from_mask.py              ⬜ → textures/T_word_height.png (16-bit)
+│   │   ├── export_contour.py                   ⬜ → remotion/public/exp01/blender/vNNN/contour/contour_####.json
+│   │   ├── export_camera.py                    ⬜ → camera.json (QA)
+│   │   └── tests/test_strip_math.py            ⬜ continuity, arc length, lift range, determinism
+│   ├── cache/                                  ⬜ (git-ignored)
+│   └── textures/                               ⬜ procedural prototypes A1–A5, then scans
+└── remotion/                                   ⬜
+    ├── package.json · tsconfig.json · remotion.config.ts · .gitignore
+    ├── public/exp01/
+    │   ├── panels/                             ⬜ copies of the storyboard JPEGs (for the animatic)
+    │   ├── void-plate.jpg                      ⬜ A8
+    │   └── blender/vNNN/{world,volume,ember,matte,mist,contour}/   ⬜ (git-ignored; written by Blender)
+    └── src/
+        ├── index.ts · Root.tsx                 ⬜ registers Exp01Animatic and Exp01Kuwwirat
+        ├── spec.ts                             ⬜ imports ../../exp01-kuwwirat/spec/*.json
+        ├── lib/ (curves.ts, cadence.ts, seeded.ts, fonts.ts)
+        └── exp01/
+            ├── Animatic.tsx                    ⬜ storyboard panels held at their frames + beat/frame HUD
+            ├── Exp01.tsx                       ⬜ layer stack (§26.4)
+            └── layers/ VoidPlate · PassLayer · Halation · Contour · Grain · Vignette
 ```
 
-### 9.3 Dependencies (pinned and current as of today)
+## 25. Blender requirements
 
-```json
-{
-  "remotion": "4.0.550",
-  "@remotion/cli": "4.0.550",
-  "@remotion/three": "4.0.550",
-  "@remotion/noise": "4.0.550",
-  "three": "^0.187.0",
-  "@react-three/fiber": "^9.8.2",
-  "react": "^19.0.0",
-  "react-dom": "^19.0.0"
-}
-```
+### 25.1 Version and environment
+- **Blender 5.3.x**, pinned in `blender/BLENDER_VERSION`. If the studio standard is an LTS release, it must still support AgX, light groups, shader AOVs, and the Mesh Cache modifier. Verify this at M0.
+- No third-party add-ons. Python uses Blender's bundled numpy only.
+- Run everything headless and scripted:
+  ```
+  blender -b -P blender/scripts/build_scene.py -- --spec exp01-kuwwirat/spec --out blender/exp01.blend
+  blender -b blender/exp01.blend -P blender/scripts/bake_strip.py -- --spec …
+  ```
+  The scene must be **rebuildable from the spec**. Hand edits are allowed only for look-dev, and they must be written back to the spec or the build script.
 
-Development dependencies: `typescript ^5.6`, `@types/react ^19`, `@types/three`.
-`@react-three/fiber` 9 requires React 19. Do **not** copy the React 18 setup from `reel2`.
-Leave `@react-three/drei` out unless a specific helper is needed, because its Suspense-based loaders conflict with Remotion's `delayRender` model.
+### 25.2 Scene settings
+- **Units:** Metric, unit scale 1.0, so **1 m = 1 r**. Do not use real-world scale. Volume density and DOF are tuned in r units.
+- **Frames:** start 0, end 335, 24 fps (fps_base 1).
+- **Output:** 1920 × 1080 at 100%.
+- **Camera:** sensor 36 mm wide, sensor fit Horizontal.
+- **Colour management:**
+  - Display: sRGB
+  - View: **AgX**
+  - Look: None
+  - Exposure: set at M1, then frozen
+  - Gamma 1.0
+  - Linear Rec.709 working space
+- **Cycles:**
+  - GPU (OptiX, HIP, or Metal).
+  - **Final:** adaptive sampling with noise threshold 0.01, max 1024 samples, denoiser OpenImageDenoise with albedo and normal passes.
+  - **Look-dev stills:** 128 samples.
+  - Light paths: total 8, diffuse 4, glossy 4, transmission 8, volume 2. Clamp indirect 6. Caustics off.
+  - Volume step rate 1, max steps 1024.
+  - Seed: animated (this is deterministic per frame).
+  - **Film transparent:** on.
+- **Motion blur:** on, shutter 0.5. Disable it per object on the strip, sphere, and dust (stop-motion), so the camera alone blurs.
+- **EEVEE** is allowed only for grey-box stills at M1 and M2.
 
-Scripts: `studio`, `typecheck` (`tsc --noEmit`), and `still` (renders one frame to `out/`). **Add no full-render script yet.**
+### 25.3 Collections and naming
+- `CAM`: the camera `CAM_main`, with per-frame baked keys.
+- `LIGHT`: `L_lamp`, and `L_bounce` (the fallback, disabled by default).
+- `CLAY`: `GEO_clay_word` (fine grid) and `GEO_clay_far` (coarse).
+- `STRIP`: `GEO_strip`, with a Mesh Cache modifier reading `cache/strip.pc2` (frame start 0, no interpolation).
+- `SPHERE_FX`: `GEO_ember` (seam tube).
+- `DUST`: `GEO_dust_points` (Mesh Cache), plus `GN_dust_instances`.
+- `AIR`: `VOL_air`.
+- Materials and textures: `M_` and `T_` prefixes, as in §19.
 
-### 9.4 `remotion.config.ts`
+### 25.4 View layers, passes and outputs (contract: `spec/passes.json`)
+- **`VL_world`:** everything except `AIR`. Passes: Combined, Mist, light groups `LG_lamp` and `LG_ember`, AOV `flat` (value).
+- **`VL_volume`:** `AIR` included, and every solid collection set to **holdout**.
+- **Compositor File Output nodes** (Blender's `####` gives `0000`–`0335`):
+  - `world_####.png`: the `LG_lamp` image with Combined alpha, RGBA 8-bit, view transform applied.
+  - `volume_####.png`, `ember_####.png`, and `matte_####.png`. The matte is the `flat` AOV after a 3 px dilate.
+  - `mist_####.png`.
+  - Plus one **multilayer EXR** (half float, DWAA) per frame as the master.
+  - Output root: `remotion/public/exp01/blender/v<NNN>/` (versioned; git-ignored).
+- **Data:** `export_contour.py` projects the strip's two edge polylines (sampled every 0.1 r, flat and lift-off parts only, points outside the frame dropped) with `alpha = 1 − smoothstep(0, 0.8, lift)` → `contour_####.json`.
 
-- Browser: resolve from `process.env.SAFAR_BROWSER`, then from `/opt/pw-browsers/chromium_headless_shell` if it exists. Do not hard-code a versioned path as `reel2` does.
-- `Config.setChromiumOpenGlRenderer(process.env.SAFAR_GL ?? 'swangle')`: use `swangle` in GPU-less cloud containers and `angle` on a GPU workstation.
-- `Config.setConcurrency(1)` for WebGL stability. `setVideoImageFormat('png')`. `setOverwriteOutput(true)`.
+### 25.5 Determinism and QA
+- No `random` without a seed, no simulation caches, no wall-clock values. Rendering frame N alone must equal frame N from a sequence.
+- `tests/test_strip_math.py` checks:
+  - path continuity (no kinks above 2° between segments)
+  - `T` length equal to `S_total` (±0.5%)
+  - `lift` within [0, 1]
+  - seam normal equal to +Y by f252
+  - byte-identical caches across two runs
+- Stills only, at the review frames (§27): `blender -b blender/exp01.blend -f 228`. **Do not render with `-a` until the user approves.**
 
-### 9.5 Non-negotiable engineering rules
+## 26. Remotion requirements
 
-1. **Every value is a pure function of `useCurrentFrame()`.** There is no simulation state, no `useFrame` from R3F, no `Date`, and no `Math.random`. Randomness comes from `random(seed)` and noise from `@remotion/noise`. Any frame must render identically in isolation, in any order.
-2. **Rebuild the ribbon geometry per frame** from `L(f)`, with about 4,000 segments × 3 cross-section vertices. This is fast enough, and it avoids stored state.
-3. **Gate every asynchronous resource** (fonts, canvas textures, scanned images) behind `delayRender`/`continueRender`, and fail with `cancelRender` instead of falling back. Draw the word's height map **only after** the font has loaded.
-4. **`<ThreeCanvas>`** from `@remotion/three` must receive explicit `width`/`height` equal to the composition size. Use `gl={{ alpha: true, preserveDrawingBuffer: true }}` so the 2D void plate shows through.
-5. **Performance budget under `swangle`:** aim for ≤ 6 s per frame at 1920×1080. If the clay plane is too heavy, reduce its segments (1024×512 to start), use a separate high-density patch near the camera for B0–B4, and use normal-map-only detail elsewhere.
-6. **Do not modify** anything outside `projects/safar-al-takween/`.
+### 26.1 Project
+- `projects/safar-al-takween/remotion/`, self-contained. Do not change the root `package.json`.
+- **Dependencies (pinned):** `remotion` 4.0.550, `@remotion/cli` 4.0.550, `react` ^19, `react-dom` ^19. Development: `typescript` ^5.6, `@types/react` ^19.
+- **No** `@remotion/three` or three.js. 3D now comes from Blender.
+- **Scripts:** `studio`, `typecheck`, and `still` (one frame). **No full-render script** until approval.
 
-### 9.6 Milestones, each with an approval checkpoint
+### 26.2 `remotion.config.ts`
+- Browser: `process.env.SAFAR_BROWSER`, falling back to `/opt/pw-browsers/chromium_headless_shell` if it exists (the pattern from the motion-graphics engine). No versioned hard-coded path.
+- `setVideoImageFormat('png')`, `setOverwriteOutput(true)`. No WebGL settings are needed.
 
-| M | Deliverable | Check |
+### 26.3 Compositions
+| ID | Size, fps, frames | Purpose |
 |---|---|---|
-| **M0** | Project scaffold, `timeline.ts`, `palette.ts`, an empty composition, and the font loader | `npm run typecheck`. Studio opens. `still` at f0 works under `swangle`. |
-| **M1** | **Grey-box layout:** clay plane with the word height map, a plain sphere at S, the camera rig through K0–K6, and the lamp with shadows | Review stills (below). **Director approves composition and camera before anything else is built.** |
-| **M2** | Strip geometry: W, T, reeling, lift-off blend, orientation R(f), and winding on twos. Flat colours only. | Stills plus Studio scrubbing of f100–240. Check that winding happens around an empty centre and that nothing pops. |
-| **M3** | Materials: procedural textures A1–A6, the `aLift` 2D↔3D shader, two faces, cupped edges, the trail decal | Stills at the hand-off frames f108, f120, and f150 |
-| **M4** | Atmosphere: dust and capture, light shaft, flicker, ember, grain and vignette, simulated focus | Full set of review stills |
-| **M5** | Polish: timing, A/B of winding on twos versus ones, and the grade | Stills and Studio playback. A low-resolution preview render **only on the user's explicit approval** |
+| `Exp01Animatic` | 1920×1080, 24, 336 | **Timing review in Studio:** each storyboard panel is held from its frame until the next panel, with a beat, ḥaraka, and frame HUD. Built at M0, so the director can feel the timing before any 3D exists. |
+| `Exp01Kuwwirat` | 1920×1080, 24, 336 | The final assembly from Blender passes plus 2D layers. Prop `passVersion` (for example `"v003"`). Prop `strict` (default true): **`cancelRender` if any pass frame is missing.** With `strict` false, Studio shows a labelled placeholder per missing layer instead. |
 
-**Review stills** (render with `remotion still` at the frames listed, and keep them under `out/stills/`, which is git-ignored unless the user asks for them):
-`0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`
+### 26.4 Layer stack (bottom to top) and rules
+1. **VoidPlate:** a static image (A8), or procedural SVG noise.
+2. **PassLayer `world`:** `<Img src={staticFile(\`exp01/blender/${v}/world/world_${pad4(frame)}.png\`)}>`. Remotion's `<Img>` waits for the image to load.
+3. **PassLayer `volume`:** `mixBlendMode: 'screen'`.
+4. **PassLayer `ember`:** `mixBlendMode: 'plus-lighter'`. Plus **Halation:** the same image with `filter: blur(24px)`, opacity 0.3, `plus-lighter`.
+5. **Contour:**
+   - Load `contour_####.json` with `delayRender`/`continueRender`, and `cancelRender` on error.
+   - Draw each edge as SVG paths in `LINE_CHALK`, about 2.1 px wide, with per-segment opacity = point alpha × `contourBoil.globalOpacity(f)`.
+   - Boil through `feTurbulence`/`feDisplacementMap`, with seed variant `Math.floor(frame / 2) % 3`.
+   - Mask with `matte_####.png` (CSS `mask-image`, luminance).
+6. **Grain:** SVG `feTurbulence`, seed `Math.floor(frame / 2)`, opacity 0.05–0.07.
+7. **Vignette:** radial gradient, heavier at the bottom.
 
-**Do not render the film** (no `remotion render` of the composition) until the user explicitly approves.
+**Engineering rules:**
+- Every value is a pure function of `useCurrentFrame()`. Never use `Math.random`; seeds come from `random()`.
+- Curves are read from `spec/timeline.json` (monotone cubic), through the same helper that `build-storyboard.js` uses.
+- `spec.ts` imports the JSON files from `../../exp01-kuwwirat/spec/`. If the bundler refuses a path outside the project, add a `prestudio` script that copies the spec in **read-only**, so there is never a second, hand-edited copy.
 
----
+### 26.5 What may be run before approval
+- `npm run studio`, `npm run typecheck`.
+- `npx remotion still src/index.ts Exp01Kuwwirat out/stills/f228.png --frame=228` at the review frames only.
+- **No `remotion render`**, of either composition, until the user approves.
 
-## 10. Acceptance criteria
+## 27. Milestones and approval gates
 
-The prototype succeeds when every answer below is yes:
+| M | Work | Gate (director approves before the next milestone) |
+|---|---|---|
+| **M0** | Remotion scaffold + **`Exp01Animatic`**. Blender `build_scene.py` skeleton (units, frames, colour, camera bake from spec). `strip_math.py` and its tests. | Timing felt in the animatic. The camera path reviewed as a printed table and plot. |
+| **M1** | **Grey-box (EEVEE stills):** clay with the word height map, a placeholder sphere at S, the camera rig, and the lamp with its shadow | Composition at all review frames. **Shadow constraint met.** Word legible at K6. Sphere exactly at the sukūn position. |
+| **M2** | Strip and motion: caches baked, orientation, seam settle, dust. Grey materials. | The winding reads as being around **nothing**. The seam lands level by f252. Nothing pops. All travel is right to left. |
+| **M3** | Cycles look-dev: all materials, volume, ember, bounce pulse. Compared against the reference shoot. | The look, at the review frames |
+| **M4** | Remotion assembly, using Blender passes rendered **only at the review frames** | T2 contour handover is pixel-accurate. Halation. Grain. The ring reads at f333. |
+| **M5** | Polish. A/B of winding on twos versus ones. Grade. | **The user explicitly approves a full render.** Only then: Blender `-a`, and a Remotion render. |
 
-- [ ] Before the reveal, could a viewer believe this is a cosmic event, while also sensing it is made of clay and paper?
-- [ ] At no point does it look like a particle swirl, a planet, a starfield, or a stock "orb".
-- [ ] Is it clear that the sphere is **wound** from a single strip, and that the first ring winds around **nothing**?
-- [ ] Is the change from 2D to 3D readable: the contour disappears where the strip lifts off the ground?
-- [ ] Does the night face of ink visibly wind over the day face of paper?
-- [ ] Does every movement travel right to left?
-- [ ] Is there exactly one light source, plus the ember?
-- [ ] In B4, does the stillness feel absolute, with no motion except the flicker and the ember?
-- [ ] At the final hold, is **كُوِّرَتْ** readable to an Arabic reader with all its diacritics, and does the sphere unmistakably read as its **sukūn**?
-- [ ] Does the film end unresolved: dark, with the ember last, and no title or conclusion?
-- [ ] Is every frame deterministic: does rendering frame N alone match frame N from a sequence?
-- [ ] Is the Archive Desk app unchanged and still working (`npm start` at the repository root)?
-
----
-
-## 11. Open decisions
-
-These are for the director and producer. The document assumes the defaults shown.
-
-1. **Aspect ratio.** The default is **16:9, 1920×1080** for the cinematic master. The earlier reels in this repository are 9:16. A vertical version would need a re-composed camera rather than a crop, especially at K6, where the word is horizontal. *Alternative:* 2.39:1 letterboxed within 16:9.
-2. **Calligraphy.** The prototype uses the Amiri font (default). For production: commission a calligrapher's reed-pen version of كُوِّرَتْ?
-3. **Physical reference shoot (§8).** Recommended before M3, so the paper and clay shaders can be matched to reality rather than invented.
-4. **Duration.** 14.0 s by default. If the stillness in B4 needs more room, B4 can grow to 1.75 s, for a total of 14.5 s, within the 10–15 s brief.
-5. **Cadence.** The winding is on twos by default, with an A/B against ones at M5. This is a director's call on how hand-made the film should feel.
-6. **Language of the trail.** The dragged trail from the damma to the sukūn is the default. It can be removed if the journey reads as too literal.
+**Review frames:** `0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`. These match panels P01–P12.
 
 ---
 
-*End of document. Do not continue to the next line of the poem.*
+# PART VI: VERIFICATION
+
+## 28. Audit against the four checks
+
+### Check 1: does every storyboard shot have a clear artistic purpose?
+
+| Beat | Purpose (one line) | Verdict | v1 → v2 |
+|---|---|---|---|
+| B0 | The undefined state; teach the viewer to look; the first form is 1D | ✅ | Unchanged in idea; backlit hairline now motivated |
+| B1 | The journey and the deception of scale; writing lying on the page (ḍamma) | ✅ | **Strengthened:** v1 was mostly exposition ("follow the strip"). It now carries the scale lie, the ḍamma, and the contour fading in "as we come to see it". |
+| B2 | Birth: breaking from the ground (kasra), the first ring around nothing | ✅ | Unchanged in idea; now tied to T2 and T3 |
+| B3 | Labour and accumulation, days passing, the verb completing (shadda → fatḥa) | ✅ | **Strengthened:** v1 risked a CG spin-up spectacle. The ground pulse of days passing, the on-twos inertia, and the tuck as the emotional peak now give it purpose. |
+| B4 | The held breath; the horizon of ember (preparing T4) | ✅ | **Strengthened:** the seam now settles level, rhyming with B0 and setting up the reveal |
+| B5 | Revelation by scale inversion; the sphere is the sukūn; the ring is the last light | ✅ | **Corrected:** v1's sphere would have read as a dot (ث). See Check 4. |
+
+### Check 2: are the 2D/3D transitions visually meaningful, not merely technical effects?
+
+All four transitions in §5 have a stated meaning, a construction, a failure mode, and a test.
+
+| Transition | Meaning | Status in v1 |
+|---|---|---|
+| T1 Line → Plane | Attention creates dimension | Present, but unstated |
+| T2 Drawing → Body | Idea → being; also the handover between engines | Present; now literal (Remotion draws, Blender lights) |
+| T3 Flat → Deep space | Space is formed together with the sphere | **New** |
+| T4 Line → Ring, Volume → Point | The horizon is the sukūn; creation was a diacritic | **New.** This also solves the legibility problem. |
+
+v1's *simulated* depth of field (pre-blurred mip levels and fake circles of confusion) is replaced by real DOF in Cycles. The only 2D layers left are those with a job: the void plate (depth before space exists), the drawn contour (T2), grain, and vignette.
+
+### Check 3: does each shot have specific camera, lighting, material and animation directions?
+
+Each shot card in §15 has Camera (key, lens, distance, f-stop, ease), Lighting (level, direction, behaviour), Materials (state), and Animation (frame-exact), plus 2D/3D, engines, must-nots, and review frames. These are backed by machine-readable values in `spec/*.json`. ✅
+
+### Check 4: does it remain poetic, experimental and emotionally powerful?
+
+- **Poetic:** the structure comes from the word itself: the ḥarakāt score, the sukūn as the ending, and the passive voice honoured. The three rhymes give it formal unity.
+- **Experimental:** a single shot through five dimensional states; two engines meeting at the moment of lift-off; scale inversion; a vowel mark as the protagonist.
+- **Emotional:** a curve that peaks at the tuck, releases in revelation, and ends in suspension (§4).
+- **Risks found and fixed during this audit:**
+  1. **Legibility:** a solid sphere at the sukūn reads as a third dot (ت → ث). Fixed by the ember ring and the seam settle.
+  2. **Lamp side:** v1's lamp at screen-left would have thrown the sukūn's shadow across the fatḥa and the rāʾ, and lit the shaft left to right. It is now at screen-right and behind: a right-to-left shaft, a backlit hairline, and the shadow falling into empty clay.
+  3. **Scale:** v1 guessed the word at about 40 r wide. Measured, it is 25.4 r × 18.9 r, and all camera keys were recomputed.
+  4. **Occlusion:** v1 described the foreground as raised "ridges" and "dunes". Raised letters would hide the strip from the low camera, so the letters are now explicitly **impressed**, and read as ravines and slivers of lit wall (§7, `world.json → word.whyImpressed`).
+  5. **Blender cannot shape Arabic.** This is now a hard rule (§12).
+
+## 29. What changed from v1
+
+- **Pipeline:** Three.js inside Remotion → **Blender (3D) plus Remotion (2D and assembly)**, with a file contract (`spec/passes.json`).
+- **New:**
+  - the ḥarakāt score
+  - the emotional curve
+  - the four transitions
+  - the three rhymes
+  - the lens progression (T3)
+  - the ground pulse
+  - the seam settle and ember ring (T4)
+  - the contour fade-in
+- **Corrected:**
+  - the lamp's side and azimuth
+  - the sphere's height (1.4 → 1.15 r)
+  - the word's scale and mark positions (measured)
+  - all camera keys
+  - the shadow constraint
+- **Added assets:** 12 panels, a contact sheet, a timing score, a pipeline diagram, a palette sheet, a typography check, five spec JSON files, the generator script, and the bundled Amiri font.
+
+## 30. Acceptance criteria
+
+The prototype succeeds only if every answer is yes:
+
+- [ ] Before the reveal, does it feel cosmic and yet clearly made of clay and paper?
+- [ ] Does it avoid every anti-reference (§14)?
+- [ ] Is it clear that the sphere is **wound** from one strip, and that the first ring winds around **nothing**?
+- [ ] T1: does P02 read as "a line of light"?
+- [ ] T2: does the contour vanish exactly at the moving lift-off, rather than through a global cross-fade?
+- [ ] T3: does space feel as if it opens, with no visible zoom?
+- [ ] T4: does the ember horizon open into a ring during the crane?
+- [ ] Does night visibly wind over day, and does the ground pulse while it happens?
+- [ ] Does all travel, including the light and the shadows, go right to left?
+- [ ] Is there one lamp, with the ember as the only other light?
+- [ ] Is B4 absolutely still (only flicker and ember breath)?
+- [ ] **At the K6 hold, does an Arabic reader read كُوِّرَتْ (not كوّرث), with the sphere unmistakably the sukūn?**
+- [ ] Does the sukūn's shadow fall into empty clay?
+- [ ] Is the ring the last light, ending in darkness with no title?
+- [ ] Is every frame deterministic, in both Blender and Remotion?
+- [ ] Is the Archive Desk app unchanged and working (`npm start` at the repository root)?
+
+## 31. Open decisions
+
+These are for the director and producer. The defaults are in bold.
+
+1. **Aspect ratio: 16:9.** A 9:16 version needs a re-composed K6, because the word is horizontal.
+2. **Calligraphy: Amiri for the prototype**, or a commissioned reed-pen naskh for production.
+3. **Physical reference shoot: recommended before M3.**
+4. **Duration: 14.0 s.** B4 can grow to 1.75 s (14.5 s total) if the stillness needs more room.
+5. **Winding cadence: on twos**, with an A/B against ones at M5.
+6. **Dragged trail: kept.** It can be removed if it reads as too literal.
+7. **Blender version: 5.3.x**, or the studio's LTS if it meets §25.1.
+
+---
+
+*End of document. Do not continue to the next line of the poem. Nothing has been rendered.*

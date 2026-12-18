@@ -1,0 +1,79 @@
+{
+  "$comment": "Handoff contract between Blender (3D, light) and Remotion (2D, assembly). Blender writes these per frame; Remotion reads them by frame number. Frame numbers are zero-padded to 4 digits and identical in both tools (0000-0335).",
+  "resolution": [1920, 1080],
+  "frameRange": [0, 335],
+  "colour": {
+    "blenderViewTransform": "AgX",
+    "blenderLook": "None (grade in Blender is limited to exposure + the approved CDL)",
+    "pngEncoding": "8-bit sRGB, display-referred (AgX baked)",
+    "master": "multilayer OpenEXR, half float, DWAA, all passes + Z, kept outside git"
+  },
+  "root": "remotion/public/exp01/blender/<version>/",
+  "layers": [
+    {
+      "name": "world",
+      "file": "world/world_####.png",
+      "format": "PNG RGBA, straight alpha",
+      "contents": "Clay, word relief, strip (flat + wound), sphere, dust; lamp light incl. GI bounce. No volume scattering, no ember emission or ember light.",
+      "alpha": "Film transparent: alpha 0 where only the void is seen, so Remotion's painted void plate shows through",
+      "remotionBlend": "normal (over void plate)"
+    },
+    {
+      "name": "volume",
+      "file": "volume/volume_####.png",
+      "format": "PNG RGB on black",
+      "contents": "Lamp light scattered by the volume box only; all solids act as holdout",
+      "remotionBlend": "screen"
+    },
+    {
+      "name": "ember",
+      "file": "ember/ember_####.png",
+      "format": "PNG RGB on black",
+      "contents": "Light group LG_ember: the seam emitter plus its light on nearby strip surfaces",
+      "remotionBlend": "add (plus-lighter); a 24px-blurred copy at 30% for halation"
+    },
+    {
+      "name": "matte_flatstrip",
+      "file": "matte/matte_####.png",
+      "format": "PNG greyscale",
+      "contents": "Shader AOV 'flat' = (1 - lift) on the strip, 0 elsewhere; occlusion is correct because it is rendered",
+      "remotionUse": "Mask for the drawn contour layer (dilate 3 px)"
+    },
+    {
+      "name": "mist",
+      "file": "mist/mist_####.png",
+      "format": "PNG greyscale",
+      "contents": "Mist pass, start 2r, depth 60r",
+      "remotionUse": "Optional: depth-aware grain density and haze trims"
+    }
+  ],
+  "data": [
+    {
+      "name": "contour",
+      "file": "contour/contour_####.json",
+      "producer": "blender/scripts/export_contour.py",
+      "schema": {
+        "frame": "int",
+        "edges": "[ { side: 'near'|'far', points: [[x_px, y_px, alpha], ...] } ]",
+        "alpha": "1 - smoothstep(0.0, 0.8, lift): the line fades out ahead of the light",
+        "sampling": "every 0.1r of strip length on the flat and lift-off parts only; points outside the frame dropped"
+      },
+      "remotionUse": "Drawn as SVG paths in LINE_CHALK; boiled on twos (3 variants); masked by matte_flatstrip"
+    },
+    {
+      "name": "camera",
+      "file": "camera.json",
+      "producer": "blender/scripts/export_camera.py",
+      "schema": "per-frame world matrix and lens; for QA only"
+    }
+  ],
+  "stackInRemotion": [
+    "0 VoidPlate (2D, painted)",
+    "1 world",
+    "2 volume (screen)",
+    "3 ember (add) + ember halation (add, 30%)",
+    "4 Contour (2D SVG, masked)",
+    "5 Grain (on twos)",
+    "6 Vignette"
+  ]
+}
