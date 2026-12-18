@@ -3,7 +3,7 @@
 // No final art here: the panels are sketches; the HUD is the instrument.
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {loadFonts, FONT} from '../lib/fonts';
-import {monotone, onTwos, smoothstep} from '../lib/curves';
+import {lampCurve, monotone, onTwos, smoothstep} from '../lib/curves';
 import {camera, palette, panels, timeline} from '../spec';
 
 loadFonts();
@@ -16,7 +16,7 @@ export type AnimaticProps = {
 };
 
 const wind = monotone(timeline.curves.wind.keys);
-const lamp = monotone(timeline.curves.lamp.keys);
+const lamp = lampCurve(timeline.curves.lamp.keys, timeline.curves.lamp.easeOnDim);
 
 const lensAt = (f: number) => {
 	const k = camera.keys;

@@ -602,7 +602,11 @@ const scoreHtml = () => {
 	const MUTED = '#a8977a';
 	const GRID = '#2a211a';
 	const wind = monotone(TL.curves.wind.keys);
-	const lamp = monotone(TL.curves.lamp.keys);
+	// Monotone, except the dim, which is inCubic as the spec says (same as timeline_math.py and curves.ts).
+	const lampBase = monotone(TL.curves.lamp.keys);
+	const lk = TL.curves.lamp.keys;
+	const [la, lb] = [lk[lk.length - 2], lk[lk.length - 1]];
+	const lamp = (f) => (TL.curves.lamp.easeOnDim === 'inCubic' && f > la[0] ? la[1] + (lb[1] - la[1]) * Math.min(1, (f - la[0]) / (lb[0] - la[0])) ** 3 : lampBase(f));
 	const em = TL.curves.ember;
 	const ember = (f) => {
 		if (f < em.rampIn[0]) return 0;

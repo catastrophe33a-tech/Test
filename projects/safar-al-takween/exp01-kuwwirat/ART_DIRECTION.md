@@ -475,7 +475,8 @@ The values come from `spec/camera.json`. The sensor is 36 mm wide with horizonta
 | K6 | 306 | 35 | (8.13, 43.5, 7.02) | (8.13, 0, 7.02), up −Z | hold |
 
 - **Interpolation:** position uses centripetal Catmull-Rom through the keys, plus the crane control point (2, 12, 20) between K5 and K6. Orientation is a quaternion slerp. Lens uses the position's ease.
-- **Implementation:** evaluate per frame in a script and bake one key per frame (CONSTANT interpolation) in Blender. Do not rely on Blender's own Bézier handles.
+- **Implementation:** evaluate per frame in a script (`blender/scripts/camera_math.py`) and bake one key per frame in Blender. Do not rely on Blender's own Bézier handles. The keys use **LINEAR** interpolation: values at whole frames are exactly the script's, and the sub-frame motion that motion blur samples stays continuous (with CONSTANT keys the camera, the one thing meant to blur, would not). The lamp's power keys are CONSTANT, because flicker is on twos.
+- **M0 review:** `blender/review/camera_table.md` and `camera_path.jpg`. They show a speed and zoom-rate jump at K1 (f48) and K3 (f168), caused by the `editorial` ease leaving its key fast after a segment that ends slow. To be retuned at M1; recorded as an expected failure in `tests/test_camera_math.py`.
 - **Focus distance** is baked per frame from the focus target in `camera.json → focus`.
 - **Blockout status:** these are starting values, to be tuned at M1. The beats, the lens progression, and the right-to-left rule are fixed.
 
@@ -512,7 +513,7 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
   - The mesh attribute `s` (length coordinate in r), baked into UV.x.
   - A driver value `L` (wound length this frame).
   - A lift-off length of 0.6 r.
-- **Lift:** `lift = smoothstep(L − 0.6, L, s)`. It is 1 for material already wound, 0 for the flat tail, and blends across the lift-off. (Convention: *s* = 0 is the tip, wound first, so `s < L` means wound.)
+- **Lift:** `lift = 1 − smoothstep(s_lift − 0.6, s_lift, s)`, where the driver value `s_lift(f)` is the material coordinate at the point where the strip meets the clay. Lift is 0 on the clay (drawn) and 1 from 0.6 r up the free span onward (body). (Convention: *s* = 0 is the tip, wound first. v2 of this document wrote `smoothstep(L − 0.6, L, s)`, which has the wrong sign and ignores the free span; corrected at M0.)
 - **Flat state (`lift = 0`, "drawn"):** Diffuse BSDF with **its normal replaced by the constant direction to the lamp**. The surface is then lit evenly, with no shading by its own form, yet **it still receives cast shadows**. Albedo comes from the painted texture. There is no bump.
 - **Lifted state (`lift = 1`, "body"):**
   - A Principled BSDF (roughness 0.85, sheen 0.1) mixed with a Translucent BSDF (0.25), plus fibre bump.
@@ -534,13 +535,15 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
 
 Everything is a **pure function of the frame**. There are **no simulations** (no particle physics, cloth, or rigid bodies). All shared maths lives in **`blender/scripts/strip_math.py`** (numpy). Its outputs are baked to caches that Blender reads.
 
-1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt, and its radius grows from 0.82 to 1.0 over 9 wraps. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length.
-2. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r). It bridges the hollows of the impressed diacritics instead of draping into them. Its final control point is adjusted so that the tail's length equals `S_total`.
-3. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. Point *s* lies on `W(s)` if *s* < L, otherwise on `T(s − L)`. A blend across the 0.6 r lift-off connects the two.
-4. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (point, tangent, normal) to the fixed feed point and the tail direction. After the tuck it is slerped to `R_rest` (spin decay τ = 6, closing seam normal → +Y) by f252.
-5. **The tip breath (f98–102)** and the **peel-off (f108–120)** are offsets on the tip segment only.
-6. **Dust.** 3,200 seeded particles. Their drift is closed-form noise. Each captured particle has a seeded capture time `tc_i`, eases to a seam point on the sphere's surface, and then rides `R(f)`. Drift is multiplied by `stillness(f)`.
-7. **Caches:**
+1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 9 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **61.5 r** (M0).
+2. **Contact and free span.** The strip runs onto the sphere at a fixed world contact point `C`: the tangent point on the sphere's right side as seen from `world.json → strip.feedPointWorld`. From `C` a **free span** (a cubic Bézier close to a quarter-ellipse, about 1.5 r long) turns down to the clay and lands along the tail's direction. The strip therefore rises off the clay and climbs onto the sphere's right side, so the ball's right side moves up and its top travels right to left.
+3. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r). It bridges the hollows of the impressed diacritics instead of draping into them. Its first point is where the strip meets the clay. At M0 it moved from x = 0.8 to x = 1.95, about one radius to the +X side of the contact, because from x = 0.8 the free span had to U-turn under the sphere. The tail is trimmed or extended straight past its last point so that its length equals `S_total` (M0: extended about 6 r).
+4. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. The unwound material lies on the feed path `G(q)`: the free span for q < λ (its length), then `T(q − λ)`. With `peel(f)` = smoothstep over the peel-off (f108–120), material *s* is at `q = s − L + λ·(1 − peel)`. If q ≤ 0 it is wound, at `S + R(f)·W(s)`; otherwise it is at `G(q)`. Before the peel-off the whole strip lies on the tail with its tip at `T(0)`. **The peel-off is the first pull on the line:** the whole strip is drawn λ toward the sphere and the tip climbs the free span to `C`. Then winding begins.
+5. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (radial, tangent) to the fixed contact frame, so `W(L)` sits at `C` and the strip leaves along the free span without a kink. After the tuck, the residual spin decays (τ = 6) and the closing seam's plane is rotated level (normal → +Y). Both are normalised to finish exactly at f252.
+6. **The tip breath (f98–102)** is an offset on the resting tip only (0.03 r over the first 0.5 r).
+7. **Dust.** 3,200 seeded particles. Free particles drift in closed form (a sum of sines plus a slow right-to-left advection) on a clock that eases to a stop over the freeze. The captured 70% start in a shell 1.3–5 r around the sphere. Each has a seeded capture time `tc_i` and duration inside the capture window, eases (outCubic) onto a point of already-wound strip, and then rides `R(f)`.
+8. **Cadence.** The strip, sphere and dust are evaluated on twos. The camera is on ones.
+9. **Caches:**
    - `cache/strip.pc2`: fixed topology of about 5,200 segments × 3 cross-section vertices (cupped), 336 frames.
    - `cache/dust.pc2`: a point mesh, read by a Mesh Cache modifier, then instanced with Geometry Nodes (*Instance on Points*).
    - `cache/strip_L.json`: L(f) for the shader driver.
@@ -610,18 +613,23 @@ projects/safar-al-takween/
 │   ├── storyboard/                             ✅ panels/, panels.json, contact-sheet, diagrams/, palette, typography/, tools/
 │   └── tools/
 │       └── make_word_mask.js                   ⬜ Chromium → 8192 px word mask (no sukūn)
-├── blender/                                    ⬜
-│   ├── BLENDER_VERSION                         ⬜ "5.3.x" (pin)
-│   ├── exp01.blend                             ⬜ GENERATED by build_scene.py (commit only once approved)
+├── blender/                                    🟡 M0 built: skeleton, maths, tests, camera review
+│   ├── BLENDER_VERSION                         ✅ "5.3.x" (pin)
+│   ├── exp01.blend                             ⬜ GENERATED by build_scene.py (git-ignored; commit only once approved)
+│   ├── review/                                 ✅ camera_table.md, camera_path.{csv,svg,jpg}, strip_preview.{svg,jpg}, build_report.json
 │   ├── scripts/
-│   │   ├── build_scene.py                      ⬜ scene from spec: units, frames, colour, camera bake, lamp, collections, materials, view layers, compositor outputs
-│   │   ├── strip_math.py                       ⬜ W, T, L, R, lift, dust: pure numpy, unit-tested
+│   │   ├── build_scene.py                      🟡 units, frames, colour, Cycles, camera bake, lamp, collections, placeholders, view layers ✅; materials, caches, compositor outputs ⬜
+│   │   ├── spec_io.py · timeline_math.py       ✅ spec loading, Y-up → Z-up, curves identical to the JS helpers
+│   │   ├── camera_math.py                      ✅ the camera path per frame
+│   │   ├── strip_math.py                       ✅ W, C, G, T, L, R, lift, dust: pure numpy, unit-tested
+│   │   ├── cache_io.py                         ✅ PC2 and JSON writers (deterministic)
+│   │   ├── review_m0.py · svg_to_jpg.mjs       ✅ the M0 camera table and plots
 │   │   ├── bake_strip.py                       ⬜ → cache/strip.pc2, strip_L.json, ember_curve.json, T_trail
 │   │   ├── bake_dust.py                        ⬜ → cache/dust.pc2
 │   │   ├── heightmap_from_mask.py              ⬜ → textures/T_word_height.png (16-bit)
 │   │   ├── export_contour.py                   ⬜ → remotion/public/exp01/blender/vNNN/contour/contour_####.json
 │   │   ├── export_camera.py                    ⬜ → camera.json (QA)
-│   │   └── tests/test_strip_math.py            ⬜ continuity, arc length, lift range, determinism
+│   │   └── tests/                              ✅ test_strip_math · test_camera_math · test_timeline_math
 │   ├── cache/                                  ⬜ (git-ignored)
 │   └── textures/                               ⬜ procedural prototypes A1–A5, then scans
 └── remotion/                                   🟡 M0 built (animatic); Exp01Kuwwirat at M3
@@ -706,6 +714,10 @@ projects/safar-al-takween/
   - `lift` within [0, 1]
   - seam normal equal to +Y by f252
   - byte-identical caches across two runs
+  - plus: segment lengths within 3% (no stretch), the free span stays outside the sphere, the contact constraint while winding, the settle without a pop, the world still after f252, dust counts and capture times, and frame N alone equals frame N in a sequence
+- `tests/test_camera_math.py` checks keys hit exactly, the final view straight down with up −Z, orthonormal rotations, and no jumps. Speed continuity through the keys is an **expected failure** until M1 retunes the eases.
+- `tests/test_timeline_math.py` pins the curves to values computed by the JavaScript helper, so Blender and Remotion share one timing.
+- Run: `python3 -m unittest discover -s blender/scripts -t blender/scripts` (numpy only), or with Blender's Python.
 - Stills only, at the review frames (§27): `blender -b blender/exp01.blend -f 228`. **Do not render with `-a` until the user approves.**
 
 ## 26. Remotion requirements
@@ -761,6 +773,8 @@ projects/safar-al-takween/
 | **M5** | Polish. A/B of winding on twos versus ones. Grade. | **The user explicitly approves a full render.** Only then: Blender `-a`, and a Remotion render. |
 
 **Review frames:** `0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`. These match panels P01–P12.
+
+**M0 status:** the Remotion animatic, `build_scene.py` (verified headless with bpy 5.3.1: the baked camera matches `camera_math.py` to 3.5e-7), `strip_math.py` and 33 tests (all pass, with one expected failure) are built. The camera table and plot for the gate are in `blender/review/`. `strip_preview.jpg` shows the strip maths through the camera at the review frames, as a wireframe diagram, not a render.
 
 ---
 

@@ -103,8 +103,8 @@
     ],
     "tailControlPoints": [
       [
-        0.8,
-        0.1
+        1.95,
+        0.05
       ],
       [
         4.0,
@@ -147,10 +147,11 @@
         -1.8
       ]
     ],
-    "tailControlPointsAxes": "[x, z] on the clay; y follows the clay height + 0.004. Extend or trim the last point so the tail's arc length equals the wound path's arc length S_total.",
+    "tailControlPointsAxes": "[x, z] on the clay; y follows the clay height + 0.004. The first point is where the strip meets the clay: it must lie about one radius to the +X side of the contact point, so that the free span can turn from the clay up into the sphere as a quarter-turn rather than a U-turn (M0: moved from 0.8 to 1.95). The tail is trimmed or extended straight past the last point so its arc length equals the wound path's arc length S_total (M0: S_total = 61.5 r, so it is extended about 6 r).",
     "frontFace": "alternating stretches of INK_NIGHT wash and bare PAPER_DAY; stretch lengths 2.5r-6r, ragged brushed transitions",
     "backFace": "bare PAPER_DAY",
-    "tailNote": "Where the tail crosses the impressed damma, shadda and fatha it bridges the hollow (paper spanning a small trench) rather than draping into it."
+    "tailNote": "Where the tail crosses the impressed damma, shadda and fatha it bridges the hollow (paper spanning a small trench) rather than draping into it.",
+    "feedPointNote": "feedPointWorld sets the contact point: the strip runs onto the sphere at the tangent point seen from this point, on the sphere's right side (upper solution). See blender/scripts/strip_math.py."
   },
   "lamp": {
     "type": "spot",

@@ -1,0 +1,126 @@
+{
+ "blender": "5.3.1",
+ "camera_keys": 336,
+ "camera_verification": {
+  "maxLensErrorMm": 4.076722291301849e-06,
+  "maxPositionError": 0.0,
+  "maxRotationError": 3.46451997756958e-07,
+  "ok": true
+ },
+ "collections": {
+  "AIR": [
+   "VOL_air"
+  ],
+  "CAM": [
+   "CAM_main"
+  ],
+  "CLAY": [
+   "GEO_clay_far",
+   "GEO_clay_word"
+  ],
+  "DUST": [],
+  "LIGHT": [
+   "L_bounce",
+   "L_lamp"
+  ],
+  "SPHERE_FX": [
+   "S_anchor"
+  ],
+  "STRIP": []
+ },
+ "colour": {
+  "display": "sRGB",
+  "exposure": 0.0,
+  "gamma": 1.0,
+  "look": "None",
+  "view": "AgX",
+  "working_space": "Linear Rec.709"
+ },
+ "cycles": {
+  "adaptive_threshold": 0.009999999776482582,
+  "animated_seed": true,
+  "bounces": [
+   8,
+   4,
+   4,
+   8,
+   2
+  ],
+  "clamp_indirect": 6.0,
+  "denoiser": "OPENIMAGEDENOISE",
+  "samples": 1024
+ },
+ "engine": "CYCLES",
+ "film_transparent": true,
+ "fps": 24.0,
+ "frames": [
+  0,
+  335
+ ],
+ "lamp_energy_at_review_frames": {
+  "0": 7046.688,
+  "40": 10047.729,
+  "72": 13018.215,
+  "100": 13847.787,
+  "114": 14908.146,
+  "150": 17931.859,
+  "190": 20546.191,
+  "228": 20422.68,
+  "250": 19620.334,
+  "288": 19336.76,
+  "312": 20159.906,
+  "333": 8246.189
+ },
+ "motion_blur": [
+  true,
+  0.5
+ ],
+ "pin": "5.3.x",
+ "resolution": [
+  1920,
+  1080,
+  100
+ ],
+ "todo": [
+  "M1 word height map + displacement, grey-box sphere, exposure",
+  "M2 strip and dust caches with Mesh Cache modifiers",
+  "M3 materials, ember tube, volume noise",
+  "M3/M4 compositor File Outputs per spec/passes.json"
+ ],
+ "units": {
+  "scale_length": 1.0,
+  "system": "METRIC"
+ },
+ "view_layers": {
+  "VL_volume": {
+   "aovs": [],
+   "excluded": [],
+   "holdout": [
+    "CLAY",
+    "STRIP",
+    "SPHERE_FX",
+    "DUST"
+   ],
+   "lightgroups": [],
+   "mist": false
+  },
+  "VL_world": {
+   "aovs": [
+    "flat"
+   ],
+   "excluded": [
+    "AIR"
+   ],
+   "holdout": [],
+   "lightgroups": [
+    "LG_lamp",
+    "LG_ember"
+   ],
+   "mist": true
+  }
+ },
+ "word_grid": {
+  "spacing_r": 0.02,
+  "vertices": 1557740
+ }
+}

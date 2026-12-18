@@ -1,0 +1,409 @@
+"""Build the EXP 01 scene from the spec. M0 skeleton (ART_DIRECTION.md sections 25, 27).
+
+    blender -b -P blender/scripts/build_scene.py -- --spec exp01-kuwwirat/spec --out blender/exp01.blend
+    (or, with the bpy module from PyPI:  python blender/scripts/build_scene.py --out ...)
+
+What M0 builds
+- Scene settings: units (1 m = 1 r), frames 0-335 at 24 fps, 1920x1080, Cycles and its
+  sampling/light-path settings, film transparent, motion blur, AgX colour management in a
+  Linear Rec.709 working space.
+- Collections and names from section 25.3.
+- CAM_main: one key per frame from camera_math.py (position, rotation, lens, focus, f-stop).
+- L_lamp: spot at the spec position aimed at S, power keyed per frame = exposure x lamp(f) x flicker(f).
+- Clay placeholders (flat, no word yet), the S anchor, the volume box.
+- View layers VL_world and VL_volume with light groups, the 'flat' AOV and mist.
+
+Left for later milestones (each marked TODO(Mn) below)
+- M1: word height map + displacement, grey-box sphere, exposure.
+- M2: strip and dust caches (bake_strip.py, bake_dust.py) and the Mesh Cache modifiers.
+- M3: final materials, ember tube, bounce fallback tuning.
+- M3/M4: compositor File Output nodes for the passes.json contract.
+
+The build is deterministic: same spec, same scene. Nothing is rendered.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+
+import bpy
+import mathutils
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import numpy as np  # noqa: E402
+
+from camera_math import CameraRig  # noqa: E402
+from spec_io import SPEC_TO_BLENDER, hex_to_linear, load_spec, to_blender  # noqa: E402
+from timeline_math import Timeline  # noqa: E402
+
+BLENDER_SERIES = (5, 3)
+COLLECTIONS = ["CAM", "LIGHT", "CLAY", "STRIP", "SPHERE_FX", "DUST", "AIR"]
+REVIEW_FRAMES = [0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333]
+
+
+def parse_args():
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    root = os.path.normpath(os.path.join(HERE, ".."))
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--spec", default=os.path.normpath(os.path.join(root, "..", "exp01-kuwwirat", "spec")))
+    p.add_argument("--out", default=os.path.join(root, "exp01.blend"))
+    p.add_argument("--word-grid", type=float, default=0.02, help="clay grid spacing over the word, in r (spec: 0.02)")
+    p.add_argument("--lamp-power", type=float, default=20000.0, help="TODO(M1): exposure, in W; frozen after M1")
+    p.add_argument("--lookdev", action="store_true", help="128 samples instead of the final 1024")
+    p.add_argument("--report", default=os.path.join(root, "review", "build_report.json"))
+    p.add_argument("--no-verify", action="store_true")
+    return p.parse_args(argv)
+
+
+# ------------------------------------------------------------------ helpers
+def bl_vec(v) -> mathutils.Vector:
+    return mathutils.Vector(to_blender(v).tolist())
+
+
+def bl_matrix(rot_spec: np.ndarray) -> mathutils.Matrix:
+    """A rotation whose columns are axes in spec space -> the same rotation in Blender space."""
+    return mathutils.Matrix((SPEC_TO_BLENDER @ rot_spec).tolist())
+
+
+def link(obj, coll_name):
+    for c in obj.users_collection:
+        c.objects.unlink(obj)
+    bpy.data.collections[coll_name].objects.link(obj)
+
+
+def principled(name: str, colour_hex: str, roughness: float):
+    m = bpy.data.materials.new(name)
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*hex_to_linear(colour_hex), 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    return m
+
+
+# ------------------------------------------------------------------ scene
+def setup_scene(spec, args):
+    tl = spec["timeline"]
+    sc = bpy.context.scene
+    sc.name = "EXP01"
+    sc.unit_settings.system = "METRIC"
+    sc.unit_settings.scale_length = 1.0  # 1 m = 1 r
+    sc.unit_settings.length_unit = "METERS"
+    sc.frame_start, sc.frame_end = 0, tl["durationInFrames"] - 1
+    sc.render.fps, sc.render.fps_base = tl["fps"], 1.0
+    sc.frame_current = 0
+    r = sc.render
+    r.resolution_x, r.resolution_y, r.resolution_percentage = tl["width"], tl["height"], 100
+    r.engine = "CYCLES"
+    r.film_transparent = True
+    r.use_motion_blur = True
+    r.motion_blur_shutter = 0.5
+    c = sc.cycles
+    c.device = "GPU"  # OptiX / HIP / Metal is chosen in the machine's preferences; CPU if none
+    c.use_adaptive_sampling = True
+    c.adaptive_threshold = 0.01
+    c.samples = 128 if args.lookdev else 1024
+    c.use_denoising = True
+    c.denoiser = "OPENIMAGEDENOISE"
+    c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 8, 4, 4
+    c.transmission_bounces, c.volume_bounces = 8, 2
+    c.sample_clamp_indirect = 6.0
+    c.caustics_reflective = c.caustics_refractive = False
+    c.volume_step_rate = 1.0
+    c.volume_max_steps = 1024
+    c.use_animated_seed = True  # deterministic per frame
+    # Colour management: AgX view, Linear Rec.709 working space.
+    sc.display_settings.display_device = "sRGB"
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = 0.0  # TODO(M1): set once, then freeze
+    sc.view_settings.gamma = 1.0
+    # The working space is read-only from Python in 5.3 (set in File > Color Management).
+    # A fresh file is Linear Rec.709; check it rather than assume.
+    ws = getattr(getattr(bpy.data, "colorspace", None), "working_space", None)
+    if ws is not None and ws != "Linear Rec.709":
+        raise SystemExit(f"working colour space is {ws!r}; the spec needs 'Linear Rec.709'")
+    # World: black, strength 0. All light is motivated. Mist for the mist pass.
+    w = bpy.data.worlds.new("WORLD_void")
+    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs["Color"].default_value = (0, 0, 0, 1)
+    bg.inputs["Strength"].default_value = 0.0
+    passes = {layer["name"]: layer for layer in spec["passes"]["layers"]}
+    w.mist_settings.start = 2.0
+    w.mist_settings.depth = 60.0
+    w.mist_settings.falloff = "LINEAR"
+    sc.world = w
+    assert "Mist" in passes["mist"]["contents"]
+    return sc
+
+
+def setup_collections(sc):
+    for name in COLLECTIONS:
+        coll = bpy.data.collections.new(name)
+        sc.collection.children.link(coll)
+
+
+# ------------------------------------------------------------------ camera
+def build_camera(sc, spec):
+    rig = CameraRig(spec["camera"], spec["timeline"], spec["world"])
+    data = bpy.data.cameras.new("CAM_main")
+    data.sensor_fit = spec["camera"]["sensor"]["fit"]
+    data.sensor_width = spec["camera"]["sensor"]["widthMm"]
+    data.clip_start, data.clip_end = 0.05, 500.0
+    data.dof.use_dof = True
+    cam = bpy.data.objects.new("CAM_main", data)
+    bpy.data.collections["CAM"].objects.link(cam)
+    sc.camera = cam
+    cam.rotation_mode = "QUATERNION"
+    # One key per frame. LINEAR, not CONSTANT: values at integer frames are exactly camera_math's,
+    # and the sub-frame motion that motion blur samples stays continuous (the camera alone blurs).
+    prefs = bpy.context.preferences.edit
+    old = prefs.keyframe_new_interpolation_type
+    prefs.keyframe_new_interpolation_type = "LINEAR"
+    prev_q = None
+    baked = rig.bake()
+    for s in baked:
+        q = bl_matrix(s.rotation).to_quaternion()
+        if prev_q is not None and q.dot(prev_q) < 0:
+            q.negate()
+        prev_q = q.copy()
+        cam.location = bl_vec(s.position)
+        cam.rotation_quaternion = q
+        data.lens = s.lens_mm
+        data.dof.focus_distance = s.focus_distance
+        data.dof.aperture_fstop = s.f_stop
+        cam.keyframe_insert("location", frame=s.frame)
+        cam.keyframe_insert("rotation_quaternion", frame=s.frame)
+        data.keyframe_insert("lens", frame=s.frame)
+        data.dof.keyframe_insert("focus_distance", frame=s.frame)
+        data.dof.keyframe_insert("aperture_fstop", frame=s.frame)
+    prefs.keyframe_new_interpolation_type = old
+    return cam, baked
+
+
+# ------------------------------------------------------------------ lights
+def build_lights(sc, spec, args):
+    world, tl = spec["world"], Timeline(spec["timeline"])
+    lp = world["lamp"]
+    S = bl_vec(world["sphere"]["centre"])
+    data = bpy.data.lights.new("L_lamp", type="SPOT")
+    data.spot_size = math.radians(lp["spotSizeDeg"])
+    data.spot_blend = lp["spotBlend"]
+    data.shadow_soft_size = lp["radius"]
+    data.color = hex_to_linear(spec["palette"][lp["colour"]])
+    lamp = bpy.data.objects.new("L_lamp", data)
+    lamp.location = bl_vec(lp["position"])
+    lamp.rotation_mode = "QUATERNION"
+    lamp.rotation_quaternion = (S - lamp.location).to_track_quat("-Z", "Y")
+    lamp.lightgroup = "LG_lamp"
+    bpy.data.collections["LIGHT"].objects.link(lamp)
+    prefs = bpy.context.preferences.edit
+    old = prefs.keyframe_new_interpolation_type
+    prefs.keyframe_new_interpolation_type = "CONSTANT"  # flicker is on twos; never interpolate it
+    for f in range(sc.frame_start, sc.frame_end + 1):
+        data.energy = args.lamp_power * tl.lamp(f) * tl.flicker(f)
+        data.keyframe_insert("energy", frame=f)
+    prefs.keyframe_new_interpolation_type = old
+    # Fallback bounce under the sphere (section 18): present, disabled.
+    b = bpy.data.lights.new("L_bounce", type="AREA")
+    b.size = 2.0
+    b.color = hex_to_linear(spec["palette"]["PAPER_DAY"])
+    b.energy = 0.0
+    bounce = bpy.data.objects.new("L_bounce", b)
+    bounce.location = bl_vec([0.0, 0.02, 0.0])
+    bounce.lightgroup = "LG_lamp"
+    bounce.hide_render = bounce.hide_viewport = True
+    bpy.data.collections["LIGHT"].objects.link(bounce)
+    return lamp
+
+
+# ------------------------------------------------------------------ geometry placeholders
+def build_clay(spec, args):
+    world = spec["world"]
+    clay_mat = principled("M_clay", spec["palette"]["CLAY"], 0.78)  # TODO(M3): full recipe (section 19.1)
+    size_x, size_z = world["clay"]["size"]
+    cx, _, cz = world["clay"]["centre"]
+    bpy.ops.mesh.primitive_plane_add(size=1.0)
+    far = bpy.context.active_object
+    far.name = far.data.name = "GEO_clay_far"
+    far.scale = (size_x, size_z, 1.0)
+    far.location = bl_vec([cx, -0.002, cz])  # just under the word grid, so the two never z-fight
+    far.data.materials.append(clay_mat)
+    link(far, "CLAY")
+    bb = world["word"]["lettersBbox"]
+    marks = world["word"]["bboxWithDiacritics"]
+    margin = 1.5
+    x0, x1 = min(bb["xMin"], marks["xMin"]) - margin, max(bb["xMax"], marks["xMax"]) + margin
+    z0, z1 = min(bb["zMin"], marks["zMin"]) - margin, max(bb["zMax"], marks["zMax"]) + margin
+    nx = max(2, int(round((x1 - x0) / args.word_grid)))
+    nz = max(2, int(round((z1 - z0) / args.word_grid)))
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=nx, y_subdivisions=nz, size=1.0)
+    grid = bpy.context.active_object
+    grid.name = grid.data.name = "GEO_clay_word"
+    grid.scale = (x1 - x0, z1 - z0, 1.0)
+    grid.location = bl_vec([(x0 + x1) / 2, 0.0, (z0 + z1) / 2])
+    grid.data.materials.append(clay_mat)
+    link(grid, "CLAY")
+    # TODO(M1): T_word_height (tools/make_word_mask.js -> heightmap_from_mask.py) and a Displace modifier:
+    #   impressions -0.5 r (diacritics -0.3 r), burr +0.1 r, wall softness 0.2 r.
+    tex_path = os.path.normpath(os.path.join(HERE, "..", "textures", "T_word_height.png"))
+    grid["word_height_map"] = tex_path
+    grid["word_height_map_present"] = os.path.exists(tex_path)
+    return far, grid, (nx + 1) * (nz + 1)
+
+
+def build_anchors_and_air(spec):
+    world = spec["world"]
+    s_anchor = bpy.data.objects.new("S_anchor", None)  # TODO(M1): grey-box sphere here
+    s_anchor.empty_display_type = "SPHERE"
+    s_anchor.empty_display_size = world["sphere"]["finalRadius"]
+    s_anchor.location = bl_vec(world["sphere"]["centre"])
+    bpy.data.collections["SPHERE_FX"].objects.link(s_anchor)
+    # TODO(M2): GEO_strip (+ Mesh Cache cache/strip.pc2) in STRIP; GEO_dust_points + GN_dust_instances in DUST.
+    # TODO(M3): GEO_ember seam tube in SPHERE_FX, light group LG_ember.
+    vol = world["volume"]
+    cx, _, cz = world["clay"]["centre"]
+    bpy.ops.mesh.primitive_cube_add(size=1.0)
+    air = bpy.context.active_object
+    air.name = air.data.name = "VOL_air"
+    air.location = bl_vec([cx, vol["size"][1] / 2, cz])
+    air.scale = (vol["size"][0], vol["size"][2], vol["size"][1])  # Blender X, Y(=spec Z), Z(=spec Y)
+    m = bpy.data.materials.new("M_air")
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type == "BSDF_PRINCIPLED":
+            nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Density"].default_value = sum(vol["density"]) / 2  # TODO(M3): slow 4D noise modulation
+    pv.inputs["Anisotropy"].default_value = vol["anisotropy"]
+    lamp_lin = np.array(hex_to_linear(spec["palette"]["LAMP"]))
+    tint = lamp_lin.mean() + 0.2 * (lamp_lin - lamp_lin.mean())  # LAMP at 20% saturation
+    pv.inputs["Color"].default_value = (*tint.tolist(), 1.0)
+    nt.links.new(pv.outputs["Volume"], out.inputs["Volume"])
+    air.data.materials.append(m)
+    link(air, "AIR")
+    return s_anchor, air
+
+
+# ------------------------------------------------------------------ view layers
+def setup_view_layers(sc):
+    vl = sc.view_layers[0]
+    vl.name = "VL_world"
+    vl.use_pass_combined = True
+    vl.use_pass_mist = True
+    vl.use_pass_z = True
+    aov = vl.aovs.add()
+    aov.name, aov.type = "flat", "VALUE"
+    for g in ("LG_lamp", "LG_ember"):
+        vl.lightgroups.add(name=g)
+    vl.layer_collection.children["AIR"].exclude = True
+    vv = sc.view_layers.new("VL_volume")
+    vv.use_pass_combined = True
+    for name in COLLECTIONS:
+        lc = vv.layer_collection.children[name]
+        if name == "AIR":
+            lc.exclude = False
+        elif name not in ("CAM", "LIGHT"):
+            lc.holdout = True
+    # TODO(M3/M4): compositor File Output nodes writing world/volume/ember/matte/mist PNGs
+    # and the multilayer EXR to remotion/public/exp01/blender/v<NNN>/ (spec/passes.json).
+    return vl, vv
+
+
+# ------------------------------------------------------------------ verification
+def verify_camera(sc, cam, baked):
+    worst_pos = worst_rot = worst_lens = 0.0
+    for f in list(range(sc.frame_start, sc.frame_end + 1, 7)) + REVIEW_FRAMES:
+        sc.frame_set(f)
+        s = baked[f]
+        mw = cam.matrix_world
+        worst_pos = max(worst_pos, (mw.translation - bl_vec(s.position)).length)
+        want = bl_matrix(s.rotation)
+        got = mw.to_3x3().normalized()
+        worst_rot = max(worst_rot, max(abs(got[i][j] - want[i][j]) for i in range(3) for j in range(3)))
+        worst_lens = max(worst_lens, abs(cam.data.lens - s.lens_mm))
+    ok = worst_pos < 1e-4 and worst_rot < 1e-4 and worst_lens < 1e-4
+    return {"ok": ok, "maxPositionError": worst_pos, "maxRotationError": worst_rot, "maxLensErrorMm": worst_lens}
+
+
+def main():
+    args = parse_args()
+    version = tuple(bpy.app.version[:2])
+    if version != BLENDER_SERIES:
+        print(f"WARNING: built with Blender {bpy.app.version_string}; the pin is {BLENDER_SERIES[0]}.{BLENDER_SERIES[1]}.x")
+    spec = load_spec(args.spec)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = setup_scene(spec, args)
+    setup_collections(sc)
+    cam, baked = build_camera(sc, spec)
+    lamp = build_lights(sc, spec, args)
+    _, _, grid_verts = build_clay(spec, args)
+    build_anchors_and_air(spec)
+    vl, vv = setup_view_layers(sc)
+    sc["exp01_spec_dir"] = os.path.relpath(args.spec, os.path.dirname(os.path.abspath(args.out)))
+    sc["exp01_milestone"] = "M0 skeleton"
+    report = {
+        "blender": bpy.app.version_string,
+        "pin": open(os.path.join(HERE, "..", "BLENDER_VERSION"), encoding="utf-8").read().strip(),
+        "frames": [sc.frame_start, sc.frame_end],
+        "fps": sc.render.fps / sc.render.fps_base,
+        "resolution": [sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage],
+        "units": {"system": sc.unit_settings.system, "scale_length": sc.unit_settings.scale_length},
+        "engine": sc.render.engine,
+        "cycles": {
+            "samples": sc.cycles.samples, "adaptive_threshold": sc.cycles.adaptive_threshold,
+            "denoiser": sc.cycles.denoiser, "bounces": [sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces,
+                                                         sc.cycles.transmission_bounces, sc.cycles.volume_bounces],
+            "clamp_indirect": sc.cycles.sample_clamp_indirect, "animated_seed": sc.cycles.use_animated_seed,
+        },
+        "film_transparent": sc.render.film_transparent,
+        "motion_blur": [sc.render.use_motion_blur, sc.render.motion_blur_shutter],
+        "colour": {
+            "display": sc.display_settings.display_device, "view": sc.view_settings.view_transform,
+            "look": sc.view_settings.look, "exposure": sc.view_settings.exposure, "gamma": sc.view_settings.gamma,
+            "working_space": getattr(getattr(bpy.data, "colorspace", None), "working_space", "n/a"),
+        },
+        "collections": {c.name: sorted(o.name for o in c.objects) for c in bpy.data.collections},
+        "view_layers": {
+            v.name: {
+                "lightgroups": [g.name for g in v.lightgroups], "aovs": [a.name for a in v.aovs],
+                "excluded": [lc.name for lc in v.layer_collection.children if lc.exclude],
+                "holdout": [lc.name for lc in v.layer_collection.children if lc.holdout],
+                "mist": v.use_pass_mist,
+            }
+            for v in sc.view_layers
+        },
+        "camera_keys": len(baked),
+        "lamp_energy_at_review_frames": {},
+        "word_grid": {"spacing_r": args.word_grid, "vertices": grid_verts},
+        "todo": ["M1 word height map + displacement, grey-box sphere, exposure",
+                 "M2 strip and dust caches with Mesh Cache modifiers",
+                 "M3 materials, ember tube, volume noise",
+                 "M3/M4 compositor File Outputs per spec/passes.json"],
+    }
+    if not args.no_verify:
+        report["camera_verification"] = verify_camera(sc, cam, baked)
+    for f in REVIEW_FRAMES:
+        sc.frame_set(f)
+        report["lamp_energy_at_review_frames"][f] = round(lamp.data.energy, 3)
+    sc.frame_set(0)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.out), compress=True)
+    if args.report:
+        os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
+        with open(args.report, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(report, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+    print(json.dumps({"saved": os.path.abspath(args.out), "camera_verification": report.get("camera_verification")}, indent=1))
+    if not args.no_verify and not report["camera_verification"]["ok"]:
+        raise SystemExit("camera bake does not match camera_math.py")
+
+
+if __name__ == "__main__":
+    main()

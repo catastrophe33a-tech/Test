@@ -37,7 +37,7 @@ export const timeline = timelineJson as unknown as {
 	events: Record<string, number | Range>;
 	curves: {
 		wind: {keys: [number, number][]};
-		lamp: {keys: [number, number][]};
+		lamp: {keys: [number, number][]; easeOnDim?: string};
 		ember: {rampIn: Range; breath: {amplitude: number; periodFrames: number; startFrame: number}; fadeOut: Range};
 	};
 };

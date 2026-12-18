@@ -36,3 +36,20 @@ export const smoothstep = (t: number) => {
 	const c = Math.min(1, Math.max(0, t));
 	return c * c * (3 - 2 * c);
 };
+
+/**
+ * Lamp multiplier before flicker: monotone cubic, except the last segment (the dim),
+ * which is inCubic when the spec says `easeOnDim: "inCubic"`. Same as blender/scripts/timeline_math.py.
+ */
+export const lampCurve = (keys: [number, number][], easeOnDim?: string) => {
+	const base = monotone(keys);
+	const a = keys[keys.length - 2];
+	const b = keys[keys.length - 1];
+	return (f: number) => {
+		if (easeOnDim === 'inCubic' && f > a[0]) {
+			const t = Math.min(1, (f - a[0]) / (b[0] - a[0]));
+			return a[1] + (b[1] - a[1]) * t * t * t;
+		}
+		return base(f);
+	};
+};
