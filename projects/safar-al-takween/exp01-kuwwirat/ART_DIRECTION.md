@@ -485,7 +485,7 @@ The values come from `spec/camera.json`. The sensor is 36 mm wide with horizonta
 
 | Light | Spec | Notes |
 |---|---|---|
-| **Lamp** | Spot at (50.4, 16.7, −29.1), aimed at S. Cone 30°, blend 0.6, radius 2.0 r. Colour `LAMP` (or blackbody about 2700 K, matched to `LAMP`). | Light group `LG_lamp`. Power baked per frame = exposure × `lamp(f)` × flicker. **Constraint:** the sukūn shadow falls into empty clay to the lower-left at K6. Adjust the azimuth between 20° and 35° if it does not. |
+| **Lamp** | Spot at (50.4, 16.7, −29.1), aimed at the word's centre (8.13, 0, 7.02). Cone 44°, blend 0.5, radius 2.0 r. Power 280 kW (M1 exposure, frozen). Colour `LAMP` (or blackbody about 2700 K, matched to `LAMP`). | Light group `LG_lamp`. Power baked per frame = exposure × `lamp(f)` × flicker. **Constraint:** the sukūn shadow falls into empty clay to the lower-left at K6. Adjust the azimuth between 20° and 35° if it does not. |
 | **Volume** | A box 70 × 8 × 40 r around the action. Principled Volume, density 0.015–0.04, anisotropy 0.45, colour slightly warm. Density is modulated by a slow 4D noise (W = frame × 0.002). | Rendered in its own view layer, `VL_volume`, with solids as holdout → `volume_####.png` |
 | **Ember** | Emission tube (radius 0.006 r) along the closing seam, colour `EMBER`, strength from `ember(f)` | Light group `LG_ember` → `ember_####.png`. It lights the nearby paper. |
 | **Bounce pulse** | Natural global illumination from the day and night faces | **Fallback** if it reads too weakly at M3: an area light under the sphere (light-linked to the clay only), driven by the albedo of the sphere's lit hemisphere. The bake script exports this as a per-frame value. Part of `LG_lamp`. |
@@ -505,8 +505,10 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
 - **Trail:** a texture (`T_trail`) baked by the strip script, accumulated where the tail lay. It lightens the albedo by 8% and raises roughness, which reads as disturbed dust.
 
 ### 19.2 Word height map (`T_word_height`)
-- `tools/make_word_mask.js`: Chromium renders **كُوِّرَت** (without the sukūn) in Amiri at 8192 px wide, white on black, using the anchor and scale in `world.json`.
-- `blender/scripts/heightmap_from_mask.py` (numpy): distance-field walls, burr ring, and blur → **16-bit PNG**.
+- `tools/make_word_mask.js`: Chromium renders **كُوِّرَت** (without the sukūn) in Amiri at 8192 px wide, white on black, using the anchor and scale in `world.json`. It writes two masks (the word, and the bare letters), registered so the typeset sukūn's centre sits on `word.sukunAnchor`, and checks the ring diameter (2.05 r) and the word's boxes against the spec.
+- `blender/scripts/heightmap_from_mask.py` (numpy): Gaussian walls (σ = wallSoftness / 2.56), so thin strokes press shallower; letters to −0.5 r and diacritics to −0.3 r; a burr band just outside every wall, gained so a straight edge peaks at exactly +0.1 r, and bent over smoothly where two burrs meet (at most +0.15 r) → **16-bit PNG** with a JSON that gives the Displace strength and mid level.
+- It also writes `T_word_envelope.npy`, the surface the tail lies on: the clay's upper envelope under the strip's half-width, smoothed (σ 0.3 r). Paper bridges the hollows and rides over the burrs, never through them.
+- **The sukūn anchor is not under S (M1).** S is 1.15 r above the clay and K6 is not overhead, so from K6 the sphere's centre appears over the clay point (−0.221, 0, −0.191). The word is typeset there, which puts the sphere exactly on the sukūn in the final frame.
 - Blender's text objects are **forbidden** for this word (§12).
 
 ### 19.3 Strip (`M_strip`): the 2D ↔ 3D shader
@@ -538,7 +540,7 @@ Everything is a **pure function of the frame**. There are **no simulations** (no
 
 1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 9 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **61.5 r** (M0).
 2. **Contact and free span.** The strip runs onto the sphere at a fixed world contact point `C`: the tangent point on the sphere's right side as seen from `world.json → strip.feedPointWorld`. From `C` a **free span** (a cubic Bézier close to a quarter-ellipse, about 1.5 r long) turns down to the clay and lands along the tail's direction. The strip therefore rises off the clay and climbs onto the sphere's right side, so the ball's right side moves up and its top travels right to left.
-3. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r). It bridges the hollows of the impressed diacritics instead of draping into them. Its first point is where the strip meets the clay. At M0 it moved from x = 0.8 to x = 1.95, about one radius to the +X side of the contact, because from x = 0.8 the free span had to U-turn under the sphere. The tail is trimmed or extended straight past its last point so that its length equals `S_total` (M0: extended about 6 r).
+3. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r), where clay height is the word's envelope (§19.2). It bridges the hollows of the impressed diacritics instead of draping into them, and rises over their burrs. Its first point is where the strip meets the clay. At M0 it moved from x = 0.8 to x = 1.95, about one radius to the +X side of the contact, because from x = 0.8 the free span had to U-turn under the sphere. The tail is trimmed or extended straight past its last point so that its length equals `S_total` (M0: extended about 6 r).
 4. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. The unwound material lies on the feed path `G(q)`: the free span for q < λ (its length), then `T(q − λ)`. With `peel(f)` = smoothstep over the peel-off (f108–120), material *s* is at `q = s − L + λ·(1 − peel)`. If q ≤ 0 it is wound, at `S + R(f)·W(s)`; otherwise it is at `G(q)`. Before the peel-off the whole strip lies on the tail with its tip at `T(0)`. **The peel-off is the first pull on the line:** the whole strip is drawn λ toward the sphere and the tip climbs the free span to `C`. Then winding begins.
 5. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (radial, tangent) to the fixed contact frame, so `W(L)` sits at `C` and the strip leaves along the free span without a kink. After the tuck, the residual spin decays (τ = 6) and the closing seam's plane is rotated level (normal → +Y). Both are normalised to finish exactly at f252.
 6. **The tip breath (f98–102)** is an offset on the resting tip only (0.03 r over the first 0.5 r).
@@ -613,26 +615,27 @@ projects/safar-al-takween/
 │   ├── spec/                                   ✅ timeline · camera · world · palette · passes (.json)
 │   ├── storyboard/                             ✅ panels/, panels.json, contact-sheet, diagrams/, palette, typography/, tools/
 │   └── tools/
-│       └── make_word_mask.js                   ⬜ Chromium → 8192 px word mask (no sukūn)
-├── blender/                                    🟡 M0 built: skeleton, maths, tests, camera review
+│       └── make_word_mask.js                   ✅ Chromium → 8192 px word and letter masks (no sukūn)
+├── blender/                                    🟡 M0 and M1 built: skeleton, maths, tests, camera review, word relief, grey-box stills
 │   ├── BLENDER_VERSION                         ✅ "5.3.x" (pin)
 │   ├── exp01.blend                             ⬜ GENERATED by build_scene.py (git-ignored; commit only once approved)
 │   ├── review/                                 ✅ camera_table.md, camera_path.{csv,svg,jpg}, strip_preview.{svg,jpg}, build_report.json
 │   ├── scripts/
-│   │   ├── build_scene.py                      🟡 units, frames, colour, Cycles, camera bake, lamp, collections, placeholders, view layers ✅; materials, caches, compositor outputs ⬜
+│   │   ├── build_scene.py                      🟡 units, frames, colour, Cycles, camera bake, lamp and exposure, collections, word displacement, core sphere, view layers ✅; materials, caches, compositor outputs ⬜
 │   │   ├── spec_io.py · timeline_math.py       ✅ spec loading, Y-up → Z-up, curves identical to the JS helpers
 │   │   ├── camera_math.py                      ✅ the camera path per frame
 │   │   ├── strip_math.py                       ✅ W, C, G, T, L, R, lift, dust: pure numpy, unit-tested
 │   │   ├── cache_io.py                         ✅ PC2 and JSON writers (deterministic)
 │   │   ├── review_m0.py · svg_to_jpg.mjs       ✅ the M0 camera table and plots
+│   │   ├── render_greybox.py · review_m1.py    ✅ M1 EEVEE stills at the review frames, contact sheet, K6 overlay
 │   │   ├── bake_strip.py                       ⬜ → cache/strip.pc2, strip_L.json, ember_curve.json, T_trail
 │   │   ├── bake_dust.py                        ⬜ → cache/dust.pc2
-│   │   ├── heightmap_from_mask.py              ⬜ → textures/T_word_height.png (16-bit)
+│   │   ├── heightmap_from_mask.py              ✅ → textures/T_word_height.png (16-bit), T_word_envelope.npy
 │   │   ├── export_contour.py                   ⬜ → remotion/public/exp01/blender/vNNN/contour/contour_####.json
 │   │   ├── export_camera.py                    ⬜ → camera.json (QA)
 │   │   └── tests/                              ✅ test_strip_math · test_camera_math · test_timeline_math
 │   ├── cache/                                  ⬜ (git-ignored)
-│   └── textures/                               ⬜ procedural prototypes A1–A5, then scans
+│   └── textures/                               🟡 word masks and height map (generated, git-ignored), envelope ✅; prototypes A1–A5, then scans ⬜
 └── remotion/                                   🟡 M0 built (animatic); Exp01Kuwwirat at M3
     ├── package.json · tsconfig.json · remotion.config.ts · .gitignore   ✅
     ├── scripts/sync-assets.mjs                 ✅ copies storyboard JPEGs + Amiri subsets into public/ (runs before studio/still)
@@ -776,6 +779,16 @@ projects/safar-al-takween/
 **Review frames:** `0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`. These match panels P01–P12.
 
 **M0 status:** the Remotion animatic, `build_scene.py` (verified headless with bpy 5.3.1: the baked camera matches `camera_math.py` to 3.5e-7), `strip_math.py` and 33 tests (all pass) are built, and the camera eases are retuned. The camera table and plot for the gate are in `blender/review/`. `strip_preview.jpg` shows the strip maths through the camera at the review frames, as a wireframe diagram, not a render.
+
+**M1 status (grey-box, EEVEE stills at the 12 review frames only; `blender/review/m1/`):**
+- **Shadow constraint: met.** At 30° azimuth the sphere's shadow (penumbra included) lies 2.7 r clear of the word, to the lower-left. The azimuth is unchanged.
+- **Word legible at K6: met, after a lamp change.** Aimed at S with a 30° cone, the spot left the kaf and the wāw in the dark at K6. It is now aimed at the word's centre, with a 44° cone and blend 0.5. Exposure is set and frozen at 280 kW.
+- **Sphere exactly at the sukūn: met, after a registration change.** From K6 the sphere's centre, 1.15 r up, appeared 0.28 r up-left of the sukūn printed on the clay. The word is now typeset 0.29 r up-left, at the clay point under the sphere's apparent centre (§19.2). `k6_overlay.jpg` measures the offset at 0.00 r.
+- **Composition:** it holds at all 12 frames, with three items carried forward:
+  - B3 and B4 (f228, f250): lit only from behind, the sphere's front is dark against the void and its silhouette reads only as a rim. The bounce (§18) and the volume are expected to fix this; check at M3.
+  - The ember tube is half hidden by the strip's cupped edges, so from above the ring reads dashed (f312). At M3 the emitter goes on the edge itself.
+  - Lamp at f333: the dim leaves the word visible, which the panel does not. This is a grade decision for M4.
+- In the low frames (f0–f114) the diacritics read as soft hollows near the lens, not as the long ravines the panels sketched. That is the true word at a grazing angle; the panels exaggerated.
 
 ---
 

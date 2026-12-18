@@ -19,61 +19,61 @@
     "shoulderSoftness": 0.25,
     "burrHeight": 0.1,
     "sukunAnchor": [
+      -0.221,
       0,
-      0,
-      0
+      -0.191
     ],
     "bboxWithDiacritics": {
-      "xMin": -4.56,
-      "xMax": 20.83,
-      "zMin": -2.44,
-      "zMax": 16.48
+      "xMin": -4.781,
+      "xMax": 20.609,
+      "zMin": -2.631,
+      "zMax": 16.289
     },
     "lettersBbox": {
-      "xMin": -4.56,
-      "xMax": 20.83,
-      "zMin": 2.1,
-      "zMax": 13.98
+      "xMin": -4.781,
+      "xMax": 20.609,
+      "zMin": 1.909,
+      "zMax": 13.789
     },
     "marks": {
       "damma": {
         "centre": [
-          17.29,
+          17.069,
           0,
-          -0.69
+          -0.881
         ],
         "on": "kaf"
       },
       "shadda": {
         "centre": [
-          12.48,
+          12.259,
           0,
-          0.21
+          0.019
         ],
         "on": "waw"
       },
       "kasra": {
         "centre": [
-          12.5,
+          12.279,
           0,
-          15.6
+          15.409
         ],
         "on": "waw",
         "note": "Amiri places it below the word"
       },
       "fatha": {
         "centre": [
-          7.38,
+          7.159,
           0,
-          0.0
+          -0.191
         ],
         "on": "ra"
       },
       "sukun": {
         "centre": [
+          -0.221,
           0,
-          0,
-          0
+          -0.191
         ],
         "on": "ta",
         "replacedBy": "the sphere"
@@ -83,7 +83,17 @@
     "impressionDepth": 0.5,
     "diacriticImpressionDepth": 0.3,
     "wallSoftness": 0.2,
-    "whyImpressed": "Raised letters 0.6r tall would hide the strip from the low B0-B4 camera (they lie between camera and strip). Impressions keep the line of sight clear and read at grazing angles as ravines and curved slivers of lit wall."
+    "whyImpressed": "Raised letters 0.6r tall would hide the strip from the low B0-B4 camera (they lie between camera and strip). Impressions keep the line of sight clear and read at grazing angles as ravines and curved slivers of lit wall.",
+    "field": {
+      "xMin": -6.281,
+      "xMax": 22.109,
+      "zMin": -4.131,
+      "zMax": 17.789
+    },
+    "fieldNote": "The fine clay grid (GEO_clay_word) and the word height map cover exactly this rectangle: the word with diacritics plus 1.5 r. Image row 0 is zMin; column 0 is xMin.",
+    "maskWidthPx": 8192,
+    "lettersText": "كورت",
+    "sukunAnchorNote": "M1: the sukun is typeset at the clay point under the sphere's apparent centre from K6, not under S. S is 1.15 r above the clay and K6 is not overhead (camera at (8.13, 43.5, 7.02)), so S projects onto the clay at S + 1.15/(43.5-1.15) (S - K6) = (-0.221, 0, -0.191). The whole word (bboxes, marks, field) moved by that, as did the tail points that follow the marks (tailControlPoints 1-6)."
   },
   "strip": {
     "width": 0.5,
@@ -107,28 +117,28 @@
         0.05
       ],
       [
-        4.0,
-        -0.2
+        3.779,
+        -0.391
       ],
       [
-        7.38,
-        0.0
+        7.159,
+        -0.191
       ],
       [
-        10.0,
-        0.3
+        9.779,
+        0.109
       ],
       [
-        12.48,
-        0.21
+        12.259,
+        0.019
       ],
       [
-        15.0,
-        -0.5
+        14.779,
+        -0.691
       ],
       [
-        17.29,
-        -0.69
+        17.069,
+        -0.881
       ],
       [
         22.0,
@@ -168,11 +178,19 @@
       16.7,
       -29.1
     ],
-    "spotSizeDeg": 30,
-    "spotBlend": 0.6,
+    "spotSizeDeg": 44,
+    "spotBlend": 0.5,
     "radius": 2.0,
+    "powerW": 280000,
     "colour": "LAMP",
-    "constraint": "The sukun's shadow must fall into empty clay to the lower-left of the word in the overhead view (verify at M1; adjust azimuth 20-35 degrees if needed)."
+    "constraint": "The sukun's shadow must fall into empty clay to the lower-left of the word in the overhead view (verify at M1; adjust azimuth 20-35 degrees if needed).",
+    "aimPoint": [
+      8.13,
+      0,
+      7.02
+    ],
+    "aimNote": "M1: aimed at the word's centre (K6 target), not at S. Aimed at S with 30 degrees, the kaf (17-21 degrees off the axis) fell outside the cone at K6 and the word did not read. 44 degrees, blend 0.5: full intensity out to about 15.5 degrees, which takes in S (10.3) and the whole word. The position, so the shadow, is unchanged.",
+    "powerNote": "M1 exposure: 280 kW puts flat lit clay near S at about 0.06 scene-linear luminance under AgX (grey-box EEVEE). Frozen."
   },
   "clay": {
     "size": [

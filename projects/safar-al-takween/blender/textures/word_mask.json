@@ -1,0 +1,45 @@
+{
+ "$comment": "Written by exp01-kuwwirat/tools/make_word_mask.js. World units r; x toward the kaf, z toward the letter bodies.",
+ "font": "Amiri Regular (assets/fonts/Amiri-Regular-arabic.woff2)",
+ "field": {
+  "xMin": -6.281,
+  "xMax": 22.109,
+  "zMin": -4.131,
+  "zMax": 17.789
+ },
+ "widthPx": 8192,
+ "heightPx": 6325,
+ "pxPerR": 288.55230715040506,
+ "fontPx": 3329.893624515674,
+ "rowOrder": "row 0 = field.zMin, column 0 = field.xMin; uint8, one byte per pixel, no header",
+ "files": {
+  "word": "mask_word.raw",
+  "letters": "mask_letters.raw"
+ },
+ "measured": {
+  "sukun": {
+   "xMin": -1.1788200000000009,
+   "zMin": -1.2815300000000003,
+   "xMax": 0.7368199999999995,
+   "zMax": 0.8995300000000002
+  },
+  "wordWithDiacritics": {
+   "xMin": -4.80238,
+   "zMin": -2.6547899999999998,
+   "xMax": 20.65486,
+   "zMax": 16.34005
+  },
+  "letters": {
+   "xMin": -4.80238,
+   "zMin": 1.8804299999999998,
+   "xMax": 20.65486,
+   "zMax": 13.82433
+  }
+ },
+ "sukunRingDiameterR": 2.0483500000000006,
+ "checks": {
+  "sukunRingIs2r": true,
+  "bboxWithDiacriticsMatchesSpec": 0.05105000000000004,
+  "lettersBboxXMatchesSpec": 0.04585999999999757
+ }
+}

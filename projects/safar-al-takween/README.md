@@ -7,7 +7,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 
 | Experiment | Line | Status |
 |---|---|---|
-| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. Only review stills have been rendered; no film. |
+| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. M1 built: the word pressed into the clay, and grey-box EEVEE stills at the 12 review frames (`blender/review/m1/`). Only review stills have been rendered; no film. |
 
 ## Layout
 
@@ -16,7 +16,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 - `exp01-kuwwirat/spec/`: the JSON specs that Blender and Remotion both read (timing, camera, world, palette, passes).
 - `exp01-kuwwirat/storyboard/`: panels, contact sheet, diagrams, and the generator script.
 - `remotion/`: the Remotion project. At M0 it holds `Exp01Animatic`, the timing animatic (see below).
-- `blender/`: M0 skeleton. `build_scene.py`, the camera and strip maths with tests, and the M0 camera review in `blender/review/`. See `blender/README.md`.
+- `blender/`: `build_scene.py`, the camera and strip maths with tests, the word height map, and the reviews: M0 camera in `blender/review/`, M1 grey-box in `blender/review/m1/`. See `blender/README.md`.
 
 ## Opening the animatic (M0)
 

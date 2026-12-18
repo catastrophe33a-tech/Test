@@ -17,7 +17,7 @@ Feed path G(q), world space (the not-yet-wound strip)
     - q in [0, lam]: the free span, a cubic Bezier from C (leaving along the contact
       tangent) down to the clay at T(0) (arriving along the tail tangent).
     - q >= lam: the tail, T(q - lam), a centripetal Catmull-Rom through
-      world.strip.tailControlPoints at clay height + 0.004 r, trimmed so |T| = S_total.
+      world.strip.tailControlPoints at clay_height + 0.004 r (the word's envelope), trimmed so |T| = S_total.
     The contact normal n_C is the tangent point, seen from the spec's feed point F,
     on the sphere's upper-right side: the strip rises off the clay, climbs past F
     and runs onto the right side of the sphere, so the ball's right side moves up
@@ -55,7 +55,9 @@ Everything in the world (strip, sphere, dust) is evaluated on twos; the camera i
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -174,9 +176,43 @@ def cubic_bezier(p0, p1, p2, p3, n: int) -> np.ndarray:
     return (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t**2 * p2 + t**3 * p3
 
 
+_ENVELOPE = None
+ENVELOPE_PATH = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "textures", "T_word_envelope"))
+
+
+def _envelope():
+    global _ENVELOPE
+    if _ENVELOPE is None:
+        try:
+            with open(ENVELOPE_PATH + ".json", encoding="utf-8") as fh:
+                meta = json.load(fh)
+            _ENVELOPE = (np.load(ENVELOPE_PATH + ".npy").astype(np.float64), meta)
+        except FileNotFoundError:
+            _ENVELOPE = (None, None)
+    return _ENVELOPE
+
+
 def clay_height(x, z):
-    """Clay surface height. Flat until M1 brings the word height map; the tail bridges the impressions anyway."""
-    return np.zeros_like(np.asarray(x, float))
+    """The surface the strip lies on: the word's upper envelope (heightmap_from_mask.py) under a strip's
+    half-width, so paper bridges the hollows and rides over the burrs. 0 away from the word, and
+    everywhere if the envelope has not been built."""
+    x = np.asarray(x, float)
+    z = np.asarray(z, float)
+    env, meta = _envelope()
+    if env is None:
+        return np.zeros_like(x)
+    c = meta["cellR"]
+    u = (x - meta["xMin"]) / c - 0.5
+    v = (z - meta["zMin"]) / c - 0.5
+    rows, cols = env.shape
+    inside = (u >= 0) & (v >= 0) & (u <= cols - 1) & (v <= rows - 1)
+    u = np.clip(u, 0, cols - 1.000001)
+    v = np.clip(v, 0, rows - 1.000001)
+    i, j = np.floor(v).astype(int), np.floor(u).astype(int)
+    fv, fu = v - i, u - j
+    out = (env[i, j] * (1 - fu) * (1 - fv) + env[i, j + 1] * fu * (1 - fv)
+           + env[i + 1, j] * (1 - fu) * fv + env[i + 1, j + 1] * fu * fv)
+    return np.where(inside, out, 0.0)
 
 
 # ---------------------------------------------------------------- state containers

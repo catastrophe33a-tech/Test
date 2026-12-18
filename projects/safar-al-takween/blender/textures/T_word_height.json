@@ -1,0 +1,27 @@
+{
+ "$comment": "Written by blender/scripts/heightmap_from_mask.py. value v in [0, 1] -> height h = lo + v * (hi - lo), in r.",
+ "burrGain": 0.1246918762228478,
+ "displace": {
+  "colourSpace": "Non-Color",
+  "midLevel": 0.7666883260832401,
+  "strength": 0.6521554887294769
+ },
+ "field": {
+  "xMax": 22.109,
+  "xMin": -6.281,
+  "zMax": 17.789,
+  "zMin": -4.131
+ },
+ "file": "T_word_height.png",
+ "heightPx": 6325,
+ "hi": 0.15215548872947693,
+ "lo": -0.5,
+ "pxPerR": 288.55230715040506,
+ "rowOrder": "row 0 = field.zMin, column 0 = field.xMin; 16-bit PNG",
+ "sigmaPx": {
+  "burrWide": 50.722085241282144,
+  "shoulder": 28.178936245156745,
+  "wall": 22.543148996125396
+ },
+ "widthPx": 8192
+}

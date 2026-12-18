@@ -1,0 +1,262 @@
+{
+ "engine": "BLENDER_EEVEE",
+ "frames": {
+  "0": {
+   "L": 0.0,
+   "S_px": [
+    -271.98,
+    166.46,
+    27.641
+   ],
+   "core_radius": 0.805,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f000.png",
+   "lamp_energy_w": 98653.62,
+   "lens_mm": 135.0,
+   "peel": 0.0,
+   "seconds": 26.5,
+   "sukun_anchor_px": [
+    -282.6,
+    314.82,
+    27.927
+   ]
+  },
+  "100": {
+   "L": 0.0,
+   "S_px": [
+    386.24,
+    204.05,
+    16.216
+   ],
+   "core_radius": 0.805,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f100.png",
+   "lamp_energy_w": 193869.03,
+   "lens_mm": 86.86,
+   "peel": 0.0,
+   "seconds": 22.8,
+   "sukun_anchor_px": [
+    362.92,
+    365.62,
+    16.484
+   ]
+  },
+  "114": {
+   "L": 0.0,
+   "S_px": [
+    439.17,
+    208.1,
+    15.933
+   ],
+   "core_radius": 0.805,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f114.png",
+   "lamp_energy_w": 208714.05,
+   "lens_mm": 84.16,
+   "peel": 0.5,
+   "seconds": 22.4,
+   "sukun_anchor_px": [
+    414.94,
+    367.38,
+    16.199
+   ]
+  },
+  "150": {
+   "L": 3.691,
+   "S_px": [
+    476.15,
+    260.9,
+    16.548
+   ],
+   "core_radius": 0.817,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f150.png",
+   "lamp_energy_w": 251046.05,
+   "lens_mm": 57.14,
+   "peel": 1.0,
+   "seconds": 23.5,
+   "sukun_anchor_px": [
+    455.79,
+    365.43,
+    16.749
+   ]
+  },
+  "190": {
+   "L": 23.375,
+   "S_px": [
+    494.26,
+    269.54,
+    14.718
+   ],
+   "core_radius": 0.883,
+   "core_visible": true,
+   "ember": 0.0,
+   "file": "greybox_f190.png",
+   "lamp_energy_w": 287646.69,
+   "lens_mm": 45.84,
+   "peel": 1.0,
+   "seconds": 24.8,
+   "sukun_anchor_px": [
+    474.3,
+    363.82,
+    14.893
+   ]
+  },
+  "228": {
+   "L": 61.513,
+   "S_px": [
+    479.29,
+    269.95,
+    11.96
+   ],
+   "core_radius": 0.985,
+   "core_visible": true,
+   "ember": 0.0,
+   "file": "greybox_f228.png",
+   "lamp_energy_w": 285917.53,
+   "lens_mm": 40.17,
+   "peel": 1.0,
+   "seconds": 23.8,
+   "sukun_anchor_px": [
+    457.16,
+    371.37,
+    12.124
+   ]
+  },
+  "250": {
+   "L": 61.513,
+   "S_px": [
+    479.92,
+    270.1,
+    11.883
+   ],
+   "core_radius": 0.985,
+   "core_visible": true,
+   "ember": 1.0386,
+   "file": "greybox_f250.png",
+   "lamp_energy_w": 274684.69,
+   "lens_mm": 40.0,
+   "peel": 1.0,
+   "seconds": 24.0,
+   "sukun_anchor_px": [
+    457.71,
+    371.75,
+    12.047
+   ]
+  },
+  "288": {
+   "L": 61.513,
+   "S_px": [
+    258.14,
+    307.22,
+    32.057
+   ],
+   "core_radius": 0.985,
+   "core_visible": true,
+   "ember": 1.0205,
+   "file": "greybox_f288.png",
+   "lamp_energy_w": 270714.66,
+   "lens_mm": 36.48,
+   "peel": 1.0,
+   "seconds": 30.1,
+   "sukun_anchor_px": [
+    257.78,
+    316.12,
+    33.161
+   ]
+  },
+  "312": {
+   "L": 61.513,
+   "S_px": [
+    300.83,
+    115.29,
+    42.35
+   ],
+   "core_radius": 0.985,
+   "core_visible": true,
+   "ember": 1.0386,
+   "file": "greybox_f312.png",
+   "lamp_energy_w": 282238.69,
+   "lens_mm": 35.0,
+   "peel": 1.0,
+   "seconds": 37.2,
+   "sukun_anchor_px": [
+    300.82,
+    115.28,
+    43.5
+   ]
+  },
+  "333": {
+   "L": 61.513,
+   "S_px": [
+    300.83,
+    115.29,
+    42.35
+   ],
+   "core_radius": 0.985,
+   "core_visible": true,
+   "ember": 0.3774,
+   "file": "greybox_f333.png",
+   "lamp_energy_w": 115446.65,
+   "lens_mm": 35.0,
+   "peel": 1.0,
+   "seconds": 36.8,
+   "sukun_anchor_px": [
+    300.82,
+    115.28,
+    43.5
+   ]
+  },
+  "40": {
+   "L": 0.0,
+   "S_px": [
+    -279.98,
+    164.26,
+    27.085
+   ],
+   "core_radius": 0.805,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f040.png",
+   "lamp_energy_w": 140668.19,
+   "lens_mm": 135.0,
+   "peel": 0.0,
+   "seconds": 24.2,
+   "sukun_anchor_px": [
+    -290.69,
+    315.64,
+    27.372
+   ]
+  },
+  "72": {
+   "L": 0.0,
+   "S_px": [
+    -155.97,
+    176.49,
+    22.601
+   ],
+   "core_radius": 0.805,
+   "core_visible": false,
+   "ember": 0.0,
+   "file": "greybox_f072.png",
+   "lamp_energy_w": 182255.02,
+   "lens_mm": 117.61,
+   "peel": 0.0,
+   "seconds": 26.0,
+   "sukun_anchor_px": [
+    -169.4,
+    334.21,
+    22.882
+   ]
+  }
+ },
+ "resolution": [
+  960,
+  540
+ ],
+ "samples": 32
+}

@@ -24,6 +24,7 @@
    "L_lamp"
   ],
   "SPHERE_FX": [
+   "GEO_sphere_proxy",
    "S_anchor"
   ],
   "STRIP": []
@@ -58,19 +59,20 @@
   335
  ],
  "lamp_energy_at_review_frames": {
-  "0": 7046.688,
-  "40": 10047.729,
-  "72": 13018.215,
-  "100": 13847.787,
-  "114": 14908.146,
-  "150": 17931.859,
-  "190": 20546.191,
-  "228": 20422.68,
-  "250": 19620.334,
-  "288": 19336.76,
-  "312": 20159.906,
-  "333": 8246.189
+  "0": 98653.625,
+  "40": 140668.188,
+  "72": 182255.016,
+  "100": 193869.031,
+  "114": 208714.047,
+  "150": 251046.047,
+  "190": 287646.688,
+  "228": 285917.531,
+  "250": 274684.688,
+  "288": 270714.656,
+  "312": 282238.688,
+  "333": 115446.648
  },
+ "lamp_power_w": 280000,
  "motion_blur": [
   true,
   0.5
@@ -82,7 +84,6 @@
   100
  ],
  "todo": [
-  "M1 word height map + displacement, grey-box sphere, exposure",
   "M2 strip and dust caches with Mesh Cache modifiers",
   "M3 materials, ember tube, volume noise",
   "M3/M4 compositor File Outputs per spec/passes.json"
@@ -120,7 +121,13 @@
   }
  },
  "word_grid": {
+  "displace": {
+   "hi": 0.15215548872947693,
+   "lo": -0.5,
+   "mid_level": 0.766688346862793,
+   "strength": 0.6521555185317993
+  },
   "spacing_r": 0.02,
-  "vertices": 1557740
+  "vertices": 1558837
  }
 }

@@ -10,7 +10,7 @@ import numpy as np
 from tests import _paths  # noqa: F401
 from cache_io import read_pc2, write_pc2
 from spec_io import load_spec, to_blender
-from strip_math import StripRig
+from strip_math import StripRig, clay_height
 
 REVIEW = [0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333]
 # Review frames plus every phase change: breath, peel, winding, tuck, settle.
@@ -62,7 +62,8 @@ class StripMathTests(unittest.TestCase):
     def test_whole_strip_on_clay_before_peel(self):
         st = self.states[100]
         self.assertFalse(st.wound.any())
-        np.testing.assert_allclose(st.centre[st.s > self.rig.TIP_BREATH_LENGTH, 1], self.rig.TAIL_HOVER, atol=1e-9)
+        rest = st.centre[st.s > self.rig.TIP_BREATH_LENGTH]
+        np.testing.assert_allclose(rest[:, 1], clay_height(rest[:, 0], rest[:, 2]) + self.rig.TAIL_HOVER, atol=2e-3)
 
     def test_all_wound_at_tuck(self):
         self.assertTrue(self.states[228].wound.all())
@@ -82,7 +83,7 @@ class StripMathTests(unittest.TestCase):
 
     def test_lift_zero_on_clay_one_on_sphere(self):
         for f, st in self.states.items():
-            on_clay = st.centre[:, 1] < self.rig.TAIL_HOVER + 1e-6
+            on_clay = st.centre[:, 1] < clay_height(st.centre[:, 0], st.centre[:, 2]) + self.rig.TAIL_HOVER + 1e-6
             if on_clay.any():
                 self.assertLess(st.lift[on_clay].max(), 1e-9, f"frame {f}")
             if st.wound.any():

@@ -3,18 +3,18 @@
     blender -b -P blender/scripts/build_scene.py -- --spec exp01-kuwwirat/spec --out blender/exp01.blend
     (or, with the bpy module from PyPI:  python blender/scripts/build_scene.py --out ...)
 
-What M0 builds
+What it builds (M0 skeleton + M1 grey-box)
 - Scene settings: units (1 m = 1 r), frames 0-335 at 24 fps, 1920x1080, Cycles and its
   sampling/light-path settings, film transparent, motion blur, AgX colour management in a
   Linear Rec.709 working space.
 - Collections and names from section 25.3.
 - CAM_main: one key per frame from camera_math.py (position, rotation, lens, focus, f-stop).
-- L_lamp: spot at the spec position aimed at S, power keyed per frame = exposure x lamp(f) x flicker(f).
-- Clay placeholders (flat, no word yet), the S anchor, the volume box.
+- L_lamp: spot at the spec position aimed at world.lamp.aimPoint, power keyed per frame = exposure x lamp(f) x flicker(f).
+- M1: the clay with the word pressed in (T_word_height.png through a Displace modifier on a 0.02 r
+  grid over world.word.field), the S anchor with a grey-box core sphere, the volume box.
 - View layers VL_world and VL_volume with light groups, the 'flat' AOV and mist.
 
 Left for later milestones (each marked TODO(Mn) below)
-- M1: word height map + displacement, grey-box sphere, exposure.
 - M2: strip and dust caches (bake_strip.py, bake_dust.py) and the Mesh Cache modifiers.
 - M3: final materials, ember tube, bounce fallback tuning.
 - M3/M4: compositor File Output nodes for the passes.json contract.
@@ -54,7 +54,8 @@ def parse_args():
     p.add_argument("--spec", default=os.path.normpath(os.path.join(root, "..", "exp01-kuwwirat", "spec")))
     p.add_argument("--out", default=os.path.join(root, "exp01.blend"))
     p.add_argument("--word-grid", type=float, default=0.02, help="clay grid spacing over the word, in r (spec: 0.02)")
-    p.add_argument("--lamp-power", type=float, default=20000.0, help="TODO(M1): exposure, in W; frozen after M1")
+    p.add_argument("--lamp-power", type=float, default=None, help="override world.lamp.powerW (exposure, set at M1 and frozen)")
+    p.add_argument("--allow-flat-clay", action="store_true", help="build without the word height map")
     p.add_argument("--lookdev", action="store_true", help="128 samples instead of the final 1024")
     p.add_argument("--report", default=os.path.join(root, "review", "build_report.json"))
     p.add_argument("--no-verify", action="store_true")
@@ -191,6 +192,7 @@ def build_lights(sc, spec, args):
     world, tl = spec["world"], Timeline(spec["timeline"])
     lp = world["lamp"]
     S = bl_vec(world["sphere"]["centre"])
+    power = args.lamp_power if args.lamp_power is not None else lp["powerW"]
     data = bpy.data.lights.new("L_lamp", type="SPOT")
     data.spot_size = math.radians(lp["spotSizeDeg"])
     data.spot_blend = lp["spotBlend"]
@@ -199,16 +201,18 @@ def build_lights(sc, spec, args):
     lamp = bpy.data.objects.new("L_lamp", data)
     lamp.location = bl_vec(lp["position"])
     lamp.rotation_mode = "QUATERNION"
-    lamp.rotation_quaternion = (S - lamp.location).to_track_quat("-Z", "Y")
+    aim = bl_vec(lp["aimPoint"]) if "aimPoint" in lp else S  # M1: the word's centre (world.lamp.aimNote)
+    lamp.rotation_quaternion = (aim - lamp.location).to_track_quat("-Z", "Y")
     lamp.lightgroup = "LG_lamp"
     bpy.data.collections["LIGHT"].objects.link(lamp)
     prefs = bpy.context.preferences.edit
     old = prefs.keyframe_new_interpolation_type
     prefs.keyframe_new_interpolation_type = "CONSTANT"  # flicker is on twos; never interpolate it
     for f in range(sc.frame_start, sc.frame_end + 1):
-        data.energy = args.lamp_power * tl.lamp(f) * tl.flicker(f)
+        data.energy = power * tl.lamp(f) * tl.flicker(f)
         data.keyframe_insert("energy", frame=f)
     prefs.keyframe_new_interpolation_type = old
+    data["power_w"] = power
     # Fallback bounce under the sphere (section 18): present, disabled.
     b = bpy.data.lights.new("L_bounce", type="AREA")
     b.size = 2.0
@@ -235,35 +239,68 @@ def build_clay(spec, args):
     far.location = bl_vec([cx, -0.002, cz])  # just under the word grid, so the two never z-fight
     far.data.materials.append(clay_mat)
     link(far, "CLAY")
-    bb = world["word"]["lettersBbox"]
-    marks = world["word"]["bboxWithDiacritics"]
-    margin = 1.5
-    x0, x1 = min(bb["xMin"], marks["xMin"]) - margin, max(bb["xMax"], marks["xMax"]) + margin
-    z0, z1 = min(bb["zMin"], marks["zMin"]) - margin, max(bb["zMax"], marks["zMax"]) + margin
+    # The fine grid covers world.word.field exactly, the rectangle the height map was rendered over.
+    F = world["word"]["field"]
+    x0, x1, z0, z1 = F["xMin"], F["xMax"], F["zMin"], F["zMax"]
     nx = max(2, int(round((x1 - x0) / args.word_grid)))
     nz = max(2, int(round((z1 - z0) / args.word_grid)))
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=nx, y_subdivisions=nz, size=1.0)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=nx, y_subdivisions=nz, size=1.0, calc_uvs=True)
     grid = bpy.context.active_object
     grid.name = grid.data.name = "GEO_clay_word"
+    # Local +X -> spec +x, local +Y -> Blender +Y = spec -z. UV u = 0 at xMin; v = 1 at local +Y = zMin,
+    # and Blender puts an image's first row at v = 1: image row 0 = zMin, as written.
     grid.scale = (x1 - x0, z1 - z0, 1.0)
     grid.location = bl_vec([(x0 + x1) / 2, 0.0, (z0 + z1) / 2])
     grid.data.materials.append(clay_mat)
     link(grid, "CLAY")
-    # TODO(M1): T_word_height (tools/make_word_mask.js -> heightmap_from_mask.py) and a Displace modifier:
-    #   impressions -0.5 r (diacritics -0.3 r), burr +0.1 r, wall softness 0.2 r.
-    tex_path = os.path.normpath(os.path.join(HERE, "..", "textures", "T_word_height.png"))
+    tex_dir = os.path.normpath(os.path.join(HERE, "..", "textures"))
+    tex_path = os.path.join(tex_dir, "T_word_height.png")
+    side_path = os.path.join(tex_dir, "T_word_height.json")
     grid["word_height_map"] = tex_path
     grid["word_height_map_present"] = os.path.exists(tex_path)
-    return far, grid, (nx + 1) * (nz + 1)
+    displace = None
+    if os.path.exists(tex_path) and os.path.exists(side_path):
+        with open(side_path, encoding="utf-8") as fh:
+            side = json.load(fh)
+        if side["field"] != F:
+            raise SystemExit("T_word_height.json was made for another word.field; rerun make_word_mask.js and heightmap_from_mask.py")
+        img = bpy.data.images.load(tex_path, check_existing=True)
+        img.name = "T_word_height"
+        img.colorspace_settings.name = side["displace"]["colourSpace"]
+        tex = bpy.data.textures.new("TX_word_height", type="IMAGE")
+        tex.image = img
+        tex.extension = "EXTEND"
+        tex.use_interpolation = True
+        mod = grid.modifiers.new("DISP_word", type="DISPLACE")
+        mod.texture = tex
+        mod.texture_coords = "UV"
+        mod.direction = "Z"  # local Z = spec +Y, the clay's up
+        mod.strength = side["displace"]["strength"]
+        mod.mid_level = side["displace"]["midLevel"]
+        grid.data.shade_smooth()
+        displace = {"strength": mod.strength, "mid_level": mod.mid_level, "lo": side["lo"], "hi": side["hi"]}
+    elif not args.allow_flat_clay:
+        raise SystemExit(f"{tex_path} is missing: run exp01-kuwwirat/tools/make_word_mask.js, then blender/scripts/heightmap_from_mask.py (or pass --allow-flat-clay)")
+    return far, grid, (nx + 1) * (nz + 1), displace
 
 
 def build_anchors_and_air(spec):
     world = spec["world"]
-    s_anchor = bpy.data.objects.new("S_anchor", None)  # TODO(M1): grey-box sphere here
+    s_anchor = bpy.data.objects.new("S_anchor", None)
     s_anchor.empty_display_type = "SPHERE"
     s_anchor.empty_display_size = world["sphere"]["finalRadius"]
     s_anchor.location = bl_vec(world["sphere"]["centre"])
     bpy.data.collections["SPHERE_FX"].objects.link(s_anchor)
+    # Grey-box sphere (M1): the wound ball's core, parented to S. render_greybox.py scales it to the
+    # current layer radius and hides it until the third wrap. TODO(M2): replaced by the wound strip itself.
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.0)
+    proxy = bpy.context.active_object
+    proxy.name = proxy.data.name = "GEO_sphere_proxy"
+    proxy.data.shade_smooth()
+    proxy.parent = s_anchor
+    proxy.location = (0, 0, 0)
+    proxy.data.materials.append(principled("M_grey_core", spec["palette"]["INK_NIGHT"], 0.6))
+    link(proxy, "SPHERE_FX")
     # TODO(M2): GEO_strip (+ Mesh Cache cache/strip.pc2) in STRIP; GEO_dust_points + GN_dust_instances in DUST.
     # TODO(M3): GEO_ember seam tube in SPHERE_FX, light group LG_ember.
     vol = world["volume"]
@@ -343,11 +380,11 @@ def main():
     setup_collections(sc)
     cam, baked = build_camera(sc, spec)
     lamp = build_lights(sc, spec, args)
-    _, _, grid_verts = build_clay(spec, args)
+    _, _, grid_verts, displace = build_clay(spec, args)
     build_anchors_and_air(spec)
     vl, vv = setup_view_layers(sc)
     sc["exp01_spec_dir"] = os.path.relpath(args.spec, os.path.dirname(os.path.abspath(args.out)))
-    sc["exp01_milestone"] = "M0 skeleton"
+    sc["exp01_milestone"] = "M1 grey-box"
     report = {
         "blender": bpy.app.version_string,
         "pin": open(os.path.join(HERE, "..", "BLENDER_VERSION"), encoding="utf-8").read().strip(),
@@ -381,9 +418,9 @@ def main():
         },
         "camera_keys": len(baked),
         "lamp_energy_at_review_frames": {},
-        "word_grid": {"spacing_r": args.word_grid, "vertices": grid_verts},
-        "todo": ["M1 word height map + displacement, grey-box sphere, exposure",
-                 "M2 strip and dust caches with Mesh Cache modifiers",
+        "word_grid": {"spacing_r": args.word_grid, "vertices": grid_verts, "displace": displace},
+        "lamp_power_w": lamp.data["power_w"],
+        "todo": ["M2 strip and dust caches with Mesh Cache modifiers",
                  "M3 materials, ember tube, volume noise",
                  "M3/M4 compositor File Outputs per spec/passes.json"],
     }

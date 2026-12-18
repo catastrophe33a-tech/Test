@@ -1,0 +1,43 @@
+{
+ "frames": {
+  "312": {
+   "lens_mm": 35.0,
+   "offset_px": [
+    0.0,
+    0.01
+   ],
+   "offset_r": 0.0,
+   "px_per_r": 22.04,
+   "sphere_centre_px": [
+    300.83,
+    115.29
+   ],
+   "sukun_on_clay_px": [
+    300.82,
+    115.28
+   ]
+  },
+  "333": {
+   "lens_mm": 35.0,
+   "offset_px": [
+    0.0,
+    0.01
+   ],
+   "offset_r": 0.0,
+   "px_per_r": 22.04,
+   "sphere_centre_px": [
+    300.83,
+    115.29
+   ],
+   "sukun_on_clay_px": [
+    300.82,
+    115.28
+   ]
+  }
+ },
+ "sphere_centre_seen_on_clay_from_K6": [
+  -0.2208,
+  0.0,
+  -0.1906
+ ]
+}

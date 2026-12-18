@@ -1,0 +1,12 @@
+{
+ "$comment": "strip_math.clay_height samples this (bilinear, cell centres). Height in r; 0 outside.",
+ "cellR": 0.05544921875,
+ "file": "T_word_envelope.npy",
+ "max": 0.1521238535642624,
+ "shape": [
+  396,
+  512
+ ],
+ "xMin": -6.281,
+ "zMin": -4.131
+}
