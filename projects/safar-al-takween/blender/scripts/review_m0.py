@@ -126,19 +126,25 @@ def write_table(spec, bake, speed, path):
     # findings computed from the numbers, not asserted by hand
     k1, k2 = keys[1], keys[2]
     total = np.linalg.norm(np.array(k2["position"]) - np.array(k1["position"]))
-    done70 = np.linalg.norm(bake[70].position - np.array(k1["position"])) / total
+    progress = {f: np.linalg.norm(bake[f].position - np.array(k1["position"])) / total for f in (70, 96)}
+    lens = np.array([c.lens_mm for c in bake])
+    lens_rate = np.r_[0.0, np.abs(np.diff(lens))]
+    key_rows = []
+    for k in keys[1:-1]:
+        f = k["frame"]
+        key_rows.append(f"{k['id']} f{f}: {speed[f]:.3f} → {speed[f + 1]:.3f} r/f, zoom {lens_rate[f]:.2f} → {lens_rate[f + 1]:.2f} mm/f")
     lines += [
         "",
-        "## Findings for the M1 camera pass",
+        "## Findings",
         "",
-        f"- **Speed jumps at K1 (f48) and K3 (f168).** Speed goes {speed[48]:.3f} → {speed[49]:.3f} r/f at f48 and {speed[168]:.3f} → {speed[169]:.3f} r/f at f168. "
-        "The `editorial` ease, cubic-bezier(0.2, 0.8, 0.2, 1), leaves its key at four times the segment's mean speed, and the segment before it ends slowly. "
-        "In one continuous take that reads as a jolt. Lens rate jumps with it (zoom 135 → 85 mm starts at "
-        f"{abs(bake[49].lens_mm - bake[48].lens_mm):.2f} mm/f). `tests/test_camera_math.py` records this as an expected failure.",
-        f"- **The B1 truck is front-loaded.** By f70 the camera has covered {done70 * 100:.0f}% of the K1 → K2 distance; the last 38 frames of B1 are a slow settle.",
-        "- **Suggested fix (for approval, not applied):** an ease that starts at the previous segment's end speed. For example, K1 → K2 `inOutSine` (truck feels like a dolly move) "
-        "and K3 → K4 a gentle `outSine` from rest, or a single monotone spline through K0–K4 with timing set by arc length.",
-        f"- **The crane is the fastest move:** peak {speed.max():.2f} r/f at f{int(np.argmax(speed))}, about {speed.max() * 24:.0f} r/s at 24 fps, with the lens settling at 35 mm.",
+        "- **Speed through the keys** (the step arriving at each key, then the step leaving it):",
+        *[f"  - {r}" for r in key_rows],
+        "  `tests/test_camera_math.py::test_speed_is_continuous_through_keys` checks that no key changes speed more than the frames around it.",
+        f"- **B1 truck progress** (K1 → K2 distance covered): {progress[70] * 100:.0f}% at f70, {progress[96] * 100:.0f}% at f96 (`tipReached`).",
+        f"- **The crane is the fastest move:** peak {speed.max():.2f} r/f at f{int(np.argmax(speed))}, about {speed.max() * 24:.0f} r/s at 24 fps; it starts and ends at rest.",
+        "- **History:** the v2 spec used `editorial`, cubic-bezier(0.2, 0.8, 0.2, 1), on K1 → K2 and K3 → K4. It left those keys at about four times the segment's mean speed "
+        "after segments that end slow (0.014 → 0.916 r/f at f48, 0.003 → 0.278 r/f at f168), and finished 96% of the truck by f70. Retuned after the M0 review: "
+        "`dolly` (0.4, 0.0248, 0.6, 1) leaves K1 at the push speed and comes to rest at K2; `settle` (0.37, 0, 0.2, 1) starts from rest at K3 and lands softly on the hold.",
     ]
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -259,11 +265,13 @@ def camera_plot(spec, strip, bake, P, speed, path):
             svg.text(inner[0] - 8, ty + 5, f"{t:g}", MUTED, 12, "end")
         svg.line([fr3(f, float(np.clip(v, lo, hi))) for f, v in enumerate(ys)], ACC, 2.5)
         if title.startswith("Speed"):
-            for f in (48, 168):
-                x, y = fr3(f, float(speed[f + 1]))
-                svg.circle(x, y, 6, stroke=INK, width=2)
-                svg.text(x + 8, y - 8, f"jump f{f}", INK, 13)
-    svg.text(60, 1520, "Speed jumps at f48 and f168 come from the 'editorial' ease (see camera_table.md, Findings). Blockout values: tuned at M1.", MUTED, 16)
+            for k in keys:
+                if k["id"] in ("K0", "K5"):
+                    continue
+                x, _ = fr3(k["frame"], lo)
+                svg.line([(x, inner[1]), (x, inner[1] + inner[3])], MUTED, 1, 0.5, "3,4")
+                svg.text(x + 4, inner[1] + 14, k["id"], MUTED, 11)
+    svg.text(60, 1520, "Eases after the M0 retune: linear push, dolly (K1 → K2), inOutSine (K2 → K3), settle (K3 → K4), hold, crane, hold. Speed is continuous through every key.", MUTED, 16)
     svg.save(path)
 
 

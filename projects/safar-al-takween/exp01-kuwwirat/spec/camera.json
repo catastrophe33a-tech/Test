@@ -3,9 +3,9 @@
   "sensor": {"widthMm": 36, "fit": "HORIZONTAL"},
   "keys": [
     {"id": "K0", "frame": 0,   "lensMm": 135, "position": [14.9, 1.10, 24.0], "target": [6.0, 0.40, -0.4], "ease": "linear"},
-    {"id": "K1", "frame": 48,  "lensMm": 135, "position": [14.6, 1.10, 23.4], "target": [5.9, 0.40, -0.4], "ease": "editorial"},
+    {"id": "K1", "frame": 48,  "lensMm": 135, "position": [14.6, 1.10, 23.4], "target": [5.9, 0.40, -0.4], "ease": "dolly"},
     {"id": "K2", "frame": 108, "lensMm": 85,  "position": [3.5, 1.20, 15.6],  "target": [0.3, 0.70, 0.0],  "ease": "inOutSine"},
-    {"id": "K3", "frame": 168, "lensMm": 50,  "position": [-1.15, 1.25, 16.5],"target": [0.0, 1.15, 0.0],  "ease": "editorial"},
+    {"id": "K3", "frame": 168, "lensMm": 50,  "position": [-1.15, 1.25, 16.5],"target": [0.0, 1.15, 0.0],  "ease": "settle"},
     {"id": "K4", "frame": 240, "lensMm": 40,  "position": [-2.07, 1.30, 11.7],"target": [0.0, 1.15, 0.0],  "ease": "hold"},
     {"id": "K5", "frame": 270, "lensMm": 40,  "position": [-2.07, 1.30, 11.7],"target": [0.0, 1.15, 0.0],  "ease": "crane"},
     {"id": "K6", "frame": 306, "lensMm": 35,  "position": [8.13, 43.5, 7.02], "target": [8.13, 0.0, 7.02], "up": [0, 0, -1], "ease": "hold"}
@@ -16,9 +16,11 @@
     "orientation": "quaternion slerp between per-key orientations (never lookAt during the crane)",
     "lens": "interpolate focal length with the same ease as position"
   },
+  "easesNote": "cubic-bezier(x1, y1, x2, y2) over time; each maps to arc length within its segment. M0 retune: 'editorial' (0.2, 0.8, 0.2, 1) left K1 and K3 at 4x mean speed after segments that end slow, a jolt in one take. 'dolly' leaves K1 at the K0->K1 push speed (y1/x1 = 0.0619 = push speed / K1->K2 mean speed; recompute if K0, K1 or K2 move) and comes to rest at K2. 'settle' starts from rest at K3 and lands softly on the K4 hold. Every key is now entered and left at matching speed.",
   "eases": {
     "linear": [0, 0, 1, 1],
-    "editorial": [0.2, 0.8, 0.2, 1],
+    "dolly": [0.4, 0.0248, 0.6, 1],
+    "settle": [0.37, 0, 0.2, 1],
     "inOutSine": [0.37, 0, 0.63, 1],
     "crane": [0.6, 0, 0.2, 1]
   },

@@ -32,7 +32,7 @@ Paths above are relative to `projects/safar-al-takween/`. Nothing here renders. 
 | `scripts/cache_io.py` | Deterministic PC2 and JSON writers (used by the M2 bakes and the tests) |
 | `scripts/build_scene.py` | The scene skeleton (see its docstring for what is built and what is TODO by milestone) |
 | `scripts/review_m0.py`, `scripts/svg_to_jpg.mjs` | The M0 review sheets in `review/` |
-| `scripts/tests/` | 33 tests; one expected failure records the camera speed jumps at f48 and f168 |
+| `scripts/tests/` | 33 tests, including speed continuity through every camera key |
 
 ## M0 review sheets
 

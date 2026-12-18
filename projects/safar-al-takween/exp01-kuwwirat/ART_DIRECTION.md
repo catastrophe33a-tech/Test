@@ -467,16 +467,17 @@ The values come from `spec/camera.json`. The sensor is 36 mm wide with horizonta
 | Key | f | Lens | Position | Target | Ease to next |
 |---|---|---|---|---|---|
 | K0 | 0 | 135 | (14.9, 1.10, 24.0) | (6.0, 0.40, −0.4) | linear (1.5% push) |
-| K1 | 48 | 135 | (14.6, 1.10, 23.4) | (5.9, 0.40, −0.4) | editorial |
+| K1 | 48 | 135 | (14.6, 1.10, 23.4) | (5.9, 0.40, −0.4) | dolly = bezier(0.4, 0.0248, 0.6, 1) |
 | K2 | 108 | 85 | (3.5, 1.20, 15.6) | (0.3, 0.70, 0.0) | inOutSine |
-| K3 | 168 | 50 | (−1.15, 1.25, 16.5) | S = (0, 1.15, 0) | editorial |
+| K3 | 168 | 50 | (−1.15, 1.25, 16.5) | S = (0, 1.15, 0) | settle = bezier(0.37, 0, 0.2, 1) |
 | K4 | 240 | 40 | (−2.07, 1.30, 11.7) | S | hold |
 | K5 | 270 | 40 | = K4, micro-drift | S | crane = bezier(0.6, 0, 0.2, 1) |
 | K6 | 306 | 35 | (8.13, 43.5, 7.02) | (8.13, 0, 7.02), up −Z | hold |
 
 - **Interpolation:** position uses centripetal Catmull-Rom through the keys, plus the crane control point (2, 12, 20) between K5 and K6. Orientation is a quaternion slerp. Lens uses the position's ease.
 - **Implementation:** evaluate per frame in a script (`blender/scripts/camera_math.py`) and bake one key per frame in Blender. Do not rely on Blender's own Bézier handles. The keys use **LINEAR** interpolation: values at whole frames are exactly the script's, and the sub-frame motion that motion blur samples stays continuous (with CONSTANT keys the camera, the one thing meant to blur, would not). The lamp's power keys are CONSTANT, because flicker is on twos.
-- **M0 review:** `blender/review/camera_table.md` and `camera_path.jpg`. They show a speed and zoom-rate jump at K1 (f48) and K3 (f168), caused by the `editorial` ease leaving its key fast after a segment that ends slow. To be retuned at M1; recorded as an expected failure in `tests/test_camera_math.py`.
+- **Eases (retuned after the M0 review):** every key is entered and left at matching speed. `dolly` leaves K1 at the K0 → K1 push speed (y1/x1 = 0.0619, the push speed over the K1 → K2 mean speed; recompute it if K0, K1 or K2 move) and comes to rest at K2. The truck is 30% done at f70 and 92% at f96, the `tipReached` event. `settle` starts from rest at K3 and lands softly on the K4 hold. v2 used `editorial`, bezier(0.2, 0.8, 0.2, 1), which left K1 and K3 at about four times the mean speed: a jolt in one take. `tests/test_camera_math.py` now fails any such jump.
+- **M0 review:** `blender/review/camera_table.md` and `camera_path.jpg`.
 - **Focus distance** is baked per frame from the focus target in `camera.json → focus`.
 - **Blockout status:** these are starting values, to be tuned at M1. The beats, the lens progression, and the right-to-left rule are fixed.
 
@@ -715,7 +716,7 @@ projects/safar-al-takween/
   - seam normal equal to +Y by f252
   - byte-identical caches across two runs
   - plus: segment lengths within 3% (no stretch), the free span stays outside the sphere, the contact constraint while winding, the settle without a pop, the world still after f252, dust counts and capture times, and frame N alone equals frame N in a sequence
-- `tests/test_camera_math.py` checks keys hit exactly, the final view straight down with up −Z, orthonormal rotations, and no jumps. Speed continuity through the keys is an **expected failure** until M1 retunes the eases.
+- `tests/test_camera_math.py` checks keys hit exactly, the final view straight down with up −Z, orthonormal rotations, and no jumps. They also check that speed and zoom rate are continuous through every key.
 - `tests/test_timeline_math.py` pins the curves to values computed by the JavaScript helper, so Blender and Remotion share one timing.
 - Run: `python3 -m unittest discover -s blender/scripts -t blender/scripts` (numpy only), or with Blender's Python.
 - Stills only, at the review frames (§27): `blender -b blender/exp01.blend -f 228`. **Do not render with `-a` until the user approves.**
@@ -774,7 +775,7 @@ projects/safar-al-takween/
 
 **Review frames:** `0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`. These match panels P01–P12.
 
-**M0 status:** the Remotion animatic, `build_scene.py` (verified headless with bpy 5.3.1: the baked camera matches `camera_math.py` to 3.5e-7), `strip_math.py` and 33 tests (all pass, with one expected failure) are built. The camera table and plot for the gate are in `blender/review/`. `strip_preview.jpg` shows the strip maths through the camera at the review frames, as a wireframe diagram, not a render.
+**M0 status:** the Remotion animatic, `build_scene.py` (verified headless with bpy 5.3.1: the baked camera matches `camera_math.py` to 3.5e-7), `strip_math.py` and 33 tests (all pass) are built, and the camera eases are retuned. The camera table and plot for the gate are in `blender/review/`. `strip_preview.jpg` shows the strip maths through the camera at the review frames, as a wireframe diagram, not a render.
 
 ---
 

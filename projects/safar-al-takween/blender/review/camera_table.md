@@ -9,23 +9,23 @@ Azimuth is measured in the XZ plane from −Z toward +X; elevation is above the 
 | 1 |  | B0 | K0->K1 (linear) | (14.89, 1.10, 23.99) | -20.0 | -1.5 | 135.0 | 15.2 | 25.97 | 4.0 | 0.014 |
 | 40 |  | B0 | K0->K1 (linear) | (14.67, 1.10, 23.49) | -20.1 | -1.6 | 135.0 | 15.2 | 25.45 | 4.0 | 0.014 |
 | 47 |  | B0 | K0->K1 (linear) | (14.61, 1.10, 23.41) | -20.1 | -1.6 | 135.0 | 15.2 | 25.36 | 4.0 | 0.014 |
-| 48 | K1 | B1 | K1->K2 (editorial) | (14.60, 1.10, 23.40) | -20.1 | -1.6 | 135.0 | 15.2 | 25.35 | 4.0 | 0.014 |
-| 49 |  | B1 | K1->K2 (editorial) | (13.95, 1.10, 22.75) | -19.5 | -1.6 | 131.6 | 15.6 | 24.62 | 4.0 | 0.916 |
-| 70 |  | B1 | K1->K2 (editorial) | (4.99, 1.19, 16.16) | -12.6 | -1.8 | 90.9 | 22.4 | 16.71 | 2.8 | 0.161 |
-| 72 |  | B1 | K1->K2 (editorial) | (4.74, 1.19, 16.04) | -12.4 | -1.8 | 89.8 | 22.7 | 16.56 | 2.8 | 0.133 |
-| 100 |  | B1 | K1->K2 (editorial) | (3.53, 1.20, 15.61) | -11.6 | -1.8 | 85.1 | 23.9 | 15.94 | 2.8 | 0.009 |
-| 107 |  | B1 | K1->K2 (editorial) | (3.50, 1.20, 15.60) | -11.6 | -1.8 | 85.0 | 23.9 | 15.93 | 2.8 | 0.001 |
-| 108 | K2 | B2 | K2->K3 (inOutSine) | (3.50, 1.20, 15.60) | -11.6 | -1.8 | 85.0 | 23.9 | 15.93 | 2.8 | 0.000 |
+| 48 | K1 | B1 | K1->K2 (dolly) | (14.60, 1.10, 23.40) | -20.1 | -1.6 | 135.0 | 15.2 | 25.35 | 4.0 | 0.014 |
+| 49 |  | B1 | K1->K2 (dolly) | (14.59, 1.10, 23.38) | -20.1 | -1.6 | 134.9 | 15.2 | 25.33 | 4.0 | 0.022 |
+| 70 |  | B1 | K1->K2 (dolly) | (11.58, 1.13, 20.69) | -17.6 | -1.6 | 120.1 | 17.0 | 22.23 | 2.8 | 0.332 |
+| 72 |  | B1 | K1->K2 (dolly) | (11.04, 1.13, 20.26) | -17.1 | -1.7 | 117.6 | 17.4 | 21.72 | 2.8 | 0.350 |
+| 100 |  | B1 | K1->K2 (dolly) | (3.99, 1.20, 15.74) | -11.9 | -1.8 | 86.9 | 23.4 | 16.14 | 2.8 | 0.137 |
+| 107 |  | B1 | K1->K2 (dolly) | (3.51, 1.20, 15.60) | -11.6 | -1.8 | 85.0 | 23.9 | 15.94 | 2.8 | 0.023 |
+| 108 | K2 | B2 | K2->K3 (inOutSine) | (3.50, 1.20, 15.60) | -11.6 | -1.8 | 85.0 | 23.9 | 15.93 | 2.8 | 0.008 |
 | 109 |  | B2 | K2->K3 (inOutSine) | (3.50, 1.20, 15.60) | -11.6 | -1.8 | 85.0 | 23.9 | 15.93 | 2.8 | 0.003 |
 | 114 |  | B2 | K2->K3 (inOutSine) | (3.39, 1.20, 15.58) | -11.2 | -1.8 | 84.2 | 24.1 | 15.92 | 2.4 | 0.036 |
 | 150 |  | B2 | K2->K3 (inOutSine) | (-0.19, 1.24, 16.55) | 0.8 | -0.6 | 57.1 | 35.0 | 16.55 | 2.0 | 0.105 |
 | 167 |  | B2 | K2->K3 (inOutSine) | (-1.15, 1.25, 16.50) | 4.0 | -0.3 | 50.0 | 39.6 | 16.54 | 2.0 | 0.010 |
-| 168 | K3 | B3 | K3->K4 (editorial) | (-1.15, 1.25, 16.50) | 4.0 | -0.3 | 50.0 | 39.6 | 16.54 | 2.0 | 0.003 |
-| 169 |  | B3 | K3->K4 (editorial) | (-1.35, 1.25, 16.31) | 4.3 | -0.4 | 49.4 | 40.0 | 16.37 | 2.0 | 0.278 |
-| 190 |  | B3 | K3->K4 (editorial) | (-1.96, 1.29, 12.53) | 9.0 | -0.7 | 41.7 | 46.7 | 12.68 | 2.0 | 0.071 |
-| 228 |  | B3 | K3->K4 (editorial) | (-2.07, 1.30, 11.72) | 10.0 | -0.7 | 40.0 | 48.4 | 11.90 | 2.0 | 0.003 |
-| 239 |  | B3 | K3->K4 (editorial) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.000 |
-| 240 | K4 | B4 | K4->K5 (hold) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.000 |
+| 168 | K3 | B3 | K3->K4 (settle) | (-1.15, 1.25, 16.50) | 4.0 | -0.3 | 50.0 | 39.6 | 16.54 | 2.0 | 0.003 |
+| 169 |  | B3 | K3->K4 (settle) | (-1.15, 1.25, 16.50) | 4.0 | -0.3 | 50.0 | 39.6 | 16.54 | 2.0 | 0.002 |
+| 190 |  | B3 | K3->K4 (settle) | (-1.84, 1.27, 14.60) | 6.5 | -0.5 | 45.8 | 42.9 | 14.72 | 2.0 | 0.184 |
+| 228 |  | B3 | K3->K4 (settle) | (-2.06, 1.30, 11.78) | 9.9 | -0.7 | 40.2 | 48.3 | 11.96 | 2.0 | 0.016 |
+| 239 |  | B3 | K3->K4 (settle) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.002 |
+| 240 | K4 | B4 | K4->K5 (hold) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.001 |
 | 241 |  | B4 | K4->K5 (hold) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.000 |
 | 250 |  | B4 | K4->K5 (hold) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.000 |
 | 269 |  | B4 | K4->K5 (hold) | (-2.07, 1.30, 11.70) | 10.0 | -0.7 | 40.0 | 48.5 | 11.88 | 2.0 | 0.000 |
@@ -39,9 +39,15 @@ Azimuth is measured in the XZ plane from −Z toward +X; elevation is above the 
 | 333 |  | B5 | K6 hold | (8.13, 43.50, 7.02) | 0.0 | -90.0 | 35.0 | 54.4 | 43.50 | 8.0 | 0.000 |
 | 335 |  | B5 | K6 hold | (8.13, 43.50, 7.02) | 0.0 | -90.0 | 35.0 | 54.4 | 43.50 | 8.0 | 0.000 |
 
-## Findings for the M1 camera pass
+## Findings
 
-- **Speed jumps at K1 (f48) and K3 (f168).** Speed goes 0.014 → 0.916 r/f at f48 and 0.003 → 0.278 r/f at f168. The `editorial` ease, cubic-bezier(0.2, 0.8, 0.2, 1), leaves its key at four times the segment's mean speed, and the segment before it ends slowly. In one continuous take that reads as a jolt. Lens rate jumps with it (zoom 135 → 85 mm starts at 3.35 mm/f). `tests/test_camera_math.py` records this as an expected failure.
-- **The B1 truck is front-loaded.** By f70 the camera has covered 89% of the K1 → K2 distance; the last 38 frames of B1 are a slow settle.
-- **Suggested fix (for approval, not applied):** an ease that starts at the previous segment's end speed. For example, K1 → K2 `inOutSine` (truck feels like a dolly move) and K3 → K4 a gentle `outSine` from rest, or a single monotone spline through K0–K4 with timing set by arc length.
-- **The crane is the fastest move:** peak 4.63 r/f at f285, about 111 r/s at 24 fps, with the lens settling at 35 mm.
+- **Speed through the keys** (the step arriving at each key, then the step leaving it):
+  - K1 f48: 0.014 → 0.022 r/f, zoom 0.00 → 0.08 mm/f
+  - K2 f108: 0.008 → 0.003 r/f, zoom 0.03 → 0.02 mm/f
+  - K3 f168: 0.003 → 0.002 r/f, zoom 0.02 → 0.00 mm/f
+  - K4 f240: 0.001 → 0.000 r/f, zoom 0.00 → 0.00 mm/f
+  - K5 f270: 0.000 → 0.037 r/f, zoom 0.00 → 0.00 mm/f
+  `tests/test_camera_math.py::test_speed_is_continuous_through_keys` checks that no key changes speed more than the frames around it.
+- **B1 truck progress** (K1 → K2 distance covered): 30% at f70, 92% at f96 (`tipReached`).
+- **The crane is the fastest move:** peak 4.63 r/f at f285, about 111 r/s at 24 fps; it starts and ends at rest.
+- **History:** the v2 spec used `editorial`, cubic-bezier(0.2, 0.8, 0.2, 1), on K1 → K2 and K3 → K4. It left those keys at about four times the segment's mean speed after segments that end slow (0.014 → 0.916 r/f at f48, 0.003 → 0.278 r/f at f168), and finished 96% of the truck by f70. Retuned after the M0 review: `dolly` (0.4, 0.0248, 0.6, 1) leaves K1 at the push speed and comes to rest at K2; `settle` (0.37, 0, 0.2, 1) starts from rest at K3 and lands softly on the hold.

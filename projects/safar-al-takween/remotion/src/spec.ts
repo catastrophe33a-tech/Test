@@ -42,6 +42,6 @@ export const timeline = timelineJson as unknown as {
 	};
 };
 
-export const camera = cameraJson as unknown as {keys: CameraKey[]};
+export const camera = cameraJson as unknown as {keys: (CameraKey & {ease: string})[]; eases: Record<string, [number, number, number, number]>};
 export const palette = paletteJson as unknown as Record<string, string>;
 export const panels = (panelsJson as unknown as {panels: Panel[]}).panels;

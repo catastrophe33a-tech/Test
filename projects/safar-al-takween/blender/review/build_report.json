@@ -2,9 +2,9 @@
  "blender": "5.3.1",
  "camera_keys": 336,
  "camera_verification": {
-  "maxLensErrorMm": 4.076722291301849e-06,
+  "maxLensErrorMm": 6.210139190443442e-06,
   "maxPositionError": 0.0,
-  "maxRotationError": 3.46451997756958e-07,
+  "maxRotationError": 3.1478703022003174e-07,
   "ok": true
  },
  "collections": {

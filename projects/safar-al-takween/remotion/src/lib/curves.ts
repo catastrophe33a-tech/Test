@@ -53,3 +53,19 @@ export const lampCurve = (keys: [number, number][], easeOnDim?: string) => {
 		return base(f);
 	};
 };
+
+/** CSS-style cubic-bezier(x1, y1, x2, y2) as an ease of time u in [0, 1]. Same as camera_math.py. */
+export const cubicBezierEase = (x1: number, y1: number, x2: number, y2: number) => {
+	const bez = (t: number, a: number, b: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3;
+	return (u: number) => {
+		const x = Math.min(1, Math.max(0, u));
+		let lo = 0;
+		let hi = 1;
+		for (let i = 0; i < 60; i++) {
+			const mid = 0.5 * (lo + hi);
+			if (bez(mid, x1, x2) < x) lo = mid;
+			else hi = mid;
+		}
+		return bez(0.5 * (lo + hi), y1, y2);
+	};
+};

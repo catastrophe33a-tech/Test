@@ -49,25 +49,20 @@ class CameraTests(unittest.TestCase):
         lens = np.array([c.lens_mm for c in self.bake])
         self.assertLess(np.abs(np.diff(lens)).max(), 5.0)
 
-    @unittest.expectedFailure
     def test_speed_is_continuous_through_keys(self):
-        """KNOWN BLOCKOUT ISSUE, to be fixed at M1 by retuning camera.json eases.
-
-        The 'editorial' ease, cubic-bezier(0.2, 0.8, 0.2, 1), leaves its first key at four times the
-        segment's mean speed, while the segment before it ends slow. At K1 (f48) and K3 (f168) the
-        camera's speed and zoom rate therefore jump in one frame: a jolt in a single continuous take.
-        When this test starts passing, remove expectedFailure.
-        """
+        """No jolt at a key: the change in speed (and zoom rate) across each key is no larger than the
+        frame-to-frame changes just before and after it. The M0 'editorial' ease failed this by about
+        10x at K1 (f48) and K3 (f168); the 'dolly' and 'settle' eases pass."""
         P = np.array([c.position for c in self.bake])
         lens = np.array([c.lens_mm for c in self.bake])
-        for k in self.spec["camera"]["keys"][1:-1]:
-            f = k["frame"]
-            for series in (P, lens[:, None]):
-                before = np.linalg.norm(series[f] - series[f - 1])
-                after = np.linalg.norm(series[f + 1] - series[f])
-                if max(before, after) > 1e-3:
-                    ratio = after / max(before, 1e-9)
-                    self.assertTrue(0.5 <= ratio <= 2.0, f"{k['id']} f{f}: step {before:.4f} -> {after:.4f}")
+        for series, floor, unit in ((P, 0.01, "r/f"), (lens[:, None], 0.1, "mm/f")):
+            v = np.r_[0.0, np.linalg.norm(np.diff(series, axis=0), axis=1)]  # v[f]: step arriving at frame f
+            for k in self.spec["camera"]["keys"][1:-1]:
+                f = k["frame"]
+                across = abs(v[f + 1] - v[f])
+                neigh = [abs(v[g + 1] - v[g]) for g in list(range(f - 6, f)) + list(range(f + 1, f + 7))]
+                self.assertLessEqual(across, max(floor, 1.5 * max(neigh)),
+                                     f"{k['id']} f{f}: {v[f]:.4f} -> {v[f + 1]:.4f} {unit}")
 
     def test_focus_positive_and_continuous(self):
         fd = np.array([c.focus_distance for c in self.bake])

@@ -3,7 +3,7 @@
 // No final art here: the panels are sketches; the HUD is the instrument.
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {loadFonts, FONT} from '../lib/fonts';
-import {lampCurve, monotone, onTwos, smoothstep} from '../lib/curves';
+import {cubicBezierEase, lampCurve, monotone, onTwos} from '../lib/curves';
 import {camera, palette, panels, timeline} from '../spec';
 
 loadFonts();
@@ -18,13 +18,16 @@ export type AnimaticProps = {
 const wind = monotone(timeline.curves.wind.keys);
 const lamp = lampCurve(timeline.curves.lamp.keys, timeline.curves.lamp.easeOnDim);
 
+// Lens uses each segment's ease from camera.json, exactly as blender/scripts/camera_math.py does.
+const easeFns = Object.fromEntries(Object.entries(camera.eases).map(([k, v]) => [k, cubicBezierEase(...v)]));
 const lensAt = (f: number) => {
 	const k = camera.keys;
 	if (f <= k[0].frame) return k[0].lensMm;
 	for (let i = 0; i < k.length - 1; i++) {
-		if (f <= k[i + 1].frame) {
-			const t = smoothstep((f - k[i].frame) / (k[i + 1].frame - k[i].frame));
-			return k[i].lensMm + (k[i + 1].lensMm - k[i].lensMm) * t;
+		if (f < k[i + 1].frame) {
+			const ease = k[i].ease === 'hold' ? () => 0 : easeFns[k[i].ease];
+			const e = ease((f - k[i].frame) / (k[i + 1].frame - k[i].frame));
+			return k[i].lensMm + (k[i + 1].lensMm - k[i].lensMm) * e;
 		}
 	}
 	return k[k.length - 1].lensMm;
