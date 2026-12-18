@@ -1,0 +1,8 @@
+node_modules/
+out/
+.remotion/
+# Copied from ../exp01-kuwwirat/storyboard and ../assets by `npm run sync`
+public/exp01/panels/
+public/fonts/
+# Written by Blender (large, versioned per render)
+public/exp01/blender/

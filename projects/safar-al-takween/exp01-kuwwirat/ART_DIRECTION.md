@@ -596,18 +596,18 @@ These were inspected on 2026-12-18.
 
 ## 24. Project structure
 
-Items marked ✅ exist now. Items marked ⬜ are planned and must be created by the implementer.
+Items marked ✅ exist now. 🟡 means partly built. Items marked ⬜ are planned and must be created by the implementer.
 
 ```
 projects/safar-al-takween/
 ├── README.md                                   ✅ project index
 ├── assets/
-│   ├── fonts/Amiri-Regular-arabic.woff2        ✅ (+ Bold, Amiri-OFL.txt)
+│   ├── fonts/Amiri-Regular-arabic.woff2        ✅ (+ Bold, latin and latin-ext subsets, Amiri-OFL.txt)
 │   └── scans/                                  ⬜ production scans (large files outside git or in LFS)
 ├── exp01-kuwwirat/
 │   ├── ART_DIRECTION.md                        ✅ this document
 │   ├── spec/                                   ✅ timeline · camera · world · palette · passes (.json)
-│   ├── storyboard/                             ✅ panels/, contact-sheet, diagrams/, palette, typography/, tools/
+│   ├── storyboard/                             ✅ panels/, panels.json, contact-sheet, diagrams/, palette, typography/, tools/
 │   └── tools/
 │       └── make_word_mask.js                   ⬜ Chromium → 8192 px word mask (no sukūn)
 ├── blender/                                    ⬜
@@ -624,18 +624,20 @@ projects/safar-al-takween/
 │   │   └── tests/test_strip_math.py            ⬜ continuity, arc length, lift range, determinism
 │   ├── cache/                                  ⬜ (git-ignored)
 │   └── textures/                               ⬜ procedural prototypes A1–A5, then scans
-└── remotion/                                   ⬜
-    ├── package.json · tsconfig.json · remotion.config.ts · .gitignore
+└── remotion/                                   🟡 M0 built (animatic); Exp01Kuwwirat at M3
+    ├── package.json · tsconfig.json · remotion.config.ts · .gitignore   ✅
+    ├── scripts/sync-assets.mjs                 ✅ copies storyboard JPEGs + Amiri subsets into public/ (runs before studio/still)
+    ├── scripts/review-stills.mjs               ✅ renders the review frames listed in storyboard/panels.json as stills
     ├── public/exp01/
-    │   ├── panels/                             ⬜ copies of the storyboard JPEGs (for the animatic)
+    │   ├── panels/                             ✅ synced copies of the storyboard JPEGs (git-ignored)
     │   ├── void-plate.jpg                      ⬜ A8
     │   └── blender/vNNN/{world,volume,ember,matte,mist,contour}/   ⬜ (git-ignored; written by Blender)
     └── src/
-        ├── index.ts · Root.tsx                 ⬜ registers Exp01Animatic and Exp01Kuwwirat
-        ├── spec.ts                             ⬜ imports ../../exp01-kuwwirat/spec/*.json
-        ├── lib/ (curves.ts, cadence.ts, seeded.ts, fonts.ts)
+        ├── index.ts · Root.tsx                 ✅ registers Exp01Animatic (Exp01Kuwwirat added at M3)
+        ├── spec.ts                             ✅ imports ../../exp01-kuwwirat/spec/*.json and storyboard/panels.json
+        ├── lib/ curves.ts ✅ · fonts.ts ✅ · cadence.ts ⬜ · seeded.ts ⬜
         └── exp01/
-            ├── Animatic.tsx                    ⬜ storyboard panels held at their frames + beat/frame HUD
+            ├── Animatic.tsx                    ✅ storyboard panels held at their frames + beat/ḥaraka/curve HUD
             ├── Exp01.tsx                       ⬜ layer stack (§26.4)
             └── layers/ VoidPlate · PassLayer · Halation · Contour · Grain · Vignette
 ```

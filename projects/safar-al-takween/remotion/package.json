@@ -1,0 +1,26 @@
+{
+  "name": "safar-al-takween-remotion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Safar Al-Takween: Remotion side (2D layers, assembly, animatic). 3D comes from Blender.",
+  "scripts": {
+    "sync": "node scripts/sync-assets.mjs",
+    "prestudio": "npm run sync",
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "prestill": "npm run sync",
+    "still": "remotion still src/index.ts",
+    "prestills:review": "npm run sync",
+    "stills:review": "node scripts/review-stills.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

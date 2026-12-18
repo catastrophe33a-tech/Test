@@ -7,7 +7,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 
 | Experiment | Line | Status |
 |---|---|---|
-| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. Nothing has been rendered. |
+| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 animatic built in `remotion/`. Only review stills have been rendered; no film. |
 
 ## Layout
 
@@ -15,7 +15,19 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 - `exp01-kuwwirat/ART_DIRECTION.md`: the full visual specification and the implementation requirements for Blender and Remotion.
 - `exp01-kuwwirat/spec/`: the JSON specs that Blender and Remotion both read (timing, camera, world, palette, passes).
 - `exp01-kuwwirat/storyboard/`: panels, contact sheet, diagrams, and the generator script.
-- `blender/` and `remotion/`: planned; see ART_DIRECTION.md §24.
+- `remotion/`: the Remotion project. At M0 it holds `Exp01Animatic`, the timing animatic (see below).
+- `blender/`: planned; see ART_DIRECTION.md §24.
+
+## Opening the animatic (M0)
+
+```
+cd projects/safar-al-takween/remotion
+npm install
+npm run studio          # opens Remotion Studio; pick Exp01Animatic
+npm run stills:review   # optional: one PNG per storyboard panel frame into out/stills/
+```
+
+Each storyboard panel is held from its frame until the next one, over the exact 336 frames (14 s at 24 fps). The HUD shows the panel, the beat and its ḥaraka, the frame and time, and the curves read from `spec/timeline.json` and `spec/camera.json`: wind w(f) on twos, lamp, ember and lens. Props: `showHud`, `showNotes`, and `dissolveFrames` (0 = hard cuts).
 
 ## Rendering policy
 
