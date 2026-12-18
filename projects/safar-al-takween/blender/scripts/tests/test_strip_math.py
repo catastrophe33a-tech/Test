@@ -130,6 +130,17 @@ class StripMathTests(unittest.TestCase):
             a, b = self.rig.state(f - 1), self.rig.state(f)
             self.assertEqual(a.centre.tobytes(), b.centre.tobytes(), f"frame {f}")
 
+    def test_winding_on_ones_when_the_spec_says_so(self):
+        import copy
+
+        spec = copy.deepcopy(self.spec)
+        spec["timeline"]["curves"]["wind"]["cadence"] = "ones"
+        rig = StripRig(spec, n_segments=400, dense=20000)
+        for f in (151, 191, 205, 227):
+            self.assertGreater(rig.L_of(f), rig.L_of(f - 1), f"frame {f}")
+            self.assertGreater(np.abs(rig.R_of(f) - rig.R_of(f - 1)).max(), 1e-6, f"frame {f}")
+        self.assertAlmostEqual(rig.L_of(228), self.rig.L_of(228) * rig.S_total / self.rig.S_total, places=9)
+
     def test_settle_is_on_ones(self):
         for f in (229, 235, 245):
             self.assertGreater(np.abs(self.rig.R_of(f) - self.rig.R_of(f - 1)).max(), 1e-6, f"frame {f}")

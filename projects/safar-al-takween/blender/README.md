@@ -31,6 +31,11 @@ python blender/scripts/build_scene.py                  # reads the caches (--no-
 python blender/scripts/render_greybox.py               # -> review/m2/greybox_f###.png, greybox_report.json
 python3 blender/scripts/review_m2.py                   # -> review/m2/m2_gate.json, motion_m2.svg, contact_m2.jpg
 node blender/scripts/svg_to_jpg.mjs blender/review/m2/motion_m2.svg
+
+# motion test (an animation render: only with the user's approval). Bake and build each variant from its own
+# spec copy (e.g. world.strip.wraps, timeline.curves.wind.cadence) into its own folder, then:
+python blender/scripts/render_motion_test.py -- --blend <variant>/exp01.blend --out <variant>/seq --frames 168-240
+python3 blender/scripts/compose_motion_test.py --out blender/review/m2/motion_test --variant "A|label|<variant>/seq" ...
 ```
 
 Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` renders stills at the review frames only. A full render (`-a`) happens only after the user approves it. Headless EEVEE needs an EGL driver; on a bare Linux container, Mesa (`libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1`) works on the CPU.
@@ -52,8 +57,10 @@ Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` re
 | `scripts/render_greybox.py` | EEVEE stills of the built scene at the review frames, after checking the evaluated strip, ember and dust against the maths |
 | `scripts/review_m1.py` | The M1 contact sheet, the K6 sukūn overlay and the gate numbers (M1's stills came from an earlier render_greybox.py that built the strip per frame) |
 | `scripts/review_m2.py` | The M2 gate in numbers: around nothing, seam level, pops and holds, right-to-left travel |
+| `scripts/render_motion_test.py` | A low-resolution EEVEE PNG sequence of a frame range (480x270, 4 samples), for judging motion |
+| `scripts/compose_motion_test.py` | Variants side by side, labelled, as MP4s, plus a filmstrip of consecutive frames |
 | `scripts/review_m0.py`, `scripts/svg_to_jpg.mjs` | The M0 review sheets in `review/` |
-| `scripts/tests/` | 39 tests, including speed continuity through every camera key, the winding on twos and the settle and dust on ones, nothing inside the ball, and no dust pops |
+| `scripts/tests/` | 40 tests, including speed continuity through every camera key, the winding on twos (or on ones when the spec says so), the settle and dust on ones, nothing inside the ball, and no dust pops |
 
 ## M0 review sheets
 

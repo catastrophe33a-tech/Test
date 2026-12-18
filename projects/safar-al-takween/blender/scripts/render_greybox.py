@@ -45,6 +45,7 @@ def parse_args():
     root = os.path.normpath(os.path.join(HERE, ".."))
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--blend", default=os.path.join(root, "exp01.blend"))
+    p.add_argument("--spec", default=None, help="the spec the caches were baked from (default exp01-kuwwirat/spec)")
     p.add_argument("--out", default=os.path.join(root, "review", "m2"))
     p.add_argument("--frames", default=",".join(map(str, REVIEW_FRAMES)))
     p.add_argument("--scale", type=int, default=50, help="resolution percentage (50 = 960x540)")
@@ -87,7 +88,7 @@ def main():
     args = parse_args()
     if bpy.data.filepath != os.path.abspath(args.blend):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.blend))
-    spec = load_spec()
+    spec = load_spec(args.spec)
     rig = StripRig(spec)
     sc = bpy.context.scene
     cam = sc.camera

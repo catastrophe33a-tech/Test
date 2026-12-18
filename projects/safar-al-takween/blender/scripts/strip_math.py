@@ -391,11 +391,12 @@ class StripRig:
         return self._settle_cache
 
     def R_of(self, f: float) -> np.ndarray:
-        """While winding (before spinSettle.start) the ball turns on twos, as the strip is reeled.
-        The settle after the tuck is on ones (section 11): no hand is turning it any more."""
+        """While winding (before spinSettle.start) the ball turns with the strip as it is reeled, at the
+        winding's cadence (wind.cadence: twos by default). The settle after the tuck is on ones (section 11):
+        no hand is turning it any more."""
         f = float(f)
         if f < self.settle_start:
-            return self.R_contact(self.L_of(on_twos(f)))
+            return self.R_contact(self.L_of(f))
         R_tuck, ax, spin_total, q_ax, q_ang, norm, _ = self._settle_params()
         if f >= self.settle_end:
             g = 1.0
@@ -413,7 +414,7 @@ class StripRig:
 
     def state(self, f: float) -> StripState:
         f2 = int(on_twos(f))
-        L = self.L_of(f2)
+        L = self.L_of(f)  # at the winding's cadence (tl.wind applies it)
         peel = self.peel_of(f2)
         R = self.R_of(f)  # twos while winding, ones in the settle
         span = self.free_span(L)

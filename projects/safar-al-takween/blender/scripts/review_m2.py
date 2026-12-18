@@ -216,7 +216,7 @@ def main():
         sheet = Image.new("RGB", (label + 2 * tw + 4 * padc, len(frames) * (th + padc) + padc + 40), (14, 12, 10))
         dr = ImageDraw.Draw(sheet)
         fnt = lambda s: ImageFont.truetype(FONT, s)  # noqa: E731
-        dr.text((padc, 10), f"M2 grey-box from the caches (EEVEE, {rep['samples']} samples, {rep['resolution'][0]}x{rep['resolution'][1]}) beside the storyboard",
+        dr.text((padc, 10), f"M2 grey-box from the caches (EEVEE, {rep['samples']} samples, {rep['resolution'][0]}x{rep['resolution'][1]}). Left: storyboard panel. Right: render.",
                 fill=(220, 210, 190), font=fnt(18))
         for i, f in enumerate(frames):
             y = 40 + padc + i * (th + padc)

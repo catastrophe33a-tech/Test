@@ -75,6 +75,9 @@ class Timeline:
         self.duration = timeline_spec["durationInFrames"]
         self.last_frame = self.duration - 1
         self._wind = Monotone(c["wind"]["keys"])
+        self.wind_cadence = c["wind"].get("cadence", "twos")
+        if self.wind_cadence not in ("twos", "ones"):
+            raise ValueError(f"wind.cadence must be twos or ones, not {self.wind_cadence!r}")
         self._lamp = Monotone(c["lamp"]["keys"])
         self._lamp_keys = c["lamp"]["keys"]
         self._lamp_dim_in_cubic = c["lamp"].get("easeOnDim") == "inCubic"
@@ -84,9 +87,13 @@ class Timeline:
         self._flicker_seed = seed_int(c["flicker"]["seed"])
         self.events = timeline_spec["events"]
 
+    def wind_frame(self, f: float) -> float:
+        """The frame the winding is drawn at: on twos (the spec's default), or on ones."""
+        return on_twos(f) if self.wind_cadence == "twos" else float(f)
+
     def wind(self, f: float) -> float:
-        """Wound fraction w(f), sampled on twos (as the spec says)."""
-        return self._wind(on_twos(f))
+        """Wound fraction w(f), sampled at the spec's cadence (wind.cadence)."""
+        return self._wind(self.wind_frame(f))
 
     def lamp(self, f: float) -> float:
         """Lamp multiplier before flicker. The last segment (the dim) is inCubic when the spec says so."""
