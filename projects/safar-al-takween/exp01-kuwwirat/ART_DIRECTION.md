@@ -235,7 +235,7 @@ Tokens are defined in `spec/palette.json` and shown in `storyboard/palette.jpg`.
 | Element | Cadence | Why |
 |---|---|---|
 | Camera, lamp level, sphere settle, lens | **On ones** | The observer is continuous and cinematic |
-| Winding progress `w(f)` | **On twos** | The making is hand-made: stop-motion. *(A/B against ones at M5.)* |
+| Winding progress `w(f)` and the ball's turn | **On ones** *(decided at M2)* | On twos, the ball turned up to 152° between drawings, too fast to follow. The motion test chose 7 wraps on ones (at most 61° a frame). The hand-made feel stays in the peel, the tip breath, the boil, the flicker and the grain. |
 | Drawn contour boil | On twos, cycling 3 variants | It is drawn |
 | Lamp flicker samples | On twos | Flame, not electricity |
 | Dust drift | On ones, very slow | Air |
@@ -350,7 +350,7 @@ World units are r = 1 (the sphere's final radius). Positions and lenses come fro
 - **Materials:** the lifted part uses the full paper shader (translucent, rough, with fibre bump). Front and back faces differ (ink or paper versus always paper).
 - **Animation:**
   - **Peel-off over f108–120:** the lift point travels along the strip, and the drawn-to-lit front travels with it.
-  - Winding begins at f120 (`w` = 0). The first ring closes at **f150** (`w` ≈ 0.06), and `w` reaches 0.15 by f167, stepped on twos.
+  - Winding begins at f120 (`w` = 0). The first ring closes at **f150** (`w` ≈ 0.06), and `w` reaches 0.15 by f167, on ones.
   - The ball starts to turn as if held in an invisible palm. The feed point stays fixed in the world, and the tail reels in right to left.
   - Dust near the core starts to lean toward it.
 - **2D/3D:** **T2 happens here.** It is one strip: drawn where it lies flat, lit where it has lifted.
@@ -377,14 +377,14 @@ World units are r = 1 (the sphere's final radius). Positions and lenses come fro
   - Captured dust settles into the seams as a pale clay crust (a crust tint on the strip's edges, grown by capture density).
   - From f228, the ember emitter appears along the last wrap's edge.
 - **Animation:**
-  - `w`: 0.15 at f168 → 0.38 at f190 → 0.62 at f205 (peak speed) → 0.90 at f220 → **1.0 at f228**, with an ease-out on the last segment. Stepped on twos.
+  - `w`: 0.15 at f168 → 0.38 at f190 → 0.62 at f205 (peak speed) → 0.90 at f220 → **1.0 at f228**, with an ease-out on the last segment. On ones.
   - The tail slides right to left. Its last length whips in from out of frame on the right.
   - About 70% of the dust is captured between f140 and f232.
   - The ember ramps in over f228–236.
 - **2D/3D:** by f228 nothing 2D remains. The only trace is the dragged trail in the clay dust, part of the clay surface.
 - **Out:** momentum carries the sphere into the settle.
 - **Engines:** Blender, plus Remotion's halation from the ember pass.
-- **Must not:** become a CG spin-up. Keep it on twos with heavy, hand-turned inertia, and no motion blur on the sphere.
+- **Must not:** become a CG spin-up. Keep heavy, hand-turned inertia, and no motion blur on the sphere. *(It was on twos until M2; seven wraps on ones keep the turn under about 61° a frame, so the turn can be followed.)*
 - **Review frames:** 190, 228.
 
 ---
@@ -453,7 +453,7 @@ All numbers live in `spec/timeline.json`. Frames are 0-based, identical in Blend
 | B5 | 270–335 | 11.25–14.00 | Crane 270→306 · hold 306–323 · lamp dim 324–335 · ember out 330–335 |
 
 **Curves** (keys are in the JSON):
-- `wind` uses monotone-cubic interpolation, sampled on twos.
+- `wind` uses monotone-cubic interpolation, sampled at `wind.cadence` (ones since M2).
 - `lamp` uses monotone-cubic interpolation, with an `inCubic` dim, multiplied by flicker (`noise2D`, ±4%, on twos).
 - `ember` is a ramp, then a breath (±6% over 36 frames), then a fade.
 - `dust` captures a fraction (0.7) between f140 and f232 with the `gather` ease (cubic-bezier 0.35, 0, 0.15, 1; it replaced outCubic at M2) over 18–30 frames, and freezes over f240–252.
@@ -538,14 +538,14 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
 
 Everything is a **pure function of the frame**. There are **no simulations** (no particle physics, cloth, or rigid bodies). All shared maths lives in **`blender/scripts/strip_math.py`** (numpy). Its outputs are baked to caches that Blender reads.
 
-1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 9 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **61.5 r** (M0).
+1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 7 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **47.9 r** (7 wraps, since the M2 motion test; 61.5 r with the earlier 9).
 2. **Contact and free span.** The strip runs onto the sphere at a fixed world contact point `C`: the tangent point on the sphere's right side as seen from `world.json → strip.feedPointWorld`. From `C` a **free span** (a cubic Bézier close to a quarter-ellipse, about 1.5 r long) turns down to the clay and lands along the tail's direction. The strip therefore rises off the clay and climbs onto the sphere's right side, so the ball's right side moves up and its top travels right to left.
 3. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r), where clay height is the word's envelope (§19.2). It bridges the hollows of the impressed diacritics instead of draping into them, and rises over their burrs. Its first point is where the strip meets the clay. At M0 it moved from x = 0.8 to x = 1.95, about one radius to the +X side of the contact, because from x = 0.8 the free span had to U-turn under the sphere. The tail is trimmed or extended straight past its last point so that its length equals `S_total` (M0: extended about 6 r).
 4. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. The unwound material lies on the feed path `G(q)`: the free span for q < λ (its length), then `T(q − λ)`. With `peel(f)` = smoothstep over the peel-off (f108–120), material *s* is at `q = s − L + λ·(1 − peel)`. If q ≤ 0 it is wound, at `S + R(f)·W(s)`; otherwise it is at `G(q)`. Before the peel-off the whole strip lies on the tail with its tip at `T(0)`. **The peel-off is the first pull on the line:** the whole strip is drawn λ toward the sphere and the tip climbs the free span to `C`. Then winding begins.
 5. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (radial, tangent) to the fixed contact frame, so `W(L)` sits at `C` and the strip leaves along the free span without a kink. After the tuck, the residual spin decays (τ = 6) and the closing seam's plane is rotated level (normal → +Y). Both are normalised to finish exactly at f252.
 6. **The tip breath (f98–102)** is an offset on the resting tip only (0.03 r over the first 0.5 r).
 7. **Dust.** 3,200 seeded particles. Free particles drift in closed form (a sum of sines plus a slow right-to-left advection) on a clock that eases to a stop over the freeze. The captured 70% start in a half-shell 1.3–5 r on the sphere's **right (+x) side** and hang there, without advection, until gathered. Each has a seeded capture time `tc_i` and duration inside the capture window. It eases (`gather`, cubic-bezier 0.35, 0, 0.15, 1: from rest, with a long soft landing) to a landing point fixed in the world, on strip just wound behind the contact. It flies **around** the ball: radius and direction about S are eased apart, so it never passes through it. Then it rides `R(f)`, and later wraps bury it in the seams. *(M2: outCubic snatched every grain from rest to 0.7 r/frame in one frame; straight flights crossed the empty centre; targets on the turning ball made grains jump across it.)*
-8. **Cadence (as §11).** The making is on twos: L, peel, the tip breath, and the ball's turn while winding. The settle after the tuck, the dust's drift and its capture flight are on ones, as are the camera and lamp level. Landed dust rides the ball at the ball's cadence. *(M2: until then the code held the settle and all dust on twos, against §11.)* The winding's cadence is `timeline.curves.wind.cadence` (`twos`, or `ones` for the A/B of M5): it sets L and the ball's turn together.
+8. **Cadence (as §11).** The peel and the tip breath are on twos. The winding (L and the ball's turn) is on ones, set by `timeline.curves.wind.cadence`, which moves both together. The settle after the tuck, the dust's drift and its capture flight are on ones, as are the camera and lamp level. Landed dust rides the ball. *(M2: until then the code held the settle and all dust on twos, against §11. The winding was on twos until the M2 motion test.)*
 9. **Caches:**
    - `cache/strip.pc2`: fixed topology of about 5,200 segments × 3 cross-section vertices (cupped), 336 frames.
    - `cache/dust.pc2`: a point mesh, read by a Mesh Cache modifier, then instanced with Geometry Nodes (*Instance on Points*).
@@ -778,7 +778,7 @@ projects/safar-al-takween/
 | **M2** | Strip and motion: caches baked, orientation, seam settle, dust. Grey materials. | The winding reads as being around **nothing**. The seam lands level by f252. Nothing pops. All travel is right to left. |
 | **M3** | Cycles look-dev: all materials, volume, ember, bounce pulse. Compared against the reference shoot. | The look, at the review frames |
 | **M4** | Remotion assembly, using Blender passes rendered **only at the review frames** | T2 contour handover is pixel-accurate. Halation. Grain. The ring reads at f333. |
-| **M5** | Polish. A/B of winding on twos versus ones. Grade. | **The user explicitly approves a full render.** Only then: Blender `-a`, and a Remotion render. |
+| **M5** | Polish. Grade. *(The A/B of the winding's cadence was done early, at M2.)* | **The user explicitly approves a full render.** Only then: Blender `-a`, and a Remotion render. |
 
 **Review frames:** `0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333`. These match panels P01–P12.
 
@@ -796,12 +796,13 @@ projects/safar-al-takween/
 
 **M2 status (strip and dust caches, grey materials; stills at the 12 review frames only; `blender/review/m2/`):**
 - **Caches:** `bake_strip.py` and `bake_dust.py` bake with numpy alone, in a few seconds. The scene reads them through Mesh Cache modifiers, and the ball's turn is constant keys on `S_pivot`. Before each still, `render_greybox.py` checks the evaluated strip against `strip_math` (error 1.9e-6 r), the seam against its reference edge (0.0), and the dust count (3,200).
-- **Winding around nothing: met.** No strip layer comes closer to S than the innermost wrap (0.82 r), and no dust closer than 0.85 r. Until f150 a ray from the camera through S hits nothing; from f190 it meets the strip's own outer layer about 1 r before S.
-- **Seam level by f252: met.** The tilt falls 74° at the tuck (f228), 32° (f232), 6.8° (f240), 1.0° (f248), to 0° at f252, without overshoot. Nothing moves after f252.
-- **Nothing pops: met for the strip, not yet for the ball's turn.** No strip update is more than three times its neighbours, and the odd frames hold during the winding. But nine wraps in 108 frames on twos turn the ball up to 152° per update (f214), and more than 60° per update over f170–227. At that speed the stripes on the ball can strobe or read as turning backwards, and dust that has landed jumps with the ball (up to 1.86 r a frame). **Decision for the user:** wind B3 on ones (peak 78°), or wind fewer times (7 wraps on ones: about 59°; 6 on ones: 52°). This needs a low-resolution motion test of f168–240 to judge by eye, which is an animation render and needs approval.
-- **Motion test (approved; f168–240, 480x270, 4 samples; `blender/review/m2/motion_test/`):** A (now: 9 wraps on twos), B (9 wraps on ones) and C (7 wraps on ones), side by side in `motion_test.mp4`, with one MP4 each and a filmstrip of f206–217. Seven wraps shorten the strip from 61.5 r to 47.9 r, so in C the tail on the clay is shorter from f0 on. Lit from behind, the ball is mostly dark, so its turn reads only in the lit crest on its right. In all three that crest changes a lot from one update to the next around the peak. **Awaiting the user's choice.**
-- **Right to left: met in the large, weak in two places.** The tail travels leftward 100% of the time once it moves (B1 shows 50%, the vertical breath). Free dust 95%. Dust in flight 82%, but 69% in B2, where the first grains rise to the ball. The top of the ball 75%, and only 74% in B3: the same large turn steps alias. Fixing the turn speed fixes the second.
-- **Cadence:** §11 governs. The making (L, peel, the tip's breath, the ball's turn while winding) is on twos; the settle after the tuck, the dust and the camera are on ones (§20.8).
+- **Winding:** 7 wraps, on ones (the user's choice after the motion test below). The strip is 47.9 r long.
+- **Winding around nothing: met.** No strip layer comes closer to S than the innermost wrap (0.82 r), and no dust closer than 0.85 r. Through f190 a ray from the camera through S hits nothing; from f228 it meets the strip's own outer layer about 1 r before S.
+- **Seam level by f252: met.** The tilt falls 74° at the tuck (f228), 34° (f232), 7.6° (f240), 1.1° (f248), to 0° at f252, without overshoot. Nothing moves after f252.
+- **Nothing pops: met.** No strip update is more than three times its neighbours. The peel and the tip breath hold their odd frames. The ball turns at most 61° a frame (f211), against 152° per update with 9 wraps on twos. Landed dust rides the turning ball at up to 1.1 r a frame; free dust moves at most 0.015 r a frame.
+- **Motion test (approved; f168–240, 480x270, 4 samples; `blender/review/m2/motion_test/`):** A (9 wraps on twos, as first built), B (9 wraps on ones) and C (7 wraps on ones), side by side in `motion_test.mp4`, with one MP4 each and a filmstrip of f206–217. **The user chose C.** Lit from behind, the ball is mostly dark, so its turn reads only in the lit crest on its right; re-judge the speed once the bounce (§18) lights its front at M3.
+- **Right to left: met in the large, weak in one place.** The tail travels leftward 100% of the time once it moves (B1 shows 50%, the vertical breath). Free dust 95%. The top of the ball 85% (84% in B3; it was 74% on twos). Dust in flight 78%, and only 68% in B2, where the first grains rise from the right side up to the ball. Check this by eye at M3.
+- **Cadence:** §11 governs: the peel and the tip's breath on twos; the winding, the settle after the tuck, the dust and the camera on ones (§20.8).
 - **Gather ease:** dust no longer snaps from rest. The outCubic ease was replaced with `gather`, cubic-bezier (0.35, 0, 0.15, 1).
 - **Carried forward to M3:** the ember gain (40) is a placeholder. The dark front of the ball against the void in B3 and B4 (M1) is still open.
 
@@ -818,7 +819,7 @@ projects/safar-al-takween/
 | B0 | The undefined state; teach the viewer to look; the first form is 1D | ✅ | Unchanged in idea; backlit hairline now motivated |
 | B1 | The journey and the deception of scale; writing lying on the page (ḍamma) | ✅ | **Strengthened:** v1 was mostly exposition ("follow the strip"). It now carries the scale lie, the ḍamma, and the contour fading in "as we come to see it". |
 | B2 | Birth: breaking from the ground (kasra), the first ring around nothing | ✅ | Unchanged in idea; now tied to T2 and T3 |
-| B3 | Labour and accumulation, days passing, the verb completing (shadda → fatḥa) | ✅ | **Strengthened:** v1 risked a CG spin-up spectacle. The ground pulse of days passing, the on-twos inertia, and the tuck as the emotional peak now give it purpose. |
+| B3 | Labour and accumulation, days passing, the verb completing (shadda → fatḥa) | ✅ | **Strengthened:** v1 risked a CG spin-up spectacle. The ground pulse of days passing, the heavy hand-turned inertia, and the tuck as the emotional peak now give it purpose. |
 | B4 | The held breath; the horizon of ember (preparing T4) | ✅ | **Strengthened:** the seam now settles level, rhyming with B0 and setting up the reveal |
 | B5 | Revelation by scale inversion; the sphere is the sukūn; the ring is the last light | ✅ | **Corrected:** v1's sphere would have read as a dot (ث). See Check 4. |
 
@@ -900,7 +901,7 @@ These are for the director and producer. The defaults are in bold.
 2. **Calligraphy: Amiri for the prototype**, or a commissioned reed-pen naskh for production.
 3. **Physical reference shoot: recommended before M3.**
 4. **Duration: 14.0 s.** B4 can grow to 1.75 s (14.5 s total) if the stillness needs more room.
-5. **Winding cadence: on twos**, with an A/B against ones at M5.
+5. **Winding cadence: decided at M2: 7 wraps, on ones** (motion test, `blender/review/m2/motion_test/`).
 6. **Dragged trail: kept.** It can be removed if it reads as too literal.
 7. **Blender version: 5.3.x**, or the studio's LTS if it meets §25.1.
 

@@ -116,7 +116,7 @@
   },
   "curves": {
     "wind": {
-      "$comment": "Wound fraction w(f) of the strip, 0..1. Interpolate monotone-cubic, then sample on twos: f2 = floor(f/2)*2. The last segment eases out (the tuck).",
+      "$comment": "Wound fraction w(f) of the strip, 0..1. Interpolate monotone-cubic, then sample at the cadence below (on twos: f2 = floor(f/2)*2). The last segment eases out (the tuck).",
       "keys": [
         [
           0,
@@ -156,7 +156,8 @@
         ]
       ],
       "interpolation": "monotoneCubic",
-      "cadence": "twos"
+      "cadence": "ones",
+      "cadenceNote": "On twos until the M2 motion test (the user chose 7 wraps on ones). Sets L and the ball's turn; the peel and the tip breath stay on twos."
     },
     "lamp": {
       "$comment": "Lamp intensity multiplier (1.0 = the M1-approved exposure). Multiply by flicker.",

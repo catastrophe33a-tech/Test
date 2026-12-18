@@ -16,6 +16,8 @@ export type AnimaticProps = {
 };
 
 const wind = monotone(timeline.curves.wind.keys);
+// The winding's cadence (twos, or ones since the M2 motion test), as Blender reads it.
+const windOnTwos = (timeline.curves.wind as {cadence?: string}).cadence !== 'ones';
 const lamp = lampCurve(timeline.curves.lamp.keys, timeline.curves.lamp.easeOnDim);
 
 // Lens uses each segment's ease from camera.json, exactly as blender/scripts/camera_math.py does.
@@ -87,7 +89,7 @@ export const Animatic: React.FC<AnimaticProps> = ({showHud, showNotes, dissolveF
 		return 0;
 	};
 
-	const w = wind(onTwos(f));
+	const w = wind(windOnTwos ? onTwos(f) : f);
 	const l = lamp(f);
 	const em = emberAt(f);
 	const ev = eventsAt(f);

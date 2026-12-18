@@ -6,7 +6,7 @@ Gate lines and what measures them
 - "The winding reads as being around nothing": the nearest geometry to S each frame (strip, dust), and the
   first surface a camera ray through S meets (render_greybox.py's report). Nothing may sit inside the layers.
 - "The seam lands level by f252": the seam plane's tilt from level, per frame from the tuck.
-- "Nothing pops": the largest vertex step per update (twos while winding, ones in the settle) against the
+- "Nothing pops": the largest vertex step per update (at wind.cadence while winding, ones in the settle) against the
   steps either side; the ball's turn per update; dust teleports; holds where there should be holds.
 - "All travel is right to left": screen-space motion (the world's own, through the camera of that frame) of the
   tail on the clay, the top of the ball, free dust and dust in flight, weighted by distance travelled.
@@ -92,19 +92,23 @@ def main():
                          "maxTiltFrom252Deg": round(max(t for f, t in tilt if f >= s1), 6), "monotone": monotone}
 
     # ---- pops and holds
-    updates = [f for f in range(1, nF) if (f < s0 and f % 2 == 0) or (s0 <= f)]
-    step = {f: float(np.linalg.norm(strip[f] - strip[f - (2 if f < s0 else 1)], axis=1).max()) for f in updates}
+    k = 2 if rig.tl.wind_cadence == "twos" else 1  # the winding's frames per update (wind.cadence)
+    wind_start = next(f for f in range(nF) if rig.L_of(f) > 0)
+    updates = [f for f in range(1, nF) if (f < s0 and f % k == 0) or (s0 <= f)]
+    step = {f: float(np.linalg.norm(strip[f] - strip[f - (k if f < s0 else 1)], axis=1).max()) for f in updates}
     pops = []
     ks = sorted(step)
     for i, f in enumerate(ks):
         nb = [step[ks[j]] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(ks)]
         if step[f] > POP_FLOOR and step[f] > POP_RATIO * max(nb):
             pops.append({"frame": f, "step_r": round(step[f], 4), "neighbours_max_r": round(max(nb), 4)})
-    held = [f for f in range(1, s0) if f % 2 == 1 and not np.array_equal(strip[f], strip[f - 1])]
+    # On twos, every odd frame holds until the settle. On ones the winding moves every frame, but what comes
+    # before it (the tip breath, the peel) is still on twos: odd frames hold until the winding starts.
+    held = [f for f in range(1, s0 if k == 2 else wind_start) if f % 2 == 1 and not np.array_equal(strip[f], strip[f - 1])]
     still = [f for f in range(s1 + 1, nF) if not (np.array_equal(strip[f], strip[s1]) and np.array_equal(dust[f], dust[s1]))]
     turn = []
     for f in range(122, nF):
-        prev = f - 2 if f <= s0 else f - 1
+        prev = f - k if f <= s0 else f - 1
         turn.append((f, angle_of(rig.R_of(f) @ rig.R_of(prev).T)))
     turn_upd = [(f, a) for f, a in turn if a > 0]
     peak_turn = max(turn_upd, key=lambda t: t[1])
@@ -112,7 +116,7 @@ def main():
     free = slice(rig.dust_captured, None)
     gate["pops"] = {
         "strip": {"pops": pops, "largestUpdate_r": round(max(step.values()), 4), "largestUpdateFrame": max(step, key=step.get)},
-        "oddFramesNotHeldWhileWinding": held, "framesMovingAfter252": still,
+        "windCadence": rig.tl.wind_cadence, "oddFramesNotHeldWhereOnTwos": held, "framesMovingAfter252": still,
         "ballTurnPerUpdateDeg": {"peak": round(peak_turn[1], 2), "peakFrame": peak_turn[0],
                                  "atSettleStart": round(dict(turn)[s0 + 1], 3) if s0 + 1 in dict(turn) else None,
                                  "over60": [f for f, a in turn_upd if a > 60]},
@@ -196,7 +200,7 @@ def main():
         for f in range(0, nF, 48):
             svg.append(f'<text x="{sx(f):.1f}" y="{y0 + h + 16}" fill="#6d6458" font-size="11" text-anchor="middle">{f}</text>')
 
-    panel(70, 170, "Largest strip vertex step per update (r): twos while winding, ones in the settle",
+    panel(70, 170, f"Largest strip vertex step per update (r): {rig.tl.wind_cadence} while winding, ones in the settle",
           [("#e0b070", "strip", sorted(step.items()))], max(step.values()) * 1.05, "r", [(tuck, "tuck"), (s1, "settled")])
     panel(320, 150, "Ball turn per update (degrees)", [("#c9c3b5", "turn", turn_upd)], max(a for _, a in turn_upd) * 1.05, "deg",
           [(peak_turn[0], f"peak {peak_turn[1]:.0f}°")])

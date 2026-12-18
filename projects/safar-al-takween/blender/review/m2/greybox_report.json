@@ -18,8 +18,8 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 29.0,
-   "strip_cache_max_error_r": 1.9070039485313828e-06,
+   "seconds": 27.3,
+   "strip_cache_max_error_r": 1.9068647034714559e-06,
    "wound_fraction": 0.0
   },
   "100": {
@@ -39,8 +39,8 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 24.2,
-   "strip_cache_max_error_r": 1.9070039485313828e-06,
+   "seconds": 24.0,
+   "strip_cache_max_error_r": 1.9068647034714559e-06,
    "wound_fraction": 0.0
   },
   "114": {
@@ -60,12 +60,12 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 23.5,
-   "strip_cache_max_error_r": 1.9072674746212215e-06,
+   "seconds": 24.0,
+   "strip_cache_max_error_r": 1.9073464443408739e-06,
    "wound_fraction": 0.0
   },
   "150": {
-   "L": 3.691,
+   "L": 2.871,
    "S_px": [
     476.15,
     260.9,
@@ -81,12 +81,12 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 25.8,
-   "strip_cache_max_error_r": 1.9072380652573884e-06,
+   "seconds": 26.0,
+   "strip_cache_max_error_r": 1.90697714685939e-06,
    "wound_fraction": 0.0602
   },
   "190": {
-   "L": 23.375,
+   "L": 18.182,
    "S_px": [
     494.26,
     269.54,
@@ -99,15 +99,15 @@
    "lens_mm": 45.84,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 0.919,
-    "object": "GEO_strip"
+    "before_S_r": null,
+    "object": null
    },
-   "seconds": 26.9,
-   "strip_cache_max_error_r": 1.905334499952005e-06,
+   "seconds": 27.4,
+   "strip_cache_max_error_r": 9.534680671663409e-07,
    "wound_fraction": 0.3801
   },
   "228": {
-   "L": 61.513,
+   "L": 47.848,
    "S_px": [
     479.29,
     269.95,
@@ -120,15 +120,15 @@
    "lens_mm": 40.17,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 0.995,
+    "before_S_r": 0.977,
     "object": "GEO_strip"
    },
-   "seconds": 26.4,
-   "strip_cache_max_error_r": 1.1907170760494523e-07,
+   "seconds": 26.0,
+   "strip_cache_max_error_r": 1.1919964482132173e-07,
    "wound_fraction": 1.0
   },
   "250": {
-   "L": 61.513,
+   "L": 47.848,
    "S_px": [
     479.92,
     270.1,
@@ -141,15 +141,15 @@
    "lens_mm": 40.0,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 1.024,
+    "before_S_r": 1.05,
     "object": "GEO_strip"
    },
    "seconds": 27.0,
-   "strip_cache_max_error_r": 1.191794769539456e-07,
+   "strip_cache_max_error_r": 1.1917117070936456e-07,
    "wound_fraction": 1.0
   },
   "288": {
-   "L": 61.513,
+   "L": 47.848,
    "S_px": [
     258.14,
     307.22,
@@ -162,15 +162,15 @@
    "lens_mm": 36.48,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 1.066,
+    "before_S_r": 0.975,
     "object": "GEO_strip"
    },
-   "seconds": 35.5,
-   "strip_cache_max_error_r": 1.1868409455217943e-07,
+   "seconds": 35.1,
+   "strip_cache_max_error_r": 1.1915174713550414e-07,
    "wound_fraction": 1.0
   },
   "312": {
-   "L": 61.513,
+   "L": 47.848,
    "S_px": [
     300.83,
     115.29,
@@ -183,15 +183,15 @@
    "lens_mm": 35.0,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 1.002,
+    "before_S_r": 1.008,
     "object": "GEO_strip"
    },
-   "seconds": 37.8,
-   "strip_cache_max_error_r": 1.1868409455217943e-07,
+   "seconds": 38.9,
+   "strip_cache_max_error_r": 1.1915174713550414e-07,
    "wound_fraction": 1.0
   },
   "333": {
-   "L": 61.513,
+   "L": 47.848,
    "S_px": [
     300.83,
     115.29,
@@ -204,11 +204,11 @@
    "lens_mm": 35.0,
    "peel": 1.0,
    "ray_through_S_first_hit": {
-    "before_S_r": 1.002,
+    "before_S_r": 1.008,
     "object": "GEO_strip"
    },
-   "seconds": 38.8,
-   "strip_cache_max_error_r": 1.1868409455217943e-07,
+   "seconds": 39.2,
+   "strip_cache_max_error_r": 1.1915174713550414e-07,
    "wound_fraction": 1.0
   },
   "40": {
@@ -228,8 +228,8 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 26.1,
-   "strip_cache_max_error_r": 1.9070039485313828e-06,
+   "seconds": 25.6,
+   "strip_cache_max_error_r": 1.9068647034714559e-06,
    "wound_fraction": 0.0
   },
   "72": {
@@ -249,8 +249,8 @@
     "before_S_r": null,
     "object": null
    },
-   "seconds": 27.1,
-   "strip_cache_max_error_r": 1.9070039485313828e-06,
+   "seconds": 27.3,
+   "strip_cache_max_error_r": 1.9068647034714559e-06,
    "wound_fraction": 0.0
   }
  },

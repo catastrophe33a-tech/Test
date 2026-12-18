@@ -99,7 +99,8 @@
     "width": 0.5,
     "thickness": 0.012,
     "cupLift": 0.02,
-    "wraps": 9,
+    "wraps": 7,
+    "wrapsNote": "9 until the M2 motion test. 7 wraps on ones turn the ball at most 61 degrees between frames (9 on twos: 152, too fast to follow). The strip is 47.9 r long (was 61.5).",
     "layerRadius": [
       0.82,
       1.0

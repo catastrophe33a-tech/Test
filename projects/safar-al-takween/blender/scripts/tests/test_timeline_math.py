@@ -1,9 +1,10 @@
 """Timeline curves must match the JavaScript helpers used by the storyboard and Remotion."""
+import copy
 import unittest
 
 from tests import _paths  # noqa: F401
 from spec_io import load_spec
-from timeline_math import Timeline
+from timeline_math import Timeline, on_twos
 
 # Computed with the monotone() of exp01-kuwwirat/storyboard/tools/build-storyboard.js
 # (identical to remotion/src/lib/curves.ts). Wind is sampled on twos, as in both.
@@ -20,12 +21,19 @@ class TimelineTests(unittest.TestCase):
         cls.tl = Timeline(load_spec()["timeline"])
 
     def test_wind_matches_js(self):
+        # The JS values are the animatic's wind(onTwos(f)): compare the same curve at the same frames.
         for f, v in JS_WIND.items():
-            self.assertAlmostEqual(self.tl.wind(f), v, places=12, msg=f"wind({f})")
+            self.assertAlmostEqual(self.tl._wind(on_twos(f)), v, places=12, msg=f"wind({f})")
 
-    def test_wind_on_twos(self):
+    def test_wind_follows_its_cadence(self):
+        self.assertEqual(self.tl.wind_cadence, "ones")
+        for f in range(0, 336):
+            self.assertEqual(self.tl.wind(f), self.tl._wind(f))
+        spec = copy.deepcopy(load_spec()["timeline"])
+        spec["curves"]["wind"]["cadence"] = "twos"
+        twos = Timeline(spec)
         for f in range(0, 335, 2):
-            self.assertEqual(self.tl.wind(f), self.tl.wind(f + 1))
+            self.assertEqual(twos.wind(f), twos.wind(f + 1))
 
     def test_lamp_matches_js_before_dim(self):
         for f, v in JS_LAMP.items():
