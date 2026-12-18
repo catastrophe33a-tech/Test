@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>Azhar Physics icon</title>
+<defs>
+
+<radialGradient id="eGlow"><stop offset="0" stop-color="#bfe8ff" stop-opacity=".95"/><stop offset=".35" stop-color="#4fb4ff" stop-opacity=".55"/><stop offset="1" stop-color="#1e6bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="eCore" cx=".35" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#7cc8ff"/><stop offset="1" stop-color="#1d5fd6"/></radialGradient>
+<linearGradient id="orbitGrad" x1="0" x2="1"><stop offset="0" stop-color="#1b3f9a"/><stop offset=".5" stop-color="#4f86ff"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient>
+<linearGradient id="aBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b55d8"/><stop offset="1" stop-color="#132f8f"/></linearGradient>
+<linearGradient id="facetLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f8dff"/><stop offset=".55" stop-color="#3561e6"/><stop offset="1" stop-color="#2346b8"/></linearGradient>
+<linearGradient id="facetMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f58d6"/><stop offset="1" stop-color="#1a3a9e"/></linearGradient>
+<linearGradient id="facetDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3fa8"/><stop offset="1" stop-color="#0f2670"/></linearGradient>
+<filter id="aShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="6" dy="14"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="orbBack"><rect transform="translate(512,392) rotate(-24)" x="-400" y="-200" width="800" height="200"/></clipPath>
+<clipPath id="orbFront"><rect transform="translate(512,392) rotate(-24)" x="-400" y="0" width="800" height="200"/></clipPath>
+
+<radialGradient id="ibg" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#f8f2e2"/><stop offset=".7" stop-color="#e3d7ba"/><stop offset="1" stop-color="#c6b58e"/></radialGradient>
+<linearGradient id="iring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f86ff"/><stop offset="1" stop-color="#0f2670"/></linearGradient>
+</defs>
+<circle cx="512" cy="512" r="512" fill="#0a1638"/>
+<circle cx="512" cy="512" r="470" fill="url(#ibg)"/>
+<circle cx="512" cy="512" r="470" fill="none" stroke="url(#iring)" stroke-width="22"/>
+<g transform="translate(512,512) scale(1.32) translate(-512,-372)"><g clip-path="url(#orbBack)"><g transform="translate(512,392) rotate(-24)"><ellipse rx="236" ry="74" fill="none" stroke="#0a1a4a" stroke-width="10" opacity="0.33"/><ellipse rx="236" ry="74" fill="none" stroke="url(#orbitGrad)" stroke-width="6" opacity="0.55"/></g></g>
+<g filter="url(#aShadow)"><g transform="translate(7,12)"><path d="M512,168 L698,548 L624,548 L589.74,478 L434.26,478 L400,548 L326,548 Z M512,319.18 L456.78,432 L567.22,432 Z" fill="#06102e" fill-rule="evenodd"/></g>
+<path d="M512,168 L698,548 L624,548 L589.74,478 L434.26,478 L400,548 L326,548 Z M512,319.18 L456.78,432 L567.22,432 Z" fill="url(#aBase)" fill-rule="evenodd"/>
+<polygon points="419.78,432 604.22,432 615.48,455 408.52,455" fill="url(#facetLight)"/>
+<polygon points="408.52,455 615.48,455 626.74,478 397.26,478" fill="url(#facetDark)"/>
+<polygon points="512,168 326,548 363,548 512,243.59" fill="url(#facetLight)"/>
+<polygon points="512,243.59 363,548 400,548 512,319.18" fill="url(#facetMid)"/>
+<polygon points="512,168 512,243.59 661,548 698,548" fill="url(#facetMid)"/>
+<polygon points="512,243.59 512,319.18 624,548 661,548" fill="url(#facetDark)"/>
+<path d="M512,168 L698,548 L624,548 L589.74,478 L434.26,478 L400,548 L326,548 Z M512,319.18 L456.78,432 L567.22,432 Z" fill="none" stroke="#0a1a4a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M512,168 L326,548" stroke="#9fc4ff" stroke-width="2" opacity=".75"/>
+<path d="M512,243.59 L363,548 M512,243.59 L661,548" stroke="#c9ddff" stroke-width="1.6" opacity=".55"/>
+<path d="M419.78,432 L604.22,432" stroke="#b8d3ff" stroke-width="1.6" opacity=".6"/></g>
+<g clip-path="url(#orbFront)"><g transform="translate(512,392) rotate(-24)"><ellipse rx="236" ry="74" fill="none" stroke="#0a1a4a" stroke-width="11" opacity="0.6"/><ellipse rx="236" ry="74" fill="none" stroke="url(#orbitGrad)" stroke-width="7" opacity="1"/></g></g>
+<circle cx="663.36" cy="274.74" r="44" fill="url(#eGlow)"/><circle cx="663.36" cy="274.74" r="15" fill="url(#eCore)" stroke="#0b2a66" stroke-width="1.5"/><circle cx="658.36" cy="269.74" r="4.5" fill="#fff" opacity=".9"/></g>
+</svg>
