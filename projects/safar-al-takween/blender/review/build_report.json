@@ -18,16 +18,21 @@
    "GEO_clay_far",
    "GEO_clay_word"
   ],
-  "DUST": [],
+  "DUST": [
+   "GEO_dust_points"
+  ],
   "LIGHT": [
    "L_bounce",
    "L_lamp"
   ],
   "SPHERE_FX": [
-   "GEO_sphere_proxy",
-   "S_anchor"
+   "GEO_ember",
+   "S_anchor",
+   "S_pivot"
   ],
-  "STRIP": []
+  "STRIP": [
+   "GEO_strip"
+  ]
  },
  "colour": {
   "display": "sRGB",
@@ -73,6 +78,17 @@
   "333": 115446.648
  },
  "lamp_power_w": 280000,
+ "motion": {
+  "dust_points": 3200,
+  "ember_points": 649,
+  "mesh_cache": {
+   "GEO_dust_points": "//cache/dust.pc2",
+   "GEO_strip": "//cache/strip.pc2"
+  },
+  "pivot_keys": 336,
+  "strip_segments": 5200,
+  "strip_vertices": 15603
+ },
  "motion_blur": [
   true,
   0.5
@@ -84,7 +100,6 @@
   100
  ],
  "todo": [
-  "M2 strip and dust caches with Mesh Cache modifiers",
   "M3 materials, ember tube, volume noise",
   "M3/M4 compositor File Outputs per spec/passes.json"
  ],

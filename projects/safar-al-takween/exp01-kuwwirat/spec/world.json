@@ -215,5 +215,28 @@
       0.04
     ],
     "anisotropy": 0.45
+  },
+  "dust": {
+    "kinds": [
+      "clayGrain",
+      "fibre",
+      "inkDroplet"
+    ],
+    "kindsNote": "strip_math dust_kind: 0 clay grain (62%), 1 paper fibre (35%), 2 ink droplet (3%). Uneven grains, never perfect dots (section 9).",
+    "clayGrainSize": [
+      0.004,
+      0.012
+    ],
+    "fibreLength": [
+      0.03,
+      0.08
+    ],
+    "fibreRadius": 0.0015,
+    "inkDropletSize": [
+      0.005,
+      0.01
+    ],
+    "sizesNote": "M2 starting values, in r (diameter for grains and droplets). Tuned at M3 against the volume and DOF.",
+    "attrSeed": "dust-exp01-attrs"
   }
 }

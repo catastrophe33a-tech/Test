@@ -1,16 +1,19 @@
-"""M1 grey-box stills (ART_DIRECTION.md section 27): EEVEE, at the review frames only. Never an animation.
+"""Grey-box stills of the built scene (ART_DIRECTION.md section 27, M1 and M2): EEVEE, at the review frames only.
+Never an animation.
 
-    python blender/scripts/render_greybox.py [--blend blender/exp01.blend] [--frames 0,40,...] [--scale 50]
+    python blender/scripts/render_greybox.py [--blend blender/exp01.blend] [--frames 0,40,...] [--out blender/review/m2]
     (or: blender -b blender/exp01.blend -P blender/scripts/render_greybox.py -- ...)
 
-Opens the scene build_scene.py saved and, per frame, adds what M2 will bake as caches:
-- GEO_strip: the strip from strip_math.sections(), a three-vertex section per station, flat grey paper;
-- GEO_sphere_proxy (built by build_scene.py): the wound ball's core, at the current layer radius, shown
-  from the third wrap on (B2: "the centre must stay empty until the third wrap");
-- GEO_ember: the closing seam (the last wrap) as a thin emissive tube, from the tuck on, at ember(f).
-The clay, the camera and the lamp are the built scene's, untouched. Writes blender/review/m1/greybox_fNNN.png
-and greybox_report.json (where S and the sukun land in each frame, and the lamp energy). Nothing is saved
-back to the .blend.
+Renders the scene as build_scene.py saved it, with the strip, ball and dust from the caches. Before each render it
+checks the evaluated scene against the maths it was baked from:
+- GEO_strip's evaluated vertices (Mesh Cache, before Solidify) against strip_math.sections() at that frame;
+- GEO_ember in world space against the seam's edge from strip_math at that frame (from the tuck on);
+- the dust instance count, and the first surface a ray from the camera through S meets (B2: the first rings
+  must wind around nothing).
+Writes <out>/<prefix>_f###.png and <prefix>_report.json. Nothing is saved back to the .blend.
+
+M1's stills (review/m1/) came from an earlier version of this script that built the strip per frame and
+showed a grey core sphere; M2 replaced both with the caches and the wound strip itself.
 """
 from __future__ import annotations
 
@@ -31,13 +34,10 @@ if HERE not in sys.path:
 import numpy as np  # noqa: E402
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
 
-from spec_io import hex_to_linear, load_spec, to_blender  # noqa: E402
+from spec_io import load_spec, to_blender  # noqa: E402
 from strip_math import StripRig  # noqa: E402
-from timeline_math import Timeline  # noqa: E402
 
 REVIEW_FRAMES = [0, 40, 72, 100, 114, 150, 190, 228, 250, 288, 312, 333]
-EMBER_TUBE_RADIUS = 0.012
-EMBER_GAIN = 40.0  # grey-box emission strength at ember = 1 (M3 sets the real one, in LG_ember)
 
 
 def parse_args():
@@ -45,62 +45,42 @@ def parse_args():
     root = os.path.normpath(os.path.join(HERE, ".."))
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--blend", default=os.path.join(root, "exp01.blend"))
-    p.add_argument("--out", default=os.path.join(root, "review", "m1"))
+    p.add_argument("--out", default=os.path.join(root, "review", "m2"))
     p.add_argument("--frames", default=",".join(map(str, REVIEW_FRAMES)))
     p.add_argument("--scale", type=int, default=50, help="resolution percentage (50 = 960x540)")
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--engine", default="EEVEE", choices=["EEVEE", "CYCLES"])
     p.add_argument("--prefix", default="greybox")
+    p.add_argument("--check-only", action="store_true", help="run the checks, render nothing")
     return p.parse_args(argv)
 
 
-def mat(name, rgb, rough=0.8, emission=None):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (*rgb, 1.0)
-    b.inputs["Roughness"].default_value = rough
-    if emission is not None:
-        b.inputs["Emission Color"].default_value = (*emission, 1.0)
-        b.inputs["Emission Strength"].default_value = 0.0
-    return m
+def project(sc, cam, p_bl):
+    v = world_to_camera_view(sc, cam, mathutils.Vector(p_bl))
+    k = sc.render.resolution_percentage / 100
+    return [round(v.x * sc.render.resolution_x * k, 2), round((1 - v.y) * sc.render.resolution_y * k, 2), round(v.z, 3)]
 
 
-def strip_mesh(rig, st, name, material):
-    sec = rig.sections(st)  # (N+1, 3, 3), spec space
-    n = sec.shape[0]
-    verts = to_blender(sec.reshape(-1, 3))
-    faces = []
-    for i in range(n - 1):
-        a = 3 * i
-        faces.append((a, a + 1, a + 4, a + 3))
-        faces.append((a + 1, a + 2, a + 5, a + 4))
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(verts.tolist(), [], faces)
-    me.update()
-    me.shade_smooth()
-    me.materials.append(material)
-    return me
-
-
-def ember_curve(points_spec, name, material):
-    cu = bpy.data.curves.new(name, type="CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_depth = EMBER_TUBE_RADIUS
-    cu.bevel_resolution = 2
-    sp = cu.splines.new("POLY")
-    pts = to_blender(points_spec)
-    sp.points.add(len(pts) - 1)
-    for p, q in zip(sp.points, pts):
-        p.co = (*q.tolist(), 1.0)
-    sp.use_cyclic_u = False
-    cu.materials.append(material)
-    return cu
-
-
-def project(sc, cam, p_spec):
-    v = world_to_camera_view(sc, cam, mathutils.Vector(to_blender(np.asarray(p_spec, float)).tolist()))
-    return [round(v.x * sc.render.resolution_x * sc.render.resolution_percentage / 100, 2),
-            round((1 - v.y) * sc.render.resolution_y * sc.render.resolution_percentage / 100, 2), round(v.z, 3)]
+def evaluated_vertices(obj, depsgraph, skip_after=None):
+    """World-space vertices of obj after its modifiers up to (not including) skip_after."""
+    hidden = []
+    if skip_after:
+        for m in obj.modifiers:
+            if m.name == skip_after or hidden:
+                hidden.append((m, m.show_viewport))
+                m.show_viewport = False
+        depsgraph.update()
+    me = obj.evaluated_get(depsgraph).to_mesh()
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    obj.evaluated_get(depsgraph).to_mesh_clear()
+    for m, v in hidden:
+        m.show_viewport = v
+    if hidden:
+        depsgraph.update()
+    M = np.array(obj.matrix_world)
+    co = co.reshape(-1, 3)
+    return co @ M[:3, :3].T + M[:3, 3]
 
 
 def main():
@@ -108,14 +88,11 @@ def main():
     if bpy.data.filepath != os.path.abspath(args.blend):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.blend))
     spec = load_spec()
-    pal, world = spec["palette"], spec["world"]
-    tl = Timeline(spec["timeline"])
     rig = StripRig(spec)
     sc = bpy.context.scene
     cam = sc.camera
     frames = [int(f) for f in args.frames.split(",") if f.strip()]
 
-    # Grey-box render settings (never the final ones: build_scene.py keeps those for Cycles).
     sc.render.engine = "BLENDER_EEVEE" if args.engine == "EEVEE" else "CYCLES"
     if args.engine == "EEVEE":
         sc.eevee.taa_render_samples = args.samples
@@ -131,59 +108,52 @@ def main():
     for vl in sc.view_layers:
         vl.use = vl.name == "VL_world"
 
-    paper = mat("M_grey_paper", hex_to_linear(pal["PAPER_DAY"]), 0.85)
-    ember_m = mat("M_grey_ember", [0.0, 0.0, 0.0], 0.5, emission=hex_to_linear(pal["EMBER"]) if "EMBER" in pal else hex_to_linear(pal["LAMP"]))
-    proxy = bpy.data.objects["GEO_sphere_proxy"]
-    strip_obj = bpy.data.objects.new("GEO_strip", None)
-    ember_obj = None
-    three_wraps = float(np.interp(2 * math.pi * 3, rig._theta, rig._cumW))
+    strip = bpy.data.objects["GEO_strip"]
+    ember = bpy.data.objects["GEO_ember"]
+    dust = bpy.data.objects["GEO_dust_points"]
+    with open(os.path.join(os.path.dirname(bpy.data.filepath), "cache", "ember_curve.json"), encoding="utf-8") as fh:
+        ember_meta = json.load(fh)
+    edge_col = 0 if ember_meta["edge"] == "left" else 2
     os.makedirs(args.out, exist_ok=True)
     report = {"engine": sc.render.engine, "samples": args.samples,
-              "resolution": [sc.render.resolution_x * args.scale // 100, sc.render.resolution_y * args.scale // 100],
-              "frames": {}}
+              "resolution": [sc.render.resolution_x * args.scale // 100, sc.render.resolution_y * args.scale // 100], "frames": {}}
+    S_bl = to_blender(rig.S)
     for f in frames:
         t0 = time.time()
         sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
         st = rig.state(f)
-        # strip
-        old = bpy.data.objects.get("GEO_strip")
-        if old is not None:
-            me_old = old.data
-            bpy.data.objects.remove(old)
-            if me_old is not None:
-                bpy.data.meshes.remove(me_old)
-        me = strip_mesh(rig, st, f"GEO_strip_f{f:03d}", paper)
-        strip_obj = bpy.data.objects.new("GEO_strip", me)
-        bpy.data.collections["STRIP"].objects.link(strip_obj)
-        # core sphere
-        core_on = st.L >= three_wraps
-        r_core = rig.rho_at(st.L) - 0.015
-        proxy.scale = (r_core, r_core, r_core)
-        proxy.hide_render = not core_on
-        # ember seam
-        if ember_obj is not None:
-            cu_old = ember_obj.data
-            bpy.data.objects.remove(ember_obj)
-            bpy.data.curves.remove(cu_old)
-            ember_obj = None
-        e = tl.ember(f)
-        if e > 1e-4 and st.wound.all():
-            seam = rig.S + (rig.seam_local(360) * 1.004) @ st.R.T
-            ember_obj = bpy.data.objects.new("GEO_ember", ember_curve(seam, f"GEO_ember_f{f:03d}", ember_m))
-            bpy.data.collections["SPHERE_FX"].objects.link(ember_obj)
-            b = next(n for n in ember_m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            b.inputs["Emission Strength"].default_value = EMBER_GAIN * e
-        path = os.path.join(args.out, f"{args.prefix}_f{f:03d}.png")
-        sc.render.filepath = path
-        bpy.ops.render.render(write_still=True)
-        report["frames"][str(f)] = {
-            "file": os.path.basename(path), "seconds": round(time.time() - t0, 1),
-            "L": round(st.L, 3), "peel": round(st.peel, 3), "core_visible": bool(core_on), "core_radius": round(r_core, 3),
-            "ember": round(e, 4), "lamp_energy_w": round(bpy.data.objects["L_lamp"].data.energy, 2),
-            "lens_mm": round(cam.data.lens, 2),
-            "S_px": project(sc, cam, rig.S), "sukun_anchor_px": project(sc, cam, world["word"]["sukunAnchor"]),
-        }
-        print(f"f{f:03d}  {report['frames'][str(f)]['seconds']} s  -> {path}", flush=True)
+        want = to_blender(rig.sections(st).reshape(-1, 3))
+        got = evaluated_vertices(strip, dg, skip_after="SOL_paper")
+        strip_err = float(np.abs(got - want).max()) if got.shape == want.shape else float("inf")
+        ember_err = None
+        if not ember.hide_render:
+            M = np.array(ember.matrix_world)
+            pts = np.array([p.co[:3] for p in ember.data.splines[0].points])
+            world = pts @ M[:3, :3].T + M[:3, 3]
+            wrap_len = rig.S_total - float(np.interp(2 * math.pi * (rig.wraps - 1), rig._theta, rig._cumW))
+            last = st.s >= rig.S_total - wrap_len
+            ref = to_blender(rig.sections(st)[last, edge_col] + ember_meta["lift_r"] * st.normal[last])
+            d = np.linalg.norm(world[:, None, :] - ref[None, :, :], axis=2).min(axis=1)
+            ember_err = round(float(d.max()), 5)
+        inst = sum(1 for i in dg.object_instances if i.is_instance and i.parent and i.parent.original.name == dust.name)
+        origin = mathutils.Vector(cam.matrix_world.translation)
+        direction = (mathutils.Vector(S_bl.tolist()) - origin).normalized()
+        hit, loc, _, _, hobj, _ = sc.ray_cast(dg, origin, direction)
+        dist_S = (mathutils.Vector(S_bl.tolist()) - origin).length
+        first = {"object": hobj.name if hit else None, "before_S_r": round(dist_S - (loc - origin).length, 3) if hit else None}
+        info = {"L": round(st.L, 3), "peel": round(st.peel, 3), "wound_fraction": round(float(st.wound.mean()), 4),
+                "strip_cache_max_error_r": strip_err, "ember_max_error_r": ember_err, "dust_instances": inst,
+                "ray_through_S_first_hit": first, "lamp_energy_w": round(bpy.data.objects["L_lamp"].data.energy, 2),
+                "lens_mm": round(cam.data.lens, 2), "S_px": project(sc, cam, S_bl.tolist())}
+        if not args.check_only:
+            path = os.path.join(args.out, f"{args.prefix}_f{f:03d}.png")
+            sc.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            info["file"] = os.path.basename(path)
+        info["seconds"] = round(time.time() - t0, 1)
+        report["frames"][str(f)] = info
+        print(f"f{f:03d}  strip err {strip_err:.2e}  ember err {ember_err}  dust {inst}  ray {first}  {info['seconds']} s", flush=True)
     with open(os.path.join(args.out, f"{args.prefix}_report.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(report, fh, indent=1, sort_keys=True)
         fh.write("\n")

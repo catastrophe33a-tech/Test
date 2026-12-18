@@ -456,7 +456,7 @@ All numbers live in `spec/timeline.json`. Frames are 0-based, identical in Blend
 - `wind` uses monotone-cubic interpolation, sampled on twos.
 - `lamp` uses monotone-cubic interpolation, with an `inCubic` dim, multiplied by flicker (`noise2D`, ±4%, on twos).
 - `ember` is a ramp, then a breath (±6% over 36 frames), then a fade.
-- `dust` captures a fraction (0.7) between f140 and f232 with an `outCubic` ease over 18–30 frames, and freezes over f240–252.
+- `dust` captures a fraction (0.7) between f140 and f232 with the `gather` ease (cubic-bezier 0.35, 0, 0.15, 1; it replaced outCubic at M2) over 18–30 frames, and freezes over f240–252.
 - `spinSettle` decays with τ = 6 and ends with the seam normal at +Y.
 - `contourBoil.globalOpacity` runs from 0 at f44 to 1 at f72.
 
@@ -544,13 +544,16 @@ Everything is a **pure function of the frame**. There are **no simulations** (no
 4. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. The unwound material lies on the feed path `G(q)`: the free span for q < λ (its length), then `T(q − λ)`. With `peel(f)` = smoothstep over the peel-off (f108–120), material *s* is at `q = s − L + λ·(1 − peel)`. If q ≤ 0 it is wound, at `S + R(f)·W(s)`; otherwise it is at `G(q)`. Before the peel-off the whole strip lies on the tail with its tip at `T(0)`. **The peel-off is the first pull on the line:** the whole strip is drawn λ toward the sphere and the tip climbs the free span to `C`. Then winding begins.
 5. **Orientation `R(f)`.** Solved analytically: the rotation that takes the local frame at `W(L)` (radial, tangent) to the fixed contact frame, so `W(L)` sits at `C` and the strip leaves along the free span without a kink. After the tuck, the residual spin decays (τ = 6) and the closing seam's plane is rotated level (normal → +Y). Both are normalised to finish exactly at f252.
 6. **The tip breath (f98–102)** is an offset on the resting tip only (0.03 r over the first 0.5 r).
-7. **Dust.** 3,200 seeded particles. Free particles drift in closed form (a sum of sines plus a slow right-to-left advection) on a clock that eases to a stop over the freeze. The captured 70% start in a shell 1.3–5 r around the sphere. Each has a seeded capture time `tc_i` and duration inside the capture window, eases (outCubic) onto a point of already-wound strip, and then rides `R(f)`.
-8. **Cadence.** The strip, sphere and dust are evaluated on twos. The camera is on ones.
+7. **Dust.** 3,200 seeded particles. Free particles drift in closed form (a sum of sines plus a slow right-to-left advection) on a clock that eases to a stop over the freeze. The captured 70% start in a half-shell 1.3–5 r on the sphere's **right (+x) side** and hang there, without advection, until gathered. Each has a seeded capture time `tc_i` and duration inside the capture window. It eases (`gather`, cubic-bezier 0.35, 0, 0.15, 1: from rest, with a long soft landing) to a landing point fixed in the world, on strip just wound behind the contact. It flies **around** the ball: radius and direction about S are eased apart, so it never passes through it. Then it rides `R(f)`, and later wraps bury it in the seams. *(M2: outCubic snatched every grain from rest to 0.7 r/frame in one frame; straight flights crossed the empty centre; targets on the turning ball made grains jump across it.)*
+8. **Cadence (as §11).** The making is on twos: L, peel, the tip breath, and the ball's turn while winding. The settle after the tuck, the dust's drift and its capture flight are on ones, as are the camera and lamp level. Landed dust rides the ball at the ball's cadence. *(M2: until then the code held the settle and all dust on twos, against §11.)*
 9. **Caches:**
    - `cache/strip.pc2`: fixed topology of about 5,200 segments × 3 cross-section vertices (cupped), 336 frames.
    - `cache/dust.pc2`: a point mesh, read by a Mesh Cache modifier, then instanced with Geometry Nodes (*Instance on Points*).
-   - `cache/strip_L.json`: L(f) for the shader driver.
-   - `cache/ember_curve.json`: the closing seam's path.
+   - `cache/strip_L.json`: L(f), s_lift(f) and peel(f), for the shader drivers.
+   - `cache/sphere_rotation.json`: R(f) as a quaternion, keyed CONSTANT on `S_pivot`, which carries the ember.
+   - `cache/ember_curve.json`: the closing seam's path, sphere-local: the last wrap's upper edge once level. `bake_strip.py` checks that it is rigid in the ball's frame after the tuck.
+   - `cache/dust_attrs.json`: kind, size and rotation per particle, for `GN_dust_instances`.
+   - `textures/T_trail.png`: the union of the tail's footprints on the clay.
 
 ## 21. Assets and production techniques
 
@@ -616,25 +619,26 @@ projects/safar-al-takween/
 │   ├── storyboard/                             ✅ panels/, panels.json, contact-sheet, diagrams/, palette, typography/, tools/
 │   └── tools/
 │       └── make_word_mask.js                   ✅ Chromium → 8192 px word and letter masks (no sukūn)
-├── blender/                                    🟡 M0 and M1 built: skeleton, maths, tests, camera review, word relief, grey-box stills
+├── blender/                                    🟡 M0–M2 built: skeleton, maths, tests, camera review, word relief, caches, grey-box stills
 │   ├── BLENDER_VERSION                         ✅ "5.3.x" (pin)
 │   ├── exp01.blend                             ⬜ GENERATED by build_scene.py (git-ignored; commit only once approved)
 │   ├── review/                                 ✅ camera_table.md, camera_path.{csv,svg,jpg}, strip_preview.{svg,jpg}, build_report.json
 │   ├── scripts/
-│   │   ├── build_scene.py                      🟡 units, frames, colour, Cycles, camera bake, lamp and exposure, collections, word displacement, core sphere, view layers ✅; materials, caches, compositor outputs ⬜
+│   │   ├── build_scene.py                      🟡 units, frames, colour, Cycles, camera bake, lamp and exposure, collections, word displacement, strip/ball/ember/dust from the caches, view layers ✅; final materials, compositor outputs ⬜
 │   │   ├── spec_io.py · timeline_math.py       ✅ spec loading, Y-up → Z-up, curves identical to the JS helpers
 │   │   ├── camera_math.py                      ✅ the camera path per frame
 │   │   ├── strip_math.py                       ✅ W, C, G, T, L, R, lift, dust: pure numpy, unit-tested
 │   │   ├── cache_io.py                         ✅ PC2 and JSON writers (deterministic)
 │   │   ├── review_m0.py · svg_to_jpg.mjs       ✅ the M0 camera table and plots
-│   │   ├── render_greybox.py · review_m1.py    ✅ M1 EEVEE stills at the review frames, contact sheet, K6 overlay
-│   │   ├── bake_strip.py                       ⬜ → cache/strip.pc2, strip_L.json, ember_curve.json, T_trail
-│   │   ├── bake_dust.py                        ⬜ → cache/dust.pc2
+│   │   ├── render_greybox.py · review_m1.py    ✅ EEVEE stills of the built scene at the review frames (checked against the maths); M1 sheet and K6 overlay
+│   │   ├── bake_strip.py                       ✅ → cache/strip.pc2, strip_L.json, sphere_rotation.json, ember_curve.json, T_trail
+│   │   ├── bake_dust.py                        ✅ → cache/dust.pc2, dust_attrs.json
+│   │   ├── review_m2.py                        ✅ M2 gate numbers, motion plot, contact sheet
 │   │   ├── heightmap_from_mask.py              ✅ → textures/T_word_height.png (16-bit), T_word_envelope.npy
 │   │   ├── export_contour.py                   ⬜ → remotion/public/exp01/blender/vNNN/contour/contour_####.json
 │   │   ├── export_camera.py                    ⬜ → camera.json (QA)
 │   │   └── tests/                              ✅ test_strip_math · test_camera_math · test_timeline_math
-│   ├── cache/                                  ⬜ (git-ignored)
+│   ├── cache/                                  ✅ generated by the bakes, about 75 MB (git-ignored)
 │   └── textures/                               🟡 word masks and height map (generated, git-ignored), envelope ✅; prototypes A1–A5, then scans ⬜
 └── remotion/                                   🟡 M0 built (animatic); Exp01Kuwwirat at M3
     ├── package.json · tsconfig.json · remotion.config.ts · .gitignore   ✅
@@ -789,6 +793,16 @@ projects/safar-al-takween/
   - The ember tube is half hidden by the strip's cupped edges, so from above the ring reads dashed (f312). At M3 the emitter goes on the edge itself.
   - Lamp at f333: the dim leaves the word visible, which the panel does not. This is a grade decision for M4.
 - In the low frames (f0–f114) the diacritics read as soft hollows near the lens, not as the long ravines the panels sketched. That is the true word at a grazing angle; the panels exaggerated.
+
+**M2 status (strip and dust caches, grey materials; stills at the 12 review frames only; `blender/review/m2/`):**
+- **Caches:** `bake_strip.py` and `bake_dust.py` bake with numpy alone, in a few seconds. The scene reads them through Mesh Cache modifiers, and the ball's turn is constant keys on `S_pivot`. Before each still, `render_greybox.py` checks the evaluated strip against `strip_math` (error 1.9e-6 r), the seam against its reference edge (0.0), and the dust count (3,200).
+- **Winding around nothing: met.** No strip layer comes closer to S than the innermost wrap (0.82 r), and no dust closer than 0.85 r. Until f150 a ray from the camera through S hits nothing; from f190 it meets the strip's own outer layer about 1 r before S.
+- **Seam level by f252: met.** The tilt falls 74° at the tuck (f228), 32° (f232), 6.8° (f240), 1.0° (f248), to 0° at f252, without overshoot. Nothing moves after f252.
+- **Nothing pops: met for the strip, not yet for the ball's turn.** No strip update is more than three times its neighbours, and the odd frames hold during the winding. But nine wraps in 108 frames on twos turn the ball up to 152° per update (f214), and more than 60° per update over f170–227. At that speed the stripes on the ball can strobe or read as turning backwards, and dust that has landed jumps with the ball (up to 1.86 r a frame). **Decision for the user:** wind B3 on ones (peak 78°), or wind fewer times (7 wraps on ones: about 59°; 6 on ones: 52°). This needs a low-resolution motion test of f168–240 to judge by eye, which is an animation render and needs approval.
+- **Right to left: met in the large, weak in two places.** The tail travels leftward 100% of the time once it moves (B1 shows 50%, the vertical breath). Free dust 95%. Dust in flight 82%, but 69% in B2, where the first grains rise to the ball. The top of the ball 75%, and only 74% in B3: the same large turn steps alias. Fixing the turn speed fixes the second.
+- **Cadence:** §11 governs. The making (L, peel, the tip's breath, the ball's turn while winding) is on twos; the settle after the tuck, the dust and the camera are on ones (§20.8).
+- **Gather ease:** dust no longer snaps from rest. The outCubic ease was replaced with `gather`, cubic-bezier (0.35, 0, 0.15, 1).
+- **Carried forward to M3:** the strip's two faces read as alternate light and blue-grey bands under the grey materials (f72–f250); the likely cause is the grey-box world light; re-check once the paper materials are in. The ember gain (40) is a placeholder.
 
 ---
 

@@ -47,11 +47,14 @@ Orientation R(f)
 Dust
     3200 seeded particles. Free particles drift in closed form (sum of sines plus a
     slow right-to-left advection) on an eased clock that stops during the freeze.
-    Captured particles (the capturedFraction) start in a shell around the sphere,
-    each has a seeded capture time and duration inside the capture window, eases
-    (outCubic) onto a point of already-wound strip, and then rides R(f).
+    Captured particles (the capturedFraction) start in a half-shell on the sphere's
+    right (+x) side and hang there (no advection) until gathered. Each has a seeded capture time and duration inside the capture
+    window and eases (captureEase 'gather', from rest) to its landing point, fixed in the world: strip wound
+    just behind the contact. It flies around the ball (radius and direction about S
+    eased apart, never through it), then rides R(f) and is buried by later wraps.
 
-Everything in the world (strip, sphere, dust) is evaluated on twos; the camera is on ones.
+Cadence (section 11): the making is on twos: L, peel, the tip breath and the ball's turn while winding.
+The settle after the tuck, the dust drift and the dust's capture flight are on ones, as is the camera.
 """
 from __future__ import annotations
 
@@ -62,6 +65,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from camera_math import cubic_bezier_ease
 from timeline_math import Timeline, on_twos, seed_int, smoothstep
 
 GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))  # 137.507...
@@ -239,6 +243,7 @@ class StripRig:
     TAIL_HOVER = 0.004
     WOUND_TILT_MEAN = 1.1  # rad, polar angle of the wrap axis
     WOUND_TILT_SWING = 0.35  # rad, slow tilt amplitude over all wraps
+    DUST_LAND_SPREAD = 0.6  # r of strip behind the contact where gathered dust lands
 
     def __init__(self, spec: dict, n_segments: int = 5200, dense: int = 240000):
         world, tl = spec["world"], spec["timeline"]
@@ -386,14 +391,16 @@ class StripRig:
         return self._settle_cache
 
     def R_of(self, f: float) -> np.ndarray:
-        f2 = on_twos(f)
-        if f2 < self.settle_start:
-            return self.R_contact(self.L_of(f2))
+        """While winding (before spinSettle.start) the ball turns on twos, as the strip is reeled.
+        The settle after the tuck is on ones (section 11): no hand is turning it any more."""
+        f = float(f)
+        if f < self.settle_start:
+            return self.R_contact(self.L_of(on_twos(f)))
         R_tuck, ax, spin_total, q_ax, q_ang, norm, _ = self._settle_params()
-        t = min(f2, self.settle_end) - self.settle_start
-        g = (1 - math.exp(-t / self.tau)) / norm
-        if f2 >= self.settle_end:
+        if f >= self.settle_end:
             g = 1.0
+        else:
+            g = (1 - math.exp(-(f - self.settle_start) / self.tau)) / norm
         return axis_angle_matrix(q_ax, q_ang * g) @ axis_angle_matrix(ax, spin_total * g) @ R_tuck
 
     # ------------------------------------------------------------ reeling
@@ -408,7 +415,7 @@ class StripRig:
         f2 = int(on_twos(f))
         L = self.L_of(f2)
         peel = self.peel_of(f2)
-        R = self.R_of(f2)
+        R = self.R_of(f)  # twos while winding, ones in the settle
         span = self.free_span(L)
         lam = span.length
         s = self.s
@@ -470,6 +477,7 @@ class StripRig:
         )
         # Captured particles start in a shell around the sphere (1.3 r to 5 r), above the clay.
         dirs = _unit(rng.normal(size=(n_cap, 3)))
+        dirs[:, 0] = np.abs(dirs[:, 0])  # from the right (+x) side: gathered dust travels right to left (section 6)
         radii = 1.3 + rng.random(n_cap) * 3.7
         shell = self.S + dirs * radii[:, None]
         shell[:, 1] = np.maximum(shell[:, 1], 0.05)
@@ -483,29 +491,55 @@ class StripRig:
         tc = w0 + rng.random(n_cap) * (w1 - dur - w0)
         self.dust_tc, self.dust_dur = tc, dur
         land_L = np.array([self.L_of(t + d) for t, d in zip(tc, dur)])
-        s_land = rng.random(n_cap) * land_L
+        # Land on the strip just wound, close behind the contact (the outside at landing); later wraps bury it
+        # in the seams (section 19.3). The flight aims at that landing point, fixed in the world, so it never
+        # chases the turning ball; after landing the particle rides R(f).
+        s_land = land_L - rng.random(n_cap) * np.minimum(land_L, self.DUST_LAND_SPREAD)
         self.dust_target_local = self.W(s_land) * (1 + 0.01 / np.maximum(np.linalg.norm(self.W(s_land), axis=1), 1e-6))[:, None]
+        self.dust_land_world = np.array([self.S + self.R_of(t + d) @ loc for t, d, loc in zip(tc, dur, self.dust_target_local)])
+        x1, y1, x2, y2 = dust.get("captureEaseBezier", [0.35, 0.0, 0.15, 1.0])
+        xs = np.linspace(0.0, 1.0, 2001)
+        ease = cubic_bezier_ease(x1, y1, x2, y2)
+        ys = np.array([ease(x) for x in xs])
+        self._gather = lambda e: np.interp(e, xs, ys)
         self.dust_kind = rng.choice([0, 1, 2], size=n, p=[0.62, 0.35, 0.03])  # clay grain, fibre, ink droplet
 
-    def dust_clock(self, f2: float) -> float:
+    def dust_clock(self, f: float) -> float:
         """Drift time; it runs at full speed, eases to a stop over the freeze, and stays stopped."""
         a, b = self.dust_freeze
-        if f2 <= a:
-            return float(f2)
-        x = min(1.0, (f2 - a) / (b - a))
+        if f <= a:
+            return float(f)
+        x = min(1.0, (f - a) / (b - a))
         return a + (b - a) * (x - x**3 + 0.5 * x**4)  # integral of 1 - smoothstep
 
     def dust_positions(self, f: float) -> np.ndarray:
-        f2 = on_twos(f)
-        tau = self.dust_clock(f2)
+        """Dust is air (section 11): drift and the capture flight run on ones. A captured particle's
+        target rides R(f), so once it lands it moves with the ball, at the ball's cadence."""
+        f = float(f)
+        tau = self.dust_clock(f)
         free = self.dust_base + self.dust_amp * np.sin(self.dust_omega * tau + self.dust_phase) - self.dust_amp * np.sin(self.dust_phase)
-        free[:, 0] += self.dust_advect * tau
+        free[self.dust_captured :, 0] += self.dust_advect * tau  # the air's drift; dust to be gathered hangs by the ball
         free[:, 1] = np.maximum(free[:, 1], 0.03)
         n_cap = self.dust_captured
-        R = self.R_of(f2)
+        R = self.R_of(f)
         target = self.S + self.dust_target_local @ R.T
-        e = np.clip((f2 - self.dust_tc) / self.dust_dur, 0.0, 1.0)
-        e = 1 - (1 - e) ** 3  # outCubic
+        e = np.clip((f - self.dust_tc) / self.dust_dur, 0.0, 1.0)
+        e = self._gather(e)  # timeline dust.captureEase: from rest, long soft landing
         out = free.copy()
-        out[:n_cap] = free[:n_cap] * (1 - e[:, None]) + target * e[:, None]
+        # Fly around the ball, not through it: radius and direction about S are eased separately, so the
+        # radius goes monotonically from the drift's to the landing's and never dips inside the layers.
+        landed = e >= 1.0
+        aim = np.where(landed[:, None], target, self.dust_land_world)
+        a, b = free[:n_cap] - self.S, aim - self.S
+        ra, rb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1)
+        ua, ub = a / ra[:, None], b / rb[:, None]
+        om = np.arccos(np.clip(np.sum(ua * ub, axis=1), -1.0, 1.0))
+        so = np.sin(om)
+        small = so < 1e-6
+        wa = np.where(small, 1 - e, np.sin((1 - e) * om) / np.where(small, 1, so))
+        wb = np.where(small, e, np.sin(e * om) / np.where(small, 1, so))
+        u = wa[:, None] * ua + wb[:, None] * ub
+        u /= np.linalg.norm(u, axis=1, keepdims=True)
+        out[:n_cap] = self.S + ((1 - e) * ra + e * rb)[:, None] * u
+        out[:n_cap, 1] = np.where(e < 1, np.maximum(out[:n_cap, 1], 0.03), out[:n_cap, 1])
         return out

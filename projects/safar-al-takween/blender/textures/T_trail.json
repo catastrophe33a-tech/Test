@@ -1,0 +1,13 @@
+{
+ "$comment": "Written by blender/scripts/bake_strip.py. Where the tail lay on the clay over the shot; 1 = under the strip at some frame. Row 0 = zMin, column 0 = xMin.",
+ "field": {
+  "xMax": 63.625,
+  "xMin": 1.5,
+  "zMax": 0.59,
+  "zMin": -2.66
+ },
+ "file": "T_trail.png",
+ "heightPx": 104,
+ "pxPerR": 32,
+ "widthPx": 1988
+}

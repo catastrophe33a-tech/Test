@@ -1,0 +1,189 @@
+{
+ "aroundNothing": {
+  "innermostLayerRadius_r": 0.82,
+  "nearestDustToS_r_min": 0.847,
+  "nearestStripToS_r_min_while_winding": 0.82,
+  "note": "Nothing but the strip's own layers is ever within the innermost layer radius of S: there is no core.",
+  "rayThroughS": {
+   "0": {
+    "before_S_r": null,
+    "object": null
+   },
+   "100": {
+    "before_S_r": null,
+    "object": null
+   },
+   "114": {
+    "before_S_r": null,
+    "object": null
+   },
+   "150": {
+    "before_S_r": null,
+    "object": null
+   },
+   "190": {
+    "before_S_r": 0.919,
+    "object": "GEO_strip"
+   },
+   "228": {
+    "before_S_r": 0.995,
+    "object": "GEO_strip"
+   },
+   "250": {
+    "before_S_r": 1.024,
+    "object": "GEO_strip"
+   },
+   "288": {
+    "before_S_r": 1.066,
+    "object": "GEO_strip"
+   },
+   "312": {
+    "before_S_r": 1.002,
+    "object": "GEO_strip"
+   },
+   "333": {
+    "before_S_r": 1.002,
+    "object": "GEO_strip"
+   },
+   "40": {
+    "before_S_r": null,
+    "object": null
+   },
+   "72": {
+    "before_S_r": null,
+    "object": null
+   }
+  }
+ },
+ "pops": {
+  "ballTurnPerUpdateDeg": {
+   "atSettleStart": 17.975,
+   "over60": [
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227
+   ],
+   "peak": 151.93,
+   "peakFrame": 214
+  },
+  "dust": {
+   "freeLargestStep_r": 0.0154,
+   "largestStepPerFrame_r": 1.8595,
+   "teleports_over_0_25r": 43358
+  },
+  "framesMovingAfter252": [],
+  "oddFramesNotHeldWhileWinding": [],
+  "strip": {
+   "largestUpdateFrame": 212,
+   "largestUpdate_r": 2.5345,
+   "pops": []
+  }
+ },
+ "rightToLeft": {
+  "ballTop": {
+   "byBeat": {
+    "B2": 1.0,
+    "B3": 0.742,
+    "B4": 0.995
+   },
+   "leftwardShare": 0.752
+  },
+  "dustFlight": {
+   "byBeat": {
+    "B2": 0.691,
+    "B3": 0.857
+   },
+   "leftwardShare": 0.824
+  },
+  "dustFree": {
+   "byBeat": {
+    "B0": 0.89,
+    "B1": 0.96,
+    "B2": 0.956,
+    "B3": 0.957,
+    "B4": 0.979
+   },
+   "leftwardShare": 0.948
+  },
+  "tail": {
+   "byBeat": {
+    "B1": 0.499,
+    "B2": 1.0,
+    "B3": 1.0
+   },
+   "leftwardShare": 1.0
+  }
+ },
+ "seamLevel": {
+  "maxTiltFrom252Deg": 0.0,
+  "monotone": true,
+  "tiltDeg": {
+   "228": 74.126,
+   "232": 32.183,
+   "236": 14.7433,
+   "240": 6.816,
+   "244": 2.9441,
+   "248": 0.9937,
+   "250": 0.4143,
+   "251": 0.1898,
+   "252": 0.0,
+   "270": 0.0,
+   "335": 0.0
+  }
+ }
+}

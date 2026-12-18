@@ -223,7 +223,9 @@
         18,
         30
       ],
-      "captureEase": "outCubic",
+      "captureEase": "gather",
+      "captureEaseBezier": [0.35, 0, 0.15, 1],
+      "captureEaseNote": "M2: was outCubic, which starts at full speed: every grain jumped from a 0.01 r/frame drift to 0.7 r/frame in one frame (a pop). gather starts from rest and keeps the long soft landing.",
       "freeze": [
         240,
         252

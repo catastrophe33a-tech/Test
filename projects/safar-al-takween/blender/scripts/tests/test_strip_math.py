@@ -124,6 +124,22 @@ class StripMathTests(unittest.TestCase):
         self.assertEqual(a.centre.tobytes(), b.centre.tobytes())
         self.assertEqual(self.rig.dust_positions(252).tobytes(), self.rig.dust_positions(335).tobytes())
 
+    # -- cadence (section 11)
+    def test_winding_is_on_twos(self):
+        for f in (121, 151, 191, 205, 227):
+            a, b = self.rig.state(f - 1), self.rig.state(f)
+            self.assertEqual(a.centre.tobytes(), b.centre.tobytes(), f"frame {f}")
+
+    def test_settle_is_on_ones(self):
+        for f in (229, 235, 245):
+            self.assertGreater(np.abs(self.rig.R_of(f) - self.rig.R_of(f - 1)).max(), 1e-6, f"frame {f}")
+
+    def test_dust_drifts_on_ones(self):
+        for f in (1, 61, 151, 239):
+            free = slice(self.rig.dust_captured, None)
+            step = np.abs(self.rig.dust_positions(f)[free] - self.rig.dust_positions(f - 1)[free]).max()
+            self.assertGreater(step, 1e-6, f"frame {f}")
+
     # -- dust
     def test_dust_counts_and_capture(self):
         d = self.spec["timeline"]["curves"]["dust"]
@@ -136,6 +152,35 @@ class StripMathTests(unittest.TestCase):
         pos = self.rig.dust_positions(w1 + 2)[: self.rig.dust_captured]
         r = np.linalg.norm(pos - self.rig.S, axis=1)
         self.assertLess(r.max(), self.rig.rho1 + 0.02)
+
+    def test_nothing_inside_the_ball(self):
+        # B2: the winding is around nothing. No dust ever crosses inside the innermost layer.
+        for f in range(0, 336, 3):
+            d = np.linalg.norm(self.rig.dust_positions(f) - self.rig.S, axis=1)
+            self.assertGreater(d.min(), self.rig.rho0, f"frame {f}")
+
+    def test_gathered_dust_comes_from_the_right(self):
+        cap = slice(0, self.rig.dust_captured)
+        start = self.rig.dust_positions(130)[cap]
+        self.assertGreaterEqual((start[:, 0] - self.rig.S[0]).min(), -0.2)
+
+    def test_dust_flight_has_no_pops(self):
+        # The two ways a grain can pop: snatched at the start of its capture (outCubic did this: from a
+        # 0.01 r/frame drift to 0.7 r/frame in one frame), or a jump in flight (a straight line through the
+        # ball, or a chase of the turning ball, did this). Landing joins the ball's own motion and is excluded.
+        cap = self.rig.dust_captured
+        P = np.stack([self.rig.dust_positions(f)[:cap] for f in range(136, 238)])
+        V = np.linalg.norm(np.diff(P, axis=0), axis=2)  # speed over frame f-1 -> f, f = 137..237
+        F = np.arange(137, 238)[:, None]
+        e_prev = (F - 1 - self.rig.dust_tc) / self.rig.dust_dur
+        e_now = (F - self.rig.dust_tc) / self.rig.dust_dur
+        first = (e_prev <= 0) & (e_now > 0)  # the first frame of each capture
+        flying = (e_prev > 0) & (e_now < 1)
+        peak = np.where(flying, V, 0.0).max(axis=0)
+        v_first = np.where(first, V, 0.0).max(axis=0)
+        ratio = v_first / np.maximum(peak, 1e-9)
+        self.assertLess(ratio.max(), 0.2, "capture starts with a snatch (first step near the flight's peak speed)")
+        self.assertLess(V[flying].max(), 1.5, "a grain jumps in flight")
 
     def test_dust_above_clay(self):
         for f in (0, 140, 190, 232, 252):
