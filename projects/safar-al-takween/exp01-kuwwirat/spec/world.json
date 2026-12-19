@@ -96,7 +96,8 @@
     "sukunAnchorNote": "M1: the sukun is typeset at the clay point under the sphere's apparent centre from K6, not under S. S is 1.15 r above the clay and K6 is not overhead (camera at (8.13, 43.5, 7.02)), so S projects onto the clay at S + 1.15/(43.5-1.15) (S - K6) = (-0.221, 0, -0.191). The whole word (bboxes, marks, field) moved by that, as did the tail points that follow the marks (tailControlPoints 1-6)."
   },
   "strip": {
-    "width": 0.5,
+    "width": 0.8,
+    "widthNote": "v002: was 0.5. The wraps left 4% of the ball open and the panels draw a closed ball; at 0.8 r none is open (measured over the final wound path). On the ball the section now follows the ball's curve (strip_math.sections), so the wider strip nests in its layer. The tail on the clay reads as a band, not a line, in B0-B2.",
     "thickness": 0.012,
     "cupLift": 0.02,
     "wraps": 7,
@@ -160,6 +161,10 @@
     ],
     "tailControlPointsAxes": "[x, z] on the clay; y follows the clay height + 0.004. The first point is where the strip meets the clay: it must lie about one radius to the +X side of the contact point, so that the free span can turn from the clay up into the sphere as a quarter-turn rather than a U-turn (M0: moved from 0.8 to 1.95). The tail is trimmed or extended straight past the last point so its arc length equals the wound path's arc length S_total (M0: S_total = 61.5 r, so it is extended about 6 r).",
     "frontFace": "alternating stretches of INK_NIGHT wash and bare PAPER_DAY; stretch lengths 2.5r-6r, ragged brushed transitions",
+    "inkAlbedo": "#22367C",
+    "inkNote": "v002: the dense ink's albedo, in place of INK_NIGHT. Under the LAMP light and the 3400 K view balance, INK_NIGHT (#16182A) rendered brown-black; this bluer albedo renders as the panels' night navy. Thin wash is still INK_BROWN, over less of each stretch.",
+    "tipPaperR": 0.4,
+    "tipNote": "v002: the first ink stretch starts 0.4 r from the tip (it started at 3.7 r). In B1-B2 the camera sees only s 0-2.6 r: the tip that breathes and peels now carries ink, as in P04-P05.",
     "backFace": "bare PAPER_DAY",
     "paintSeed": "strip-exp01-paint",
     "tailNote": "Where the tail crosses the impressed damma, shadda and fatha it bridges the hollow (paper spanning a small trench) rather than draping into it.",
@@ -219,30 +224,51 @@
       12,
       0,
       6
-    ]
+    ],
+    "albedoScale": 0.55,
+    "albedoNote": "v002: the clay's albedo is CLAY x 0.55 (linear). The panels keep the land dark and the ball the brightest thing; in v001 the lit clay in B3 to K6 outshone the ball's paper. The word still reads at K6 by its shading.",
+    "specular": 0.15,
+    "specularNote": "v002: Specular IOR Level 0.15 (Blender's default 0.5). With the lamp behind the action in B3-B4, most of the lit clay the camera saw was sheen at a grazing angle, which the darker albedo does not touch. Dry clay has almost none."
   },
   "volume": {
     "type": "box around the action",
     "size": [
-      70,
+      90,
       8,
-      40
+      64
     ],
     "density": [
-      0.0005,
-      0.012
+      0.01,
+      0.1
     ],
-    "densityNote": "M3: was 0.015-0.04, everywhere. Through 30-40 r of air that dimmed the scene by half and read as fog, not a beam. Now nearly clear air with denser drifts where the slow noise is high (materials_m3.air_material).",
-    "heightFalloff": [
-      0.5,
-      7.0
+    "densityNote": "v002: was 0.0005-0.012 (M3), 0.015-0.04 before that. Dense only inside the band, so it reads as the shaft of P01-P09: at f190 it adds about 30 of 255 (screen), against 6-10 at 0.003-0.03.",
+    "band": {
+      "heightR": [
+        1.6,
+        2.1,
+        2.8,
+        3.8
+      ],
+      "behindR": [
+        3.0,
+        6.0,
+        20.0,
+        26.0
+      ],
+      "acrossR": [
+        -30.0,
+        -18.0,
+        40.0,
+        52.0
+      ]
+    },
+    "bandNote": "v002: the air is a band, each window rising and falling by smoothstep: height above the clay (none below 1.6 r, full 2.1-2.8, none above 3.8); behind the action, spec -z, between it and the lamp (full 6-20 r); across, spec x. Air all round the action (M3, or a slab up to the camera) filled the sky to the frame's top. This, seen from the camera (1.1-1.3 r up, B0-B4), is a band 2-13 degrees above the horizon, off it, behind the ball's upper half (P01, P08), brightest towards the lamp on the right (forward scattering).",
+    "anisotropy": 0.45,
+    "fadeOut": [
+      270,
+      300
     ],
-    "distanceFalloff": [
-      8.0,
-      20.0
-    ],
-    "falloffNote": "M3: the density fades out with height above the clay (full below 0.5 r, none at 7 r) and with ground distance from the sphere's centre (full within 8 r, none past 20 r), smoothstep both. Even air lit by the spot made a bright wall behind the action, over the dark far clay; this keeps the air low and near, like light under a door.",
-    "anisotropy": 0.45
+    "sizeNote": "v002: was 70 x 8 x 40; the box now reaches 26 r behind the action (centred on the clay's centre: x -33..57, z -26..38)."
   },
   "dust": {
     "kinds": [

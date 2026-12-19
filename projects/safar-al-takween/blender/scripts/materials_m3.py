@@ -202,7 +202,8 @@ def clay_material(spec, tex_dir):
     big.inputs["Detail"].default_value = 3.0
     N.link(geo.outputs["Position"], big.inputs["Vector"])
     value = N.map_range(big.outputs["Fac"], 0.3, 0.7, 0.94, 1.06)  # +-6% value
-    albedo = N.mix_rgb(1.0, N.rgb(lin(spec, "CLAY")), value, "MULTIPLY")
+    k = spec["world"]["clay"].get("albedoScale", 1.0)  # v002: darker land (world.clay.albedoNote)
+    albedo = N.mix_rgb(1.0, N.rgb(tuple(c * k for c in lin(spec, "CLAY"))), value, "MULTIPLY")
     # Burrs: the clay pushed above the plane by the pressing (Blender Z is the clay's up).
     burr = N.map_range(sep.outputs["Z"], 0.02, 0.08, 0.0, 1.0, "SMOOTHSTEP")
     # Trail: where the tail lay (T_trail, row 0 = zMin; spec z = -Blender Y).
@@ -237,6 +238,7 @@ def clay_material(spec, tex_dir):
     N.link(albedo, bsdf.inputs["Base Color"])
     N.link(rough, bsdf.inputs["Roughness"])
     N.link(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Specular IOR Level"].default_value = spec["world"]["clay"].get("specular", 0.5)  # v002: matte
     N.link(bsdf.outputs[0], N.out.inputs["Surface"])
     aov = N.new("ShaderNodeOutputAOV", aov_name="flat")
     aov.inputs["Value"].default_value = 0.0
@@ -303,18 +305,28 @@ def air_material(spec, n_frames):
     prefs.keyframe_new_interpolation_type = old
     # Patchy: most of the air is nearly clear; denser drifts where the noise is high (dust, not fog).
     dens = N.map_range(nz.outputs["Fac"], 0.45, 0.72, vol["density"][0], vol["density"][1], "SMOOTHSTEP")
-    # Low and near (world.volume.falloffNote): fade with height above the clay and with ground distance from S.
     sxyz = N.new("ShaderNodeSeparateXYZ")
     N.link(geo.outputs["Position"], sxyz.inputs["Vector"])
-    c = spec["world"]["sphere"]["centre"]  # spec (x, y, z) -> Blender (x, -z, y)
-    dx = N.math("SUBTRACT", sxyz.outputs["X"], c[0])
-    dy = N.math("SUBTRACT", sxyz.outputs["Y"], -c[2])
-    ground = N.math("SQRT", N.math("ADD", N.math("MULTIPLY", dx, dx), N.math("MULTIPLY", dy, dy)))
-    h0, h1 = vol["heightFalloff"]
-    d0, d1 = vol["distanceFalloff"]
-    near_ground = N.map_range(sxyz.outputs["Z"], h0, h1, 1.0, 0.0, "SMOOTHSTEP")
-    near_action = N.map_range(ground, d0, d1, 1.0, 0.0, "SMOOTHSTEP")
-    dens = N.math("MULTIPLY", N.math("MULTIPLY", dens, near_ground), near_action)
+    band = vol["band"]  # v002: a band behind the action (world.volume.bandNote); spec x = Blender X, spec -z = Blender Y
+
+    def window(value, e):
+        rise = N.map_range(value, e[0], e[1], 0.0, 1.0, "SMOOTHSTEP")
+        fall = N.map_range(value, e[2], e[3], 1.0, 0.0, "SMOOTHSTEP")
+        return N.math("MULTIPLY", rise, fall)
+
+    shape = N.math("MULTIPLY", window(sxyz.outputs["Z"], band["heightR"]), window(sxyz.outputs["Y"], band["behindR"]))
+    shape = N.math("MULTIPLY", shape, window(sxyz.outputs["X"], band["acrossR"]))
+    dens = N.math("MULTIPLY", dens, shape)
+    # Out over the ascent (world.volume.fadeOut): a keyed factor, linear.
+    fade = N.new("ShaderNodeValue")
+    fade.label = "air fade"
+    f0, f1 = vol["fadeOut"]
+    prefs.keyframe_new_interpolation_type = "LINEAR"
+    for f, val in ((f0, 1.0), (f1, 0.0)):
+        fade.outputs[0].default_value = val
+        fade.outputs[0].keyframe_insert("default_value", frame=f)
+    prefs.keyframe_new_interpolation_type = old
+    dens = N.math("MULTIPLY", dens, fade.outputs[0])
     pv = N.new("ShaderNodeVolumePrincipled")
     N.link(dens, pv.inputs["Density"])
     pv.inputs["Anisotropy"].default_value = vol["anisotropy"]

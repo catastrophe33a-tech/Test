@@ -83,6 +83,8 @@ def write_png_rgba(path: str, rgba: np.ndarray) -> None:
 def paint(spec: dict, S_total: float):
     st = spec["world"]["strip"]
     pal = {k: np.array(hex_to_linear(spec["palette"][k]), np.float32) for k in ("PAPER_DAY", "INK_NIGHT", "INK_BROWN", "PAPER_SHADE")}
+    if "inkAlbedo" in st:  # v002: the dense ink renders navy (world.strip.inkNote)
+        pal["INK_NIGHT"] = np.array(hex_to_linear(st["inkAlbedo"]), np.float32)
     rng = np.random.default_rng(seed_int(st["paintSeed"]))
     W = int(round(S_total * PX_PER_R))
     H = int(round(st["width"] * PX_PER_R))
@@ -92,6 +94,9 @@ def paint(spec: dict, S_total: float):
 
     # Layout: alternating stretches; which comes first is seeded.
     bounds, x, ink_first = [0.0], 0.0, bool(rng.random() < 0.5)
+    lead = st.get("tipPaperR")
+    if lead is not None:  # v002: bare paper for `lead` r at the tip, then ink (world.strip.tipNote)
+        bounds, x, ink_first = [0.0, lead], lead, False
     while x < S_total:
         x += rng.uniform(*STRETCH)
         bounds.append(min(x, S_total))
@@ -129,7 +134,7 @@ def paint(spec: dict, S_total: float):
     mottle = 1 + 0.035 * noise(rng, (H, W), 30.0, 10.0) + 0.015 * grain
     paper = pal["PAPER_DAY"][None, None, :] * mottle[..., None]
     paper = paper * (1 - 0.05 * ruling[..., None])  # the groove's own shadow on bare paper
-    t = smoothstep(0.3, 0.85, dens)[..., None]
+    t = smoothstep(0.15, 0.6, dens)[..., None]  # v002: was 0.3-0.85; less of each stretch reads brown
     ink = pal["INK_BROWN"][None, None, :] * (1 - t) + pal["INK_NIGHT"][None, None, :] * t
     k = np.clip(cover * np.minimum(1.0, dens * 1.4), 0, 1)[..., None]
     front = paper * (1 - k) + ink * k

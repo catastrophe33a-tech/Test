@@ -237,6 +237,7 @@ class StripState:
     binormal: np.ndarray  # (N+1, 3) across the strip
     lift: np.ndarray  # (N+1,)
     wound: np.ndarray  # (N+1,) bool
+    depth: np.ndarray = None  # (N+1,) r of strip past the contact onto the ball (<= 0 off the ball)
 
 
 class StripRig:
@@ -248,6 +249,7 @@ class StripRig:
     WOUND_TILT_SWING = 0.35  # rad, slow tilt amplitude over all wraps
     SEAM_HOLD_EASE = 0.25  # wraps over which the axis eases to a stop before the last wrap (the seam is planar)
     DUST_LAND_SPREAD = 0.6  # r of strip behind the contact where gathered dust lands
+    SECTION_BEND = 0.4  # r of strip past the contact over which the section bends from flat to the ball's curve
 
     def __init__(self, spec: dict, n_segments: int = 5200, dense: int = 240000):
         world, tl = spec["world"], spec["timeline"]
@@ -459,17 +461,37 @@ class StripRig:
         B = _unit(np.cross(T, N))
         s_lift = L + lam * peel
         lift = 1.0 - smoothstep(s_lift - self.lift_length, s_lift, s)
-        return StripState(int(round(f)), f2, L, s_lift, peel, R, s, P, N, B, lift, wound)
+        return StripState(int(round(f)), f2, L, s_lift, peel, R, s, P, N, B, lift, wound, -q)
 
     def sections(self, st: StripState) -> np.ndarray:
-        """(N+1, 3, 3): left edge, centre, right edge per station. Edges cup up by cupLift;
-        on the sphere they also follow its curvature so they do not sink into lower layers."""
+        """(N+1, 3, 3): left edge, centre, right edge per station. Edges cup up by cupLift.
+
+        Off the ball the section is straight across (binormal). On the ball (v002) it follows the ball: each edge
+        lies half a width along the great circle across the strip, at the centre's own radius (plus the cup), so a
+        wide strip nests in its layer instead of standing out through the layers above it (a straight section of
+        width 0.8 stands 0.1 r proud at the innermost wrap, against 0.026 r between wraps). The section bends from
+        straight to curved over SECTION_BEND r past the contact; the strip's end presses onto the ball at the tuck."""
         hw = self.width / 2
-        rho = np.maximum(np.linalg.norm(st.centre - self.S, axis=1), hw)
-        sag = np.where(st.wound, rho - np.sqrt(rho**2 - hw**2), 0.0)
-        off = (self.cup + sag)[:, None] * st.normal
-        left = st.centre - hw * st.binormal + off
-        right = st.centre + hw * st.binormal + off
+        flat_l = st.centre - hw * st.binormal + self.cup * st.normal
+        flat_r = st.centre + hw * st.binormal + self.cup * st.normal
+        d = st.centre - self.S
+        rho = np.maximum(np.linalg.norm(d, axis=1), hw)
+        c = d / rho[:, None]
+        b = st.binormal - np.sum(st.binormal * c, axis=1, keepdims=True) * c
+        b /= np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-12)
+        a = (hw / rho)[:, None]
+        r_edge = (rho + self.cup)[:, None]
+        ball_l = self.S + r_edge * (np.cos(a) * c - np.sin(a) * b)
+        ball_r = self.S + r_edge * (np.cos(a) * c + np.sin(a) * b)
+        depth = st.depth if st.depth is not None else np.where(st.wound, np.inf, 0.0)
+        w = np.where(st.wound, smoothstep(0.0, self.SECTION_BEND, depth), 0.0)
+        # From the tuck the end lies on the ball too: it presses down on the tuck's own frame, the impact, so the
+        # wound strip is rigid from there on (bake_strip checks this; the ember rides it).
+        if st.frame >= self.tuck:
+            w = np.where(st.wound, 1.0, w)
+        w = w[:, None]
+        left = (1 - w) * flat_l + w * ball_l
+        right = (1 - w) * flat_r + w * ball_r
         return np.stack([left, st.centre, right], axis=1)
 
     # ------------------------------------------------------------ dust

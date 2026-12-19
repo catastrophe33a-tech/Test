@@ -4,7 +4,7 @@ import {Kuwwirat, type KuwwiratProps} from './exp01/Kuwwirat';
 import {timeline} from './spec';
 
 const defaults: AnimaticProps = {showHud: true, showNotes: true, dissolveFrames: 0};
-const assembly: KuwwiratProps = {passVersion: 'v001', strict: true};
+const assembly: KuwwiratProps = {passVersion: 'v002', strict: true};
 
 export const RemotionRoot: React.FC = () => (
 	<>

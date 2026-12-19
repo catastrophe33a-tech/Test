@@ -31,7 +31,7 @@ from spec_io import load_spec  # noqa: E402
 TEX = os.path.normpath(os.path.join(HERE, "..", "textures"))
 WALL_SIGMA_PER_WIDTH = 1 / 2.56  # a Gaussian edge goes 10% -> 90% over 2.56 sigma
 ENVELOPE_POOL = 16  # px of the full map per envelope cell (0.055 r)
-ENVELOPE_REACH = 0.85  # r: strip half-width 0.25 + 2 sigma of margin, so smoothing never dips under a burr
+ENVELOPE_MARGIN = 0.6  # r past the strip's half-width (2 sigma of smoothing), so it never dips under a burr
 ENVELOPE_SMOOTH = 0.3  # r, Gaussian sigma: paper bends no tighter than about 0.5 r over a burr
 BURR_KNEE = 0.25  # where burrs meet, they may rise at most 25% above a straight edge's
 
@@ -113,9 +113,10 @@ def write_envelope(h: np.ndarray, ppr: float, field: dict) -> None:
     up = np.pad(up, ((0, pad_h), (0, pad_w)))
     coarse = up.reshape(up.shape[0] // k, k, up.shape[1] // k, k).max(axis=(1, 3))
     cell = k / ppr
-    n = int(math.ceil(ENVELOPE_REACH / cell))
+    reach = load_spec()["world"]["strip"]["width"] / 2 + ENVELOPE_MARGIN  # 0.85 r at width 0.5, 1.0 at 0.8
+    n = int(math.ceil(reach / cell))
     yy, xx = np.mgrid[-n : n + 1, -n : n + 1]
-    disk = (xx * xx + yy * yy) * cell * cell <= ENVELOPE_REACH**2
+    disk = (xx * xx + yy * yy) * cell * cell <= reach**2
     pc = np.pad(coarse, n)
     env = np.zeros_like(coarse)
     for dy, dx in zip(*np.nonzero(disk)):
