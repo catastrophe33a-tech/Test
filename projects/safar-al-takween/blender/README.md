@@ -1,4 +1,4 @@
-# EXP 01 · Blender (M0 skeleton, M1 grey-box, M2 caches, M3 look-dev)
+# EXP 01 · Blender (M0 skeleton, M1 grey-box, M2 caches, M3 look-dev, M4 passes)
 
 Everything here is rebuilt from `../exp01-kuwwirat/spec/`. The scene file is generated and git-ignored.
 
@@ -46,9 +46,15 @@ python blender/scripts/build_scene.py --lookdev        # M3 materials, white bal
 python blender/scripts/render_lookdev.py               # -> review/m3/world_f###.png, volume_f###.png, lookdev_f###.png
 python3 blender/scripts/review_m3.py                   # -> review/m3/contact_m3.jpg, bounce_m3.json, bounce_m3.png
 #   checks: --lamp-off (the ember alone), --no-strip-bounce (the strip casts no diffuse light), with --prefix
+
+# M4 (approved by the user): every frame's passes, for Remotion's Exp01Kuwwirat. Resumable: finished frames are skipped
+python blender/scripts/render_passes.py -- --frames 0-335   # -> remotion/public/exp01/blender/v001/{world,volume,ember}/
+#   960x540 world and ember, 480x270 volume; 32/16/16 samples; about 31 s a frame on 4 cores (about 2.7 h)
+python3 blender/scripts/export_contour.py              # -> .../v001/contour/contour_####.json (numpy, about 2 s)
+python3 blender/scripts/export_horizon.py              # -> .../v001/horizon.json (after the passes)
 ```
 
-Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` renders stills at the review frames only. A full render (`-a`) happens only after the user approves it. Headless EEVEE needs an EGL driver; on a bare Linux container, Mesa (`libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1`) works on the CPU.
+Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` renders stills at the review frames only. A full render happens only after the user approves it; the user approved `render_passes.py` at M4. Headless EEVEE needs an EGL driver; on a bare Linux container, Mesa (`libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1`) works on the CPU.
 
 ## Files
 
@@ -72,6 +78,9 @@ Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` re
 | `scripts/bounce_math.py`, `scripts/bake_bounce.py` | The bounce pulse per frame (the ball's lit, downward albedo), which drives `L_bounce` |
 | `scripts/render_lookdev.py` | Cycles stills at the review frames: `VL_world` and `VL_volume` apart, composited over `VOID` as Remotion will |
 | `scripts/review_m3.py` | The M3 sheet and the bounce curve |
+| `scripts/render_passes.py` | M4: the world, volume and ember passes of every frame (passes.json), by toggling collections per view layer |
+| `scripts/export_contour.py` | M4: the strip's two edges per frame, projected through the camera, faded with lift and hidden behind the ball |
+| `scripts/export_horizon.py` | M4: the horizon and the sky's colour per frame, measured off the passes, for Remotion's HorizonLift |
 | `scripts/render_motion_test.py` | A low-resolution EEVEE PNG sequence of a frame range (480x270, 4 samples), for judging motion |
 | `scripts/compose_motion_test.py` | Variants side by side, labelled, as MP4s, plus a filmstrip of consecutive frames |
 | `scripts/review_m0.py`, `scripts/svg_to_jpg.mjs` | The M0 review sheets in `review/` |

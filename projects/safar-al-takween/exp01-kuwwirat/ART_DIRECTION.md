@@ -740,7 +740,7 @@ projects/safar-al-takween/
 - `projects/safar-al-takween/remotion/`, self-contained. Do not change the root `package.json`.
 - **Dependencies (pinned):** `remotion` 4.0.550, `@remotion/cli` 4.0.550, `react` ^19, `react-dom` ^19. Development: `typescript` ^5.6, `@types/react` ^19.
 - **No** `@remotion/three` or three.js. 3D now comes from Blender.
-- **Scripts:** `studio`, `typecheck`, and `still` (one frame). **No full-render script** until approval.
+- **Scripts:** `studio`, `typecheck`, and `still` (one frame). **No full-render script** until approval. *(Approved at M5: `render:exp01` renders `Exp01Kuwwirat` to `out/exp01_kuwwirat.mp4`, H.264, CRF 16, yuv420p.)*
 
 ### 26.2 `remotion.config.ts`
 - Browser: `process.env.SAFAR_BROWSER`, falling back to `/opt/pw-browsers/chromium_headless_shell` if it exists (the pattern from the motion-graphics engine). No versioned hard-coded path.
@@ -756,12 +756,13 @@ projects/safar-al-takween/
 1. **VoidPlate:** a static image (A8), or procedural SVG noise.
 2. **PassLayer `world`:** `<Img src={staticFile(\`exp01/blender/${v}/world/world_${pad4(frame)}.png\`)}>`. Remotion's `<Img>` waits for the image to load.
 3. **PassLayer `volume`:** `mixBlendMode: 'screen'`.
+   - **HorizonLift** *(added at M4)*: the clay beyond the lamp renders opaque and near black, under a void that the air lights to about 26/255: a hard dark band at the horizon. With no mist pass, a soft band at the horizon is lightened (`mixBlendMode: 'lighten'`) to the sky's own colour, from `horizon.json` (`blender/scripts/export_horizon.py`, measured per frame off the world and volume passes). Anything brighter than the sky is left as it is.
 4. **PassLayer `ember`:** `mixBlendMode: 'plus-lighter'`. Plus **Halation:** the same image with `filter: blur(24px)`, opacity 0.3, `plus-lighter`.
 5. **Contour:**
    - Load `contour_####.json` with `delayRender`/`continueRender`, and `cancelRender` on error.
    - Draw each edge as SVG paths in `LINE_CHALK`, about 2.1 px wide, with per-segment opacity = point alpha × `contourBoil.globalOpacity(f)`.
    - Boil through `feTurbulence`/`feDisplacementMap`, with seed variant `Math.floor(frame / 2) % 3`.
-   - Mask with `matte_####.png` (CSS `mask-image`, luminance).
+   - Mask with `matte_####.png` (CSS `mask-image`, luminance). *(M4: no matte is rendered. `export_contour.py` gives alpha 0 to every point the ball hides from the camera, by a ray–sphere test.)*
 6. **Grain:** SVG `feTurbulence`, seed `Math.floor(frame / 2)`, opacity 0.05–0.07.
 7. **Vignette:** radial gradient, heavier at the bottom.
 
@@ -774,6 +775,7 @@ projects/safar-al-takween/
 - `npm run studio`, `npm run typecheck`.
 - `npx remotion still src/index.ts Exp01Kuwwirat out/stills/f228.png --frame=228` at the review frames only.
 - **No `remotion render`**, of either composition, until the user approves.
+- *The user approved the full render at M5 («كمل الباقي وسوي الفديو»).*
 
 ## 27. Milestones and approval gates
 
@@ -824,6 +826,13 @@ projects/safar-al-takween/
   3. The ink reads brown-black under the lamp, not the panels' navy. A cool split in the M4 grade, or a bluer ink albedo.
   4. The ball shows its inside through gaps between the wraps (f228, f250); the panels draw a closed ball. This is geometry (wraps and strip width), not the look.
   5. In B0–B2 the tail reads as a thin pale line at the grazing angle; the ink stretches hardly show.
+- *The user had no notes on these five and asked for the film (M4, M5). They stand as they are in v001.*
+
+**M4 status (Remotion assembly; `remotion/src/exp01/Kuwwirat.tsx`):** the stack of §26.4, read from all 336 frames of the passes, not only the review frames, because the full render was approved at the same time. Deviations from the contract:
+- **Passes at reduced quality, to fit 4 CPU cores** (`render_passes.py`): world and ember at 960x540 (50%), volume at 480x270 (25%), all upscaled by Remotion to 1920x1080. 32 samples for the world, 16 for the volume and the ember, adaptive, OIDN denoised. Motion blur on (shutter 0.5). About 31 s a frame, about 2.7 h in all.
+- **No matte and no mist pass.** The contour is occluded by the ball analytically (§26.4, 5). The far ground's dark band is lifted in Remotion (§26.4, HorizonLift).
+- **Contour:** 336 JSONs, 23,362 points; two edges from f0 to f150, none from f228 (all of the strip is wound).
+- Stills checked at f3, f72, f114 and f240: the strip, the dust, the wound ball with its ember and halation.
 
 ---
 
