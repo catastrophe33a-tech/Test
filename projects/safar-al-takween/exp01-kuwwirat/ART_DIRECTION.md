@@ -813,6 +813,18 @@ projects/safar-al-takween/
 - **Carried forward to M3:** the ember gain (40) is a placeholder. The dark front of the ball against the void in B3 and B4 (M1) is still open.
 - **Re-checked at M3, after the planar last wrap (§20.1):** the gate still holds. The ball turns at most 59.1° a frame (f212). No strip pops. The seam's tilt falls monotonically from 90° at the tuck (f228) to 0° at f252, and nothing moves after. No strip comes closer to S than 0.82 r, no dust than 0.85 r. Right to left: the top of the ball 86%, dust in flight 78% (68% in B2), free dust 95%, the tail 100%. `m2_gate.json` has these numbers; the grey stills and the motion test in `review/m2/` were rendered before the change.
 
+**M3 status (Cycles look-dev, CPU, 128 samples, 960x540; stills at the 12 review frames only; `blender/review/m3/`). Started without the reference shoot, at the user's choice:**
+- **Colour: met.** The brightest 40% of each frame has a saturation of 0.41–0.46 (storyboard 0.35–0.41), against 0.81–0.90 before the white balance (§25.2).
+- **Ball front in B3 and B4: met.** `L_clay_fill` (§18) lights the front, and the ink and paper read at f190–f250.
+- **Bounce pulse: met, through the fallback.** Over B3 the baked pulse swings 1.98× its mean with 27 alternations. On the clay under the ball it reads 57 of 255 at the trough (f205) and 77 at the peak (f228).
+- **Ember: met.** At f312 and f333 the seam ring is closed, level and glowing, with the sukūn's shadow lower-left.
+- **Open, for the director:**
+  1. The beam: with the air low and near (§18) there is no lit wall left, but no visible shaft either. The storyboard's warm band from the right is missing.
+  2. The lit clay in B3 to K6 is much brighter than the panels, which keep the land dark and the ball the brightest thing. This is exposure or the lamp's aim (M1 froze both), or the M4 grade.
+  3. The ink reads brown-black under the lamp, not the panels' navy. A cool split in the M4 grade, or a bluer ink albedo.
+  4. The ball shows its inside through gaps between the wraps (f228, f250); the panels draw a closed ball. This is geometry (wraps and strip width), not the look.
+  5. In B0–B2 the tail reads as a thin pale line at the grazing angle; the ink stretches hardly show.
+
 ---
 
 # PART VI: VERIFICATION

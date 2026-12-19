@@ -1,0 +1,121 @@
+{
+ "denoiser": "OPENIMAGEDENOISE",
+ "engine": "CYCLES (CPU)",
+ "frames": {
+  "0": {
+   "file": "lookdev_f000.png",
+   "lamp_energy_w": 98653.6,
+   "seconds": {
+    "total": 64.6,
+    "volume": 36.6,
+    "world": 27.7
+   }
+  },
+  "100": {
+   "file": "lookdev_f100.png",
+   "lamp_energy_w": 193869.0,
+   "seconds": {
+    "total": 63.6,
+    "volume": 38.9,
+    "world": 24.7
+   }
+  },
+  "114": {
+   "file": "lookdev_f114.png",
+   "lamp_energy_w": 208714.0,
+   "seconds": {
+    "total": 62.8,
+    "volume": 37.7,
+    "world": 25.1
+   }
+  },
+  "150": {
+   "file": "lookdev_f150.png",
+   "lamp_energy_w": 251046.0,
+   "seconds": {
+    "total": 63.8,
+    "volume": 39.0,
+    "world": 24.8
+   }
+  },
+  "190": {
+   "file": "lookdev_f190.png",
+   "lamp_energy_w": 287646.7,
+   "seconds": {
+    "total": 72.8,
+    "volume": 42.1,
+    "world": 30.7
+   }
+  },
+  "228": {
+   "file": "lookdev_f228.png",
+   "lamp_energy_w": 285917.5,
+   "seconds": {
+    "total": 85.2,
+    "volume": 42.1,
+    "world": 43.0
+   }
+  },
+  "250": {
+   "file": "lookdev_f250.png",
+   "lamp_energy_w": 274684.7,
+   "seconds": {
+    "total": 101.6,
+    "volume": 58.9,
+    "world": 42.6
+   }
+  },
+  "288": {
+   "file": "lookdev_f288.png",
+   "lamp_energy_w": 270714.7,
+   "seconds": {
+    "total": 103.5,
+    "volume": 58.1,
+    "world": 45.3
+   }
+  },
+  "312": {
+   "file": "lookdev_f312.png",
+   "lamp_energy_w": 282238.7,
+   "seconds": {
+    "total": 98.6,
+    "volume": 54.8,
+    "world": 43.7
+   }
+  },
+  "333": {
+   "file": "lookdev_f333.png",
+   "lamp_energy_w": 115446.6,
+   "seconds": {
+    "total": 94.7,
+    "volume": 51.6,
+    "world": 43.1
+   }
+  },
+  "40": {
+   "file": "lookdev_f040.png",
+   "lamp_energy_w": 140668.2,
+   "seconds": {
+    "total": 64.9,
+    "volume": 38.3,
+    "world": 26.5
+   }
+  },
+  "72": {
+   "file": "lookdev_f072.png",
+   "lamp_energy_w": 182255.0,
+   "seconds": {
+    "total": 64.9,
+    "volume": 39.5,
+    "world": 25.3
+   }
+  }
+ },
+ "lampOff": false,
+ "noStripBounce": false,
+ "resolution": [
+  960,
+  540
+ ],
+ "samples": 128
+}

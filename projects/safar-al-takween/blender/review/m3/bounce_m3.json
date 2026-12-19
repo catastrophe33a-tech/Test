@@ -1,0 +1,528 @@
+{
+ "B3": {
+  "alternations": 27,
+  "max": 0.2197,
+  "mean": 0.1074,
+  "min": 0.0067,
+  "swing": 1.983
+ },
+ "frames": {
+  "150": {
+   "albedo": 0.5967,
+   "bounce": 0.0085,
+   "litCover": 0.0143
+  },
+  "151": {
+   "albedo": 0.5925,
+   "bounce": 0.0086,
+   "litCover": 0.0145
+  },
+  "152": {
+   "albedo": 0.5876,
+   "bounce": 0.0091,
+   "litCover": 0.0154
+  },
+  "153": {
+   "albedo": 0.5816,
+   "bounce": 0.01,
+   "litCover": 0.0172
+  },
+  "154": {
+   "albedo": 0.5825,
+   "bounce": 0.0111,
+   "litCover": 0.019
+  },
+  "155": {
+   "albedo": 0.5636,
+   "bounce": 0.0176,
+   "litCover": 0.0313
+  },
+  "156": {
+   "albedo": 0.47,
+   "bounce": 0.0179,
+   "litCover": 0.0381
+  },
+  "157": {
+   "albedo": 0.4596,
+   "bounce": 0.0226,
+   "litCover": 0.0492
+  },
+  "158": {
+   "albedo": 0.4494,
+   "bounce": 0.021,
+   "litCover": 0.0467
+  },
+  "159": {
+   "albedo": 0.4129,
+   "bounce": 0.0149,
+   "litCover": 0.036
+  },
+  "160": {
+   "albedo": 0.3367,
+   "bounce": 0.0086,
+   "litCover": 0.0255
+  },
+  "161": {
+   "albedo": 0.2965,
+   "bounce": 0.0067,
+   "litCover": 0.0224
+  },
+  "162": {
+   "albedo": 0.3396,
+   "bounce": 0.0089,
+   "litCover": 0.0262
+  },
+  "163": {
+   "albedo": 0.4311,
+   "bounce": 0.0166,
+   "litCover": 0.0386
+  },
+  "164": {
+   "albedo": 0.485,
+   "bounce": 0.0269,
+   "litCover": 0.0555
+  },
+  "165": {
+   "albedo": 0.5414,
+   "bounce": 0.0525,
+   "litCover": 0.0971
+  },
+  "166": {
+   "albedo": 0.5589,
+   "bounce": 0.0743,
+   "litCover": 0.133
+  },
+  "167": {
+   "albedo": 0.5692,
+   "bounce": 0.1012,
+   "litCover": 0.1778
+  },
+  "168": {
+   "albedo": 0.5687,
+   "bounce": 0.1011,
+   "litCover": 0.1778
+  },
+  "169": {
+   "albedo": 0.5414,
+   "bounce": 0.0694,
+   "litCover": 0.1281
+  },
+  "170": {
+   "albedo": 0.5397,
+   "bounce": 0.0665,
+   "litCover": 0.1233
+  },
+  "171": {
+   "albedo": 0.5418,
+   "bounce": 0.0549,
+   "litCover": 0.1013
+  },
+  "172": {
+   "albedo": 0.547,
+   "bounce": 0.0671,
+   "litCover": 0.1228
+  },
+  "173": {
+   "albedo": 0.4285,
+   "bounce": 0.0209,
+   "litCover": 0.0487
+  },
+  "174": {
+   "albedo": 0.1463,
+   "bounce": 0.0067,
+   "litCover": 0.0456
+  },
+  "175": {
+   "albedo": 0.1489,
+   "bounce": 0.0239,
+   "litCover": 0.1606
+  },
+  "176": {
+   "albedo": 0.1632,
+   "bounce": 0.0241,
+   "litCover": 0.1477
+  },
+  "177": {
+   "albedo": 0.3198,
+   "bounce": 0.0114,
+   "litCover": 0.0356
+  },
+  "178": {
+   "albedo": 0.5173,
+   "bounce": 0.0564,
+   "litCover": 0.1091
+  },
+  "179": {
+   "albedo": 0.5513,
+   "bounce": 0.0933,
+   "litCover": 0.1692
+  },
+  "180": {
+   "albedo": 0.4466,
+   "bounce": 0.0636,
+   "litCover": 0.1424
+  },
+  "181": {
+   "albedo": 0.3051,
+   "bounce": 0.0685,
+   "litCover": 0.2246
+  },
+  "182": {
+   "albedo": 0.3354,
+   "bounce": 0.0823,
+   "litCover": 0.2454
+  },
+  "183": {
+   "albedo": 0.3567,
+   "bounce": 0.0891,
+   "litCover": 0.2497
+  },
+  "184": {
+   "albedo": 0.3371,
+   "bounce": 0.0636,
+   "litCover": 0.1887
+  },
+  "185": {
+   "albedo": 0.3855,
+   "bounce": 0.0348,
+   "litCover": 0.0902
+  },
+  "186": {
+   "albedo": 0.5326,
+   "bounce": 0.0674,
+   "litCover": 0.1266
+  },
+  "187": {
+   "albedo": 0.5045,
+   "bounce": 0.1371,
+   "litCover": 0.2718
+  },
+  "188": {
+   "albedo": 0.3283,
+   "bounce": 0.059,
+   "litCover": 0.1797
+  },
+  "189": {
+   "albedo": 0.4237,
+   "bounce": 0.0447,
+   "litCover": 0.1056
+  },
+  "190": {
+   "albedo": 0.376,
+   "bounce": 0.0921,
+   "litCover": 0.245
+  },
+  "191": {
+   "albedo": 0.4695,
+   "bounce": 0.1011,
+   "litCover": 0.2154
+  },
+  "192": {
+   "albedo": 0.4298,
+   "bounce": 0.1489,
+   "litCover": 0.3464
+  },
+  "193": {
+   "albedo": 0.3775,
+   "bounce": 0.1145,
+   "litCover": 0.3033
+  },
+  "194": {
+   "albedo": 0.4344,
+   "bounce": 0.0868,
+   "litCover": 0.1998
+  },
+  "195": {
+   "albedo": 0.4881,
+   "bounce": 0.087,
+   "litCover": 0.1782
+  },
+  "196": {
+   "albedo": 0.3918,
+   "bounce": 0.0597,
+   "litCover": 0.1525
+  },
+  "197": {
+   "albedo": 0.4663,
+   "bounce": 0.151,
+   "litCover": 0.3239
+  },
+  "198": {
+   "albedo": 0.3386,
+   "bounce": 0.0598,
+   "litCover": 0.1767
+  },
+  "199": {
+   "albedo": 0.1736,
+   "bounce": 0.0398,
+   "litCover": 0.2294
+  },
+  "200": {
+   "albedo": 0.2961,
+   "bounce": 0.0983,
+   "litCover": 0.3319
+  },
+  "201": {
+   "albedo": 0.4839,
+   "bounce": 0.1929,
+   "litCover": 0.3987
+  },
+  "202": {
+   "albedo": 0.4804,
+   "bounce": 0.1744,
+   "litCover": 0.3631
+  },
+  "203": {
+   "albedo": 0.4552,
+   "bounce": 0.1465,
+   "litCover": 0.3218
+  },
+  "204": {
+   "albedo": 0.4577,
+   "bounce": 0.1322,
+   "litCover": 0.2888
+  },
+  "205": {
+   "albedo": 0.19,
+   "bounce": 0.0387,
+   "litCover": 0.2039
+  },
+  "206": {
+   "albedo": 0.1289,
+   "bounce": 0.042,
+   "litCover": 0.3258
+  },
+  "207": {
+   "albedo": 0.3017,
+   "bounce": 0.0692,
+   "litCover": 0.2292
+  },
+  "208": {
+   "albedo": 0.4727,
+   "bounce": 0.1684,
+   "litCover": 0.3561
+  },
+  "209": {
+   "albedo": 0.3513,
+   "bounce": 0.1047,
+   "litCover": 0.2979
+  },
+  "210": {
+   "albedo": 0.3445,
+   "bounce": 0.1514,
+   "litCover": 0.4393
+  },
+  "211": {
+   "albedo": 0.4443,
+   "bounce": 0.2087,
+   "litCover": 0.4697
+  },
+  "212": {
+   "albedo": 0.3281,
+   "bounce": 0.1355,
+   "litCover": 0.413
+  },
+  "213": {
+   "albedo": 0.3514,
+   "bounce": 0.1284,
+   "litCover": 0.3653
+  },
+  "214": {
+   "albedo": 0.4923,
+   "bounce": 0.1876,
+   "litCover": 0.3811
+  },
+  "215": {
+   "albedo": 0.2856,
+   "bounce": 0.0813,
+   "litCover": 0.2845
+  },
+  "216": {
+   "albedo": 0.3219,
+   "bounce": 0.1368,
+   "litCover": 0.4249
+  },
+  "217": {
+   "albedo": 0.4373,
+   "bounce": 0.1865,
+   "litCover": 0.4263
+  },
+  "218": {
+   "albedo": 0.4157,
+   "bounce": 0.175,
+   "litCover": 0.4211
+  },
+  "219": {
+   "albedo": 0.364,
+   "bounce": 0.1804,
+   "litCover": 0.4957
+  },
+  "220": {
+   "albedo": 0.3414,
+   "bounce": 0.1601,
+   "litCover": 0.4689
+  },
+  "221": {
+   "albedo": 0.3807,
+   "bounce": 0.1504,
+   "litCover": 0.395
+  },
+  "222": {
+   "albedo": 0.3704,
+   "bounce": 0.145,
+   "litCover": 0.3914
+  },
+  "223": {
+   "albedo": 0.3346,
+   "bounce": 0.1208,
+   "litCover": 0.361
+  },
+  "224": {
+   "albedo": 0.3446,
+   "bounce": 0.1495,
+   "litCover": 0.4339
+  },
+  "225": {
+   "albedo": 0.399,
+   "bounce": 0.2025,
+   "litCover": 0.5074
+  },
+  "226": {
+   "albedo": 0.4318,
+   "bounce": 0.209,
+   "litCover": 0.484
+  },
+  "227": {
+   "albedo": 0.4392,
+   "bounce": 0.2107,
+   "litCover": 0.4798
+  },
+  "228": {
+   "albedo": 0.4423,
+   "bounce": 0.2197,
+   "litCover": 0.4968
+  },
+  "229": {
+   "albedo": 0.4398,
+   "bounce": 0.217,
+   "litCover": 0.4934
+  },
+  "230": {
+   "albedo": 0.3929,
+   "bounce": 0.2088,
+   "litCover": 0.5313
+  },
+  "231": {
+   "albedo": 0.3601,
+   "bounce": 0.1839,
+   "litCover": 0.5105
+  },
+  "232": {
+   "albedo": 0.3332,
+   "bounce": 0.1693,
+   "litCover": 0.5082
+  },
+  "233": {
+   "albedo": 0.3072,
+   "bounce": 0.1479,
+   "litCover": 0.4815
+  },
+  "234": {
+   "albedo": 0.3052,
+   "bounce": 0.1545,
+   "litCover": 0.5063
+  },
+  "235": {
+   "albedo": 0.2679,
+   "bounce": 0.1296,
+   "litCover": 0.4838
+  },
+  "236": {
+   "albedo": 0.2978,
+   "bounce": 0.1517,
+   "litCover": 0.5094
+  },
+  "237": {
+   "albedo": 0.2804,
+   "bounce": 0.1262,
+   "litCover": 0.4501
+  },
+  "238": {
+   "albedo": 0.2756,
+   "bounce": 0.1314,
+   "litCover": 0.4767
+  },
+  "239": {
+   "albedo": 0.2898,
+   "bounce": 0.1322,
+   "litCover": 0.4563
+  },
+  "240": {
+   "albedo": 0.3014,
+   "bounce": 0.1539,
+   "litCover": 0.5105
+  },
+  "241": {
+   "albedo": 0.2673,
+   "bounce": 0.1163,
+   "litCover": 0.435
+  },
+  "242": {
+   "albedo": 0.2799,
+   "bounce": 0.124,
+   "litCover": 0.4429
+  },
+  "243": {
+   "albedo": 0.2805,
+   "bounce": 0.1293,
+   "litCover": 0.4609
+  },
+  "244": {
+   "albedo": 0.2811,
+   "bounce": 0.1286,
+   "litCover": 0.4576
+  },
+  "245": {
+   "albedo": 0.3107,
+   "bounce": 0.1387,
+   "litCover": 0.4466
+  },
+  "246": {
+   "albedo": 0.2934,
+   "bounce": 0.1313,
+   "litCover": 0.4474
+  },
+  "247": {
+   "albedo": 0.3078,
+   "bounce": 0.1334,
+   "litCover": 0.4335
+  },
+  "248": {
+   "albedo": 0.3042,
+   "bounce": 0.1363,
+   "litCover": 0.4479
+  },
+  "249": {
+   "albedo": 0.3051,
+   "bounce": 0.137,
+   "litCover": 0.4491
+  },
+  "250": {
+   "albedo": 0.3141,
+   "bounce": 0.1437,
+   "litCover": 0.4576
+  },
+  "251": {
+   "albedo": 0.3183,
+   "bounce": 0.1418,
+   "litCover": 0.4456
+  },
+  "252": {
+   "albedo": 0.3113,
+   "bounce": 0.1339,
+   "litCover": 0.4302
+  }
+ },
+ "inkAlbedo": 0.0265,
+ "paperAlbedo": 0.6523
+}
