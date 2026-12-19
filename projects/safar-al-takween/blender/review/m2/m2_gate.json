@@ -1,7 +1,7 @@
 {
  "aroundNothing": {
   "innermostLayerRadius_r": 0.82,
-  "nearestDustToS_r_min": 0.8481,
+  "nearestDustToS_r_min": 0.8474,
   "nearestStripToS_r_min_while_winding": 0.82,
   "note": "Nothing but the strip's own layers is ever within the innermost layer radius of S: there is no core.",
   "rayThroughS": {
@@ -57,23 +57,21 @@
  },
  "pops": {
   "ballTurnPerUpdateDeg": {
-   "atSettleStart": 15.632,
-   "over60": [
-    211
-   ],
-   "peak": 60.75,
-   "peakFrame": 211
+   "atSettleStart": 18.692,
+   "over60": [],
+   "peak": 59.1,
+   "peakFrame": 212
   },
   "dust": {
    "freeLargestStep_r": 0.0154,
-   "largestStepPerFrame_r": 1.1266,
-   "teleports_over_0_25r": 69082
+   "largestStepPerFrame_r": 1.1263,
+   "teleports_over_0_25r": 69616
   },
   "framesMovingAfter252": [],
   "oddFramesNotHeldWhereOnTwos": [],
   "strip": {
-   "largestUpdateFrame": 211,
-   "largestUpdate_r": 1.0465,
+   "largestUpdateFrame": 212,
+   "largestUpdate_r": 1.0191,
    "pops": []
   },
   "windCadence": "ones"
@@ -82,15 +80,15 @@
   "ballTop": {
    "byBeat": {
     "B2": 1.0,
-    "B3": 0.841,
-    "B4": 0.993
+    "B3": 0.856,
+    "B4": 1.0
    },
-   "leftwardShare": 0.848
+   "leftwardShare": 0.864
   },
   "dustFlight": {
    "byBeat": {
-    "B2": 0.677,
-    "B3": 0.806
+    "B2": 0.678,
+    "B3": 0.805
    },
    "leftwardShare": 0.775
   },
@@ -117,14 +115,14 @@
   "maxTiltFrom252Deg": 0.0,
   "monotone": true,
   "tiltDeg": {
-   "228": 74.126,
-   "232": 34.3172,
-   "236": 16.2142,
-   "240": 7.5624,
-   "244": 3.2715,
-   "248": 1.1041,
-   "250": 0.4602,
-   "251": 0.2108,
+   "228": 90.0,
+   "232": 45.3905,
+   "236": 22.4872,
+   "240": 10.7283,
+   "244": 4.691,
+   "248": 1.5914,
+   "250": 0.6643,
+   "251": 0.3045,
    "252": 0.0,
    "270": 0.0,
    "335": 0.0

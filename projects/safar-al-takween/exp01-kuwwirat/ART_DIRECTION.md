@@ -218,7 +218,7 @@ Tokens are defined in `spec/palette.json` and shown in `storyboard/palette.jpg`.
 - **The sphere's terminator** is natural: half light, half dark. The day and night of the strip echo the day and night of the light.
 - **Bounce as time:** in B3, as day faces (high albedo) and night faces (low albedo) pass the lit side, the clay beneath the sphere **pulses warm and dark**. Days pass on the land. This is real global illumination in Cycles, with a fallback in §18.
 - **Flicker:** lamp intensity varies ±4%, sampled on twos like a flame.
-- **Fill:** none, apart from the clay's own bounce.
+- **Fill:** none, apart from the clay's own bounce. *(M3: that bounce is amplified, as a bounce card would be on set: `L_clay_fill`, §18. Lit only from behind, the ball's front was dark and its days and nights did not read.)*
 - **Ember:** emissive, in its own light group, independent of the lamp dim. It is the last light in the film.
 
 ## 10. Camera language
@@ -486,9 +486,10 @@ The values come from `spec/camera.json`. The sensor is 36 mm wide with horizonta
 | Light | Spec | Notes |
 |---|---|---|
 | **Lamp** | Spot at (50.4, 16.7, −29.1), aimed at the word's centre (8.13, 0, 7.02). Cone 44°, blend 0.5, radius 2.0 r. Power 280 kW (M1 exposure, frozen). Colour `LAMP` (or blackbody about 2700 K, matched to `LAMP`). | Light group `LG_lamp`. Power baked per frame = exposure × `lamp(f)` × flicker. **Constraint:** the sukūn shadow falls into empty clay to the lower-left at K6. Adjust the azimuth between 20° and 35° if it does not. |
-| **Volume** | A box 70 × 8 × 40 r around the action. Principled Volume, density 0.015–0.04, anisotropy 0.45, colour slightly warm. Density is modulated by a slow 4D noise (W = frame × 0.002). | Rendered in its own view layer, `VL_volume`, with solids as holdout → `volume_####.png` |
+| **Volume** | A box 70 × 8 × 40 r around the action. Principled Volume, anisotropy 0.45, colour slightly warm. Density is modulated by a slow 4D noise (W = frame × 0.002): nearly clear (0.0005) with drifts up to 0.012 where the noise is high. It fades out with height (full below 0.5 r, none at 7 r) and with ground distance from S (full within 8 r, none past 20 r). *(M3: the spec's 0.015–0.04 everywhere dimmed the scene by half and read as fog; even air also made a lit wall behind the action. Now low and near, like light under a door.)* | Rendered in its own view layer, `VL_volume`, with solids as holdout → `volume_####.png` |
 | **Ember** | Emission tube (radius 0.006 r) along the closing seam, colour `EMBER`, strength from `ember(f)` | Light group `LG_ember` → `ember_####.png`. It lights the nearby paper. |
-| **Bounce pulse** | Natural global illumination from the day and night faces | **Fallback** if it reads too weakly at M3: an area light under the sphere (light-linked to the clay only), driven by the albedo of the sphere's lit hemisphere. The bake script exports this as a per-frame value. Part of `LG_lamp`. |
+| **Bounce pulse** | Natural global illumination from the day and night faces. **M3: too weak to read** (with and without the strip casting diffuse light, the clay under the ball changed by at most 3 of 255 at f228), so the fallback is on: `L_bounce`, a 2 r disc at S facing down, light-linked to the clay only, colour `PAPER_DAY` under the lamp, energy = 40 W × `lamp(f)` × flicker × the baked pulse (`bake_bounce.py` → `cache/bounce.json`: the ball's lit, downward-facing albedo, divided by its B3 mean). | Part of `LG_lamp`. From the pulse's trough (f205) to its peak (f228) the clay under the ball goes from 57 to 77 of 255. |
+| **Clay fill (M3)** | `L_clay_fill`: the lit clay in front of the ball, bouncing up onto it. A 4 r disc on the clay, 2.5 r from S towards the camera (keyed per frame), aimed at S, light-linked to the strip and the dust only. Colour `CLAY` under the lamp; energy = 40 W × `lamp(f)` × flicker. | Part of `LG_lamp`. At f228 the lamp is 128° round from the camera: without it the ball's front was black and its ink and paper did not read. |
 | **World** | Black, strength 0 | All light is motivated |
 
 ## 19. Materials and shaders
@@ -521,15 +522,17 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
 - **Lifted state (`lift = 1`, "body"):**
   - A Principled BSDF (roughness 0.85, sheen 0.1) mixed with a Translucent BSDF (0.25), plus fibre bump.
   - Thin-walled, with no refraction.
-- **Faces:** `Geometry → Backfacing` selects the front texture (A1: alternating stretches of night ink and day paper along U) or the back texture (A2: always paper).
+- **Faces:** ~~`Geometry → Backfacing`~~ **(M3: material slots.)** On a solidified strip both shells face the camera, so Backfacing cannot tell them apart. The original faces (up on the clay, outward on the ball, and the outer side of the paper) take `M_strip`, the front (A1: alternating stretches of night ink and day paper along U). Solidify's shell and rims take `M_strip_back` (A2: always paper), through material offsets of 1.
+- **Paint (M3):** `paint_strip.py` (numpy, seeded by `world.strip.paintSeed`) paints the front at 96 px/r along the strip's whole length: five stretches of iron-gall wash, 2.5–6 r long, `INK_NIGHT` where dense and `INK_BROWN` where thin, brushed lengthwise, with ends that wander across the strip and one end that runs dry; mistara ruling pressed at 0.1, 0.2, 0.3 and 0.4 r from the edge; a torn deckle in alpha (0.004–0.014 r). It also writes the relief and the albedo along s, which the bounce bake reads. It must be re-run whenever `S_total` changes.
+- **Paper body (M3):** Specular IOR level 0.2, not 0.5: the default gave the ball a glassy Fresnel rim.
 - **AOV `flat` = 1 − lift.** Remotion uses this matte to mask the contour.
-- **Seam crust:** a `CLAY_BURR` tint within 0.04 r of the strip's edges, weighted by a per-frame crust-density attribute baked from dust capture.
+- **Seam crust:** a `CLAY_BURR` tint within 0.04 r of the strip's edges, weighted by a crust-density attribute baked from dust capture. *(M3: a static point attribute, a Gaussian (σ 0.3 r) of where along s the gathered dust lands (`dust_attrs.json → landS`), gated per frame by s < L, so it shows only once that part is wound.)*
 
 ### 19.4 Dust (`M_dust_*`)
 - Three instanced meshes: a clay grain (diffuse, `CLAY_BURR` ± 10%), a fibre (translucent `PAPER_DAY`), and an ink droplet (glossy `INK_NIGHT`, roughness 0.15, rare).
 
 ### 19.5 Ember (`M_ember`)
-- Emission `EMBER`, strength = base × `ember(f)`, assigned to `LG_ember`. The base is set at M3 so that the overhead ring reads at f333 with the lamp at 0.
+- Emission `EMBER`, strength = base × `ember(f)`, assigned to `LG_ember`. The base is set at M3 so that the overhead ring reads at f333 with the lamp at 0. *(M3: base 40. Rendered with the lamp off at f333, the ring reads closed and glowing. The emitter now runs along the seam's outer edge itself, 0.004 r outward along the strip's binormal, so the cupped edges no longer hide half of it.)*
 
 ### 19.6 Volume (`M_air`)
 - As in §18. Its tint is the `LAMP` colour at 20% saturation.
@@ -538,7 +541,7 @@ All materials are Blender Cycles node recipes. Colour values come from `palette.
 
 Everything is a **pure function of the frame**. There are **no simulations** (no particle physics, cloth, or rigid bodies). All shared maths lives in **`blender/scripts/strip_math.py`** (numpy). Its outputs are baked to caches that Blender reads.
 
-1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 7 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **47.9 r** (7 wraps, since the M2 motion test; 61.5 r with the earlier 9).
+1. **Wound path `W(s)`, sphere-local.** A precessing great circle: its axis advances by the golden angle (≈137.5°) per wrap, with a slow tilt (mean 1.1 rad, ±0.35 rad over the 7 wraps), and its radius grows from 0.82 to 1.0. This gives a smooth ball-of-string criss-cross with no corners. `S_total` is its arc length: **46.1 r** (7 wraps, since the M2 motion test; 61.5 r with the earlier 9). **The last wrap is planar (M3):** the axis's precession eases to a stop over the quarter-wrap before it (`SEAM_HOLD_EASE`), so the closing seam lies in one plane and settles into a level, closed ring. Before that, the last wrap was 0.82 r off any plane and its ends 1.9 r apart, and the overhead ring read as two broken arcs. (This shortened `S_total` from 47.9 r.)
 2. **Contact and free span.** The strip runs onto the sphere at a fixed world contact point `C`: the tangent point on the sphere's right side as seen from `world.json → strip.feedPointWorld`. From `C` a **free span** (a cubic Bézier close to a quarter-ellipse, about 1.5 r long) turns down to the clay and lands along the tail's direction. The strip therefore rises off the clay and climbs onto the sphere's right side, so the ball's right side moves up and its top travels right to left.
 3. **Tail `T(u)`.** A centripetal Catmull-Rom spline through `world.json → strip.tailControlPoints`, on the clay at height (clay height + 0.004 r), where clay height is the word's envelope (§19.2). It bridges the hollows of the impressed diacritics instead of draping into them, and rises over their burrs. Its first point is where the strip meets the clay. At M0 it moved from x = 0.8 to x = 1.95, about one radius to the +X side of the contact, because from x = 0.8 the free span had to U-turn under the sphere. The tail is trimmed or extended straight past its last point so that its length equals `S_total` (M0: extended about 6 r).
 4. **Reeling.** `L(f) = wind(floor(f/2)·2) × S_total`. The unwound material lies on the feed path `G(q)`: the free span for q < λ (its length), then `T(q − λ)`. With `peel(f)` = smoothstep over the peel-off (f108–120), material *s* is at `q = s − L + λ·(1 − peel)`. If q ≤ 0 it is wound, at `S + R(f)·W(s)`; otherwise it is at `G(q)`. Before the peel-off the whole strip lies on the tail with its tip at `T(0)`. **The peel-off is the first pull on the line:** the whole strip is drawn λ toward the sphere and the tip climbs the free span to `C`. Then winding begins.
@@ -637,7 +640,7 @@ projects/safar-al-takween/
 │   │   ├── heightmap_from_mask.py              ✅ → textures/T_word_height.png (16-bit), T_word_envelope.npy
 │   │   ├── export_contour.py                   ⬜ → remotion/public/exp01/blender/vNNN/contour/contour_####.json
 │   │   ├── export_camera.py                    ⬜ → camera.json (QA)
-│   │   └── tests/                              ✅ test_strip_math · test_camera_math · test_timeline_math
+│   │   └── tests/                              ✅ test_strip_math · test_camera_math · test_timeline_math · test_bounce
 │   ├── cache/                                  ✅ generated by the bakes, about 75 MB (git-ignored)
 │   └── textures/                               🟡 word masks and height map (generated, git-ignored), envelope ✅; prototypes A1–A5, then scans ⬜
 └── remotion/                                   🟡 M0 built (animatic); Exp01Kuwwirat at M3
@@ -681,6 +684,7 @@ projects/safar-al-takween/
   - Look: None
   - Exposure: set at M1, then frozen
   - Gamma 1.0
+  - **White balance (M3): 3400 K** (`world.lamp.viewWhiteBalanceK`). The palette tokens are how lit surfaces look; used as albedos under a `LAMP`-coloured light they were tinted twice (look-dev saturation 0.81–0.90 against the storyboard's 0.35–0.41). 3400 K brings it to about 0.42 and the lamp still reads warm; 3200 K read grey. Display-side only. Grey builds keep the M1/M2 view.
   - Linear Rec.709 working space
 - **Cycles:**
   - GPU (OptiX, HIP, or Metal).
@@ -722,8 +726,10 @@ projects/safar-al-takween/
   - `lift` within [0, 1]
   - seam normal equal to +Y by f252
   - byte-identical caches across two runs
+  - (M3) the on-clay lift bound is 1e-4, not 1e-9: a point 0.0006 r from the contact lifts 2.9e-6 at f110
   - plus: segment lengths within 3% (no stretch), the free span stays outside the sphere, the contact constraint while winding, the settle without a pop, the world still after f252, dust counts and capture times, and frame N alone equals frame N in a sequence
 - `tests/test_camera_math.py` checks keys hit exactly, the final view straight down with up −Z, orthonormal rotations, and no jumps. They also check that speed and zoom rate are continuous through every key.
+- `tests/test_bounce.py` (M3) checks the bounce bake: one value per frame, 0 before the ball, mean 1 over B3, still after f252, a real pulse (swing > 1, at least 10 alternations), and the cache is current. It also checks the strip paint matches `S_total` and is deterministic.
 - `tests/test_timeline_math.py` pins the curves to values computed by the JavaScript helper, so Blender and Remotion share one timing.
 - Run: `python3 -m unittest discover -s blender/scripts -t blender/scripts` (numpy only), or with Blender's Python.
 - Stills only, at the review frames (§27): `blender -b blender/exp01.blend -f 228`. **Do not render with `-a` until the user approves.**
@@ -776,7 +782,7 @@ projects/safar-al-takween/
 | **M0** | Remotion scaffold + **`Exp01Animatic`**. Blender `build_scene.py` skeleton (units, frames, colour, camera bake from spec). `strip_math.py` and its tests. | Timing felt in the animatic. The camera path reviewed as a printed table and plot. |
 | **M1** | **Grey-box (EEVEE stills):** clay with the word height map, a placeholder sphere at S, the camera rig, and the lamp with its shadow | Composition at all review frames. **Shadow constraint met.** Word legible at K6. Sphere exactly at the sukūn position. |
 | **M2** | Strip and motion: caches baked, orientation, seam settle, dust. Grey materials. | The winding reads as being around **nothing**. The seam lands level by f252. Nothing pops. All travel is right to left. |
-| **M3** | Cycles look-dev: all materials, volume, ember, bounce pulse. Compared against the reference shoot. | The look, at the review frames |
+| **M3** | Cycles look-dev: all materials, volume, ember, bounce pulse. Compared against the reference shoot. *(The user chose to start M3 without the shoot.)* | The look, at the review frames |
 | **M4** | Remotion assembly, using Blender passes rendered **only at the review frames** | T2 contour handover is pixel-accurate. Halation. Grain. The ring reads at f333. |
 | **M5** | Polish. Grade. *(The A/B of the winding's cadence was done early, at M2.)* | **The user explicitly approves a full render.** Only then: Blender `-a`, and a Remotion render. |
 
@@ -796,7 +802,7 @@ projects/safar-al-takween/
 
 **M2 status (strip and dust caches, grey materials; stills at the 12 review frames only; `blender/review/m2/`):**
 - **Caches:** `bake_strip.py` and `bake_dust.py` bake with numpy alone, in a few seconds. The scene reads them through Mesh Cache modifiers, and the ball's turn is constant keys on `S_pivot`. Before each still, `render_greybox.py` checks the evaluated strip against `strip_math` (error 1.9e-6 r), the seam against its reference edge (0.0), and the dust count (3,200).
-- **Winding:** 7 wraps, on ones (the user's choice after the motion test below). The strip is 47.9 r long.
+- **Winding:** 7 wraps, on ones (the user's choice after the motion test below). The strip is 47.9 r long (46.1 r since M3, §20.1).
 - **Winding around nothing: met.** No strip layer comes closer to S than the innermost wrap (0.82 r), and no dust closer than 0.85 r. Through f190 a ray from the camera through S hits nothing; from f228 it meets the strip's own outer layer about 1 r before S.
 - **Seam level by f252: met.** The tilt falls 74° at the tuck (f228), 34° (f232), 7.6° (f240), 1.1° (f248), to 0° at f252, without overshoot. Nothing moves after f252.
 - **Nothing pops: met.** No strip update is more than three times its neighbours. The peel and the tip breath hold their odd frames. The ball turns at most 61° a frame (f211), against 152° per update with 9 wraps on twos. Landed dust rides the turning ball at up to 1.1 r a frame; free dust moves at most 0.015 r a frame.
@@ -805,6 +811,7 @@ projects/safar-al-takween/
 - **Cadence:** §11 governs: the peel and the tip's breath on twos; the winding, the settle after the tuck, the dust and the camera on ones (§20.8).
 - **Gather ease:** dust no longer snaps from rest. The outCubic ease was replaced with `gather`, cubic-bezier (0.35, 0, 0.15, 1).
 - **Carried forward to M3:** the ember gain (40) is a placeholder. The dark front of the ball against the void in B3 and B4 (M1) is still open.
+- **Re-checked at M3, after the planar last wrap (§20.1):** the gate still holds. The ball turns at most 59.1° a frame (f212). No strip pops. The seam's tilt falls monotonically from 90° at the tuck (f228) to 0° at f252, and nothing moves after. No strip comes closer to S than 0.82 r, no dust than 0.85 r. Right to left: the top of the ball 86%, dust in flight 78% (68% in B2), free dust 95%, the tail 100%. `m2_gate.json` has these numbers; the grey stills and the motion test in `review/m2/` were rendered before the change.
 
 ---
 

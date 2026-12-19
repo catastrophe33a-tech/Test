@@ -7,7 +7,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 
 | Experiment | Line | Status |
 |---|---|---|
-| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. M1 built: the word pressed into the clay, and grey-box EEVEE stills at the 12 review frames (`blender/review/m1/`). M2 built: the strip, the ball's turn, the seam and the dust baked to caches, read by the scene, and checked at the 12 review frames (`blender/review/m2/`). Only review stills have been rendered; no film and no animation. |
+| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. M1 built: the word pressed into the clay, and grey-box EEVEE stills at the 12 review frames (`blender/review/m1/`). M2 built: the strip, the ball's turn, the seam and the dust baked to caches, read by the scene, and checked at the 12 review frames (`blender/review/m2/`). M3 built: the Cycles materials, the air, the ember on the seam, the bounce pulse and a clay fill, as look-dev stills at the 12 review frames (`blender/review/m3/`). Only review stills, and one low-resolution motion test the user approved, have been rendered; no film. |
 
 ## Layout
 
@@ -16,7 +16,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 - `exp01-kuwwirat/spec/`: the JSON specs that Blender and Remotion both read (timing, camera, world, palette, passes).
 - `exp01-kuwwirat/storyboard/`: panels, contact sheet, diagrams, and the generator script.
 - `remotion/`: the Remotion project. At M0 it holds `Exp01Animatic`, the timing animatic (see below).
-- `blender/`: `build_scene.py`, the camera and strip maths with tests, the word height map, the motion bakes, and the reviews: M0 camera in `blender/review/`, M1 grey-box in `blender/review/m1/`, M2 motion in `blender/review/m2/`. See `blender/README.md`.
+- `blender/`: `build_scene.py`, the camera and strip maths with tests, the word height map, the motion bakes, and the reviews: M0 camera in `blender/review/`, M1 grey-box in `blender/review/m1/`, M2 motion in `blender/review/m2/`, M3 look-dev in `blender/review/m3/`. See `blender/README.md`.
 
 ## Opening the animatic (M0)
 

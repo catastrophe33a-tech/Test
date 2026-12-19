@@ -58,6 +58,8 @@ def main():
     attrs = dust_attrs(rig, spec["world"]["dust"])
     attrs["$comment"] = "Written by bake_dust.py. Per point, in the order of dust.pc2. Sizes in r."
     attrs["count"] = rig.dust_count
+    attrs["landS"] = [round(float(v), 4) for v in rig.dust_land_s]
+    attrs["landSNote"] = "For the first len(landS) points (the gathered ones): the strip coordinate s (r) each lands on. build_scene.py turns it into the strip's crust attribute."
     write_json(os.path.join(args.out, "dust_attrs.json"), attrs)
     print(f"dust.pc2: {n_frames} frames x {frames.shape[1]} points; {sum(attrs['captured'])} captured; {time.time() - t0:.1f} s")
 

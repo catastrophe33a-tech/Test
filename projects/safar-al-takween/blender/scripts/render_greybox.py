@@ -134,7 +134,7 @@ def main():
             world = pts @ M[:3, :3].T + M[:3, 3]
             wrap_len = rig.S_total - float(np.interp(2 * math.pi * (rig.wraps - 1), rig._theta, rig._cumW))
             last = st.s >= rig.S_total - wrap_len
-            ref = to_blender(rig.sections(st)[last, edge_col] + ember_meta["lift_r"] * st.normal[last])
+            ref = to_blender(rig.sections(st)[last, edge_col] + ember_meta["outset_r"] * ember_meta["outsetAlongBinormal"] * st.binormal[last])
             d = np.linalg.norm(world[:, None, :] - ref[None, :, :], axis=2).min(axis=1)
             ember_err = round(float(d.max()), 5)
         inst = sum(1 for i in dg.object_instances if i.is_instance and i.parent and i.parent.original.name == dust.name)

@@ -100,7 +100,7 @@
     "thickness": 0.012,
     "cupLift": 0.02,
     "wraps": 7,
-    "wrapsNote": "9 until the M2 motion test. 7 wraps on ones turn the ball at most 61 degrees between frames (9 on twos: 152, too fast to follow). The strip is 47.9 r long (was 61.5).",
+    "wrapsNote": "9 until the M2 motion test. 7 wraps on ones turn the ball at most 61 degrees between frames (9 on twos: 152, too fast to follow). The strip is 47.9 r long (was 61.5); 46.1 r since M3 made the last wrap planar (strip_math.SEAM_HOLD_EASE).",
     "layerRadius": [
       0.82,
       1.0
@@ -161,6 +161,7 @@
     "tailControlPointsAxes": "[x, z] on the clay; y follows the clay height + 0.004. The first point is where the strip meets the clay: it must lie about one radius to the +X side of the contact point, so that the free span can turn from the clay up into the sphere as a quarter-turn rather than a U-turn (M0: moved from 0.8 to 1.95). The tail is trimmed or extended straight past the last point so its arc length equals the wound path's arc length S_total (M0: S_total = 61.5 r, so it is extended about 6 r).",
     "frontFace": "alternating stretches of INK_NIGHT wash and bare PAPER_DAY; stretch lengths 2.5r-6r, ragged brushed transitions",
     "backFace": "bare PAPER_DAY",
+    "paintSeed": "strip-exp01-paint",
     "tailNote": "Where the tail crosses the impressed damma, shadda and fatha it bridges the hollow (paper spanning a small trench) rather than draping into it.",
     "feedPointNote": "feedPointWorld sets the contact point: the strip runs onto the sphere at the tangent point seen from this point, on the sphere's right side (upper solution). See blender/scripts/strip_math.py."
   },
@@ -191,7 +192,23 @@
       7.02
     ],
     "aimNote": "M1: aimed at the word's centre (K6 target), not at S. Aimed at S with 30 degrees, the kaf (17-21 degrees off the axis) fell outside the cone at K6 and the word did not read. 44 degrees, blend 0.5: full intensity out to about 15.5 degrees, which takes in S (10.3) and the whole word. The position, so the shadow, is unchanged.",
-    "powerNote": "M1 exposure: 280 kW puts flat lit clay near S at about 0.06 scene-linear luminance under AgX (grey-box EEVEE). Frozen."
+    "powerNote": "M1 exposure: 280 kW puts flat lit clay near S at about 0.06 scene-linear luminance under AgX (grey-box EEVEE). Frozen.",
+    "viewWhiteBalanceK": 3400,
+    "whiteBalanceNote": "M3: the palette tokens are how lit surfaces should look, but used as albedos under a LAMP-coloured (about 2700 K) light they were tinted twice: look-dev saturation 0.81-0.90 against the storyboard's 0.35-0.41. A partial view white balance at 3400 K (Blender: Colour Management > White Balance) brings it to about 0.42 while the lamp still reads warm; 3200 K read grey. Display-side only: lights and albedos are unchanged.",
+    "bounceFallback": {
+      "energyW": 40.0,
+      "sizeR": 2.0,
+      "colour": "PAPER_DAY",
+      "note": "M3, section 18's fallback, now on. Rendered at f228 with and without the strip casting diffuse light, the clay under the ball changed by at most 3 of 255: the natural pulse does not read. L_bounce: a disc at S facing down, light-linked to the clay only, energy = energyW x lamp(f) x flicker(f) x cache/bounce.json (bake_bounce.py). Colour: PAPER_DAY under the lamp."
+    },
+    "clayFill": {
+      "energyW": 40.0,
+      "sizeR": 4.0,
+      "distanceR": 2.5,
+      "heightR": 0.05,
+      "colour": "CLAY",
+      "note": "M3: the lit clay in front of the ball, bouncing up onto it. Section 9 allows no fill but the clay's own bounce; this is that bounce, amplified, as a bounce card would be on set. With the lamp 128 degrees round from the camera at f228, the ball's front had no light and its ink and paper did not read (the storyboard shows them). L_clay_fill: a disc on the clay distanceR from S towards the camera (keyed per frame), aimed at S, light-linked to the strip and dust only, energy = energyW x lamp(f) x flicker(f). Colour: CLAY under the lamp."
+    }
   },
   "clay": {
     "size": [
@@ -212,9 +229,19 @@
       40
     ],
     "density": [
-      0.015,
-      0.04
+      0.0005,
+      0.012
     ],
+    "densityNote": "M3: was 0.015-0.04, everywhere. Through 30-40 r of air that dimmed the scene by half and read as fog, not a beam. Now nearly clear air with denser drifts where the slow noise is high (materials_m3.air_material).",
+    "heightFalloff": [
+      0.5,
+      7.0
+    ],
+    "distanceFalloff": [
+      8.0,
+      20.0
+    ],
+    "falloffNote": "M3: the density fades out with height above the clay (full below 0.5 r, none at 7 r) and with ground distance from the sphere's centre (full within 8 r, none past 20 r), smoothstep both. Even air lit by the spot made a bright wall behind the action, over the dark far clay; this keeps the air low and near, like light under a door.",
     "anisotropy": 0.45
   },
   "dust": {

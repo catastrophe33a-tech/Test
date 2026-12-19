@@ -10,7 +10,7 @@ Writes, for frames 0-335, each frame evaluated on its own (frame N alone equals 
 - cache/sphere_rotation.json per frame: the ball's rotation R(f) as a Blender-axes quaternion (w, x, y, z),
                             keyed on S_pivot. Twos while winding, ones in the settle (section 11).
 - cache/ember_curve.json    the closing seam, sphere-local (Blender axes, about S): the upper edge of the last
-                            wrap once the seam is level, lifted to sit on the paper's top face; plus ember(f).
+                            wrap once the seam is level, on the edge itself (just outside it, in the paper's plane); plus ember(f).
 - textures/T_trail.png/.json where the tail lay on the clay over the shot (union of its footprints), 8-bit,
                             soft-edged; the clay shader lightens and roughens it (section 19.1).
 """
@@ -36,7 +36,7 @@ from timeline_math import Timeline  # noqa: E402
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 TRAIL_PX_PER_R = 32
 TRAIL_SOFT = 0.05  # r, Gaussian sigma of the footprint's edge
-EMBER_LIFT = 0.008  # r above the paper's centre surface: on the top face (thickness 0.012) of the edge
+EMBER_OUTSET = 0.004  # r beyond the paper's edge, in its plane: the tube (radius 0.006) sits on the edge itself (M3)
 
 
 def bl_quat(R_spec: np.ndarray, prev=None) -> np.ndarray:
@@ -121,14 +121,13 @@ def main():
     last = st.s >= rig.S_total - wrap_len
     edges = {"left": sec[last, 0], "right": sec[last, 2]}
     side = max(edges, key=lambda k: edges[k][:, 1].mean())
-    edge_world = edges[side]
-    normal = st.normal[last]
-    edge_world = edge_world + EMBER_LIFT * normal
+    sign = -1.0 if side == "left" else 1.0  # left = centre - binormal
+    edge_world = edges[side] + EMBER_OUTSET * sign * st.binormal[last]
     local_spec = (edge_world - rig.S) @ st.R  # R^T (p - S), row-wise
     worst = 0.0
     for f in range(spec["timeline"]["events"]["tuck"], n_frames, 3):
         sf = rig.state(f)
-        e = rig.sections(sf)[last, 0 if side == "left" else 2] + EMBER_LIFT * sf.normal[last]
+        e = rig.sections(sf)[last, 0 if side == "left" else 2] + EMBER_OUTSET * sign * sf.binormal[last]
         worst = max(worst, float(np.abs((e - rig.S) @ sf.R - local_spec).max()))
     if worst > 1e-6:
         raise SystemExit(f"the wound strip is not rigid after the tuck (seam moves {worst:.2e} r in the ball's frame)")
@@ -136,7 +135,7 @@ def main():
     local_bl = to_blender(local_spec[::step])
     write_json(os.path.join(args.out, "ember_curve.json"), {
         "$comment": "Written by bake_strip.py. The closing seam (the last wrap's upper edge once level), sphere-local, Blender axes, about S. Parent to S_pivot. ember: emission factor per frame (0 before the tuck).",
-        "edge": side, "lift_r": EMBER_LIFT, "points": [[round(float(v), 6) for v in pt] for pt in local_bl],
+        "edge": side, "outset_r": EMBER_OUTSET, "outsetAlongBinormal": sign, "points": [[round(float(v), 6) for v in pt] for pt in local_bl],
         "ember": [round(float(tl.ember(f)), 6) for f in range(n_frames)], "rigidCheckMaxR": worst})
 
     trail = bake_trail(rig, range(0, n_frames, 2), args.textures)

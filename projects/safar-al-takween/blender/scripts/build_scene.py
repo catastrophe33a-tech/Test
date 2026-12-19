@@ -3,7 +3,8 @@
     blender -b -P blender/scripts/build_scene.py -- --spec exp01-kuwwirat/spec --out blender/exp01.blend
     (or, with the bpy module from PyPI:  python blender/scripts/build_scene.py --out ...)
 
-Run bake_strip.py and bake_dust.py first (or pass --no-caches for the M1 scene).
+Run bake_strip.py and bake_dust.py first (or pass --no-caches for the M1 scene); for M3 also paint_strip.py and
+bake_bounce.py.
 
 What it builds (M0 skeleton, M1 grey-box, M2 motion)
 - Scene settings: units (1 m = 1 r), frames 0-335 at 24 fps, 1920x1080, Cycles and its
@@ -19,11 +20,15 @@ What it builds (M0 skeleton, M1 grey-box, M2 motion)
   GEO_ember (the seam, emission keyed per frame by ember(f), in LG_ember); GEO_dust_points (Mesh Cache <-
   cache/dust.pc2) with GN_dust_instances (a grain, a fibre or an ink droplet per point). Grey materials.
   Motion blur is off on all of them: the camera alone blurs.
+- M3: the Cycles materials of section 19 (materials_m3.py): M_clay with burrs, cracks and the trail; M_strip and
+  M_strip_back (the drawn <-> body shader, driven by the keyed object properties L and s_lift, the deckle, the
+  seam crust from the 'crust' attribute); the dust; M_ember on the edge itself; M_air with its slow 4D noise,
+  low and near S. A 3400 K view white balance. L_bounce (the bounce pulse, from cache/bounce.json; light-linked
+  to the clay) and L_clay_fill (the lit clay bouncing onto the ball; light-linked to the strip and dust).
+  --grey builds the M2 grey materials instead (render_greybox.py, render_motion_test.py).
 - View layers VL_world and VL_volume with light groups, the 'flat' AOV and mist.
 
 Left for later milestones (each marked TODO(Mn) below)
-- M3: final materials (M_strip with the lift and crust inputs, M_ember, dust), the ember on the edge, the trail
-  in the clay shader (textures/T_trail.png), bounce fallback tuning.
 - M3/M4: compositor File Output nodes for the passes.json contract.
 
 The build is deterministic: same spec, same scene. Nothing is rendered.
@@ -49,6 +54,9 @@ from cache_io import read_pc2  # noqa: E402
 from camera_math import CameraRig  # noqa: E402
 from spec_io import SPEC_TO_BLENDER, hex_to_linear, load_spec, to_blender  # noqa: E402
 from timeline_math import Timeline, seed_int  # noqa: E402
+import materials_m3  # noqa: E402
+
+TEX_DIR = os.path.normpath(os.path.join(HERE, "..", "textures"))
 
 BLENDER_SERIES = (5, 3)
 COLLECTIONS = ["CAM", "LIGHT", "CLAY", "STRIP", "SPHERE_FX", "DUST", "AIR"]
@@ -69,7 +77,8 @@ def parse_args():
     p.add_argument("--no-verify", action="store_true")
     p.add_argument("--cache", default=os.path.join(root, "cache"), help="bake_strip.py / bake_dust.py output")
     p.add_argument("--no-caches", action="store_true", help="build without the strip, ball and dust (M0/M1 scene)")
-    p.add_argument("--ember-gain", type=float, default=40.0, help="TODO(M3): emission strength at ember = 1 (grey-box value)")
+    p.add_argument("--ember-gain", type=float, default=40.0, help="emission strength at ember = 1")
+    p.add_argument("--grey", action="store_true", help="the M2 grey materials (grey-box and motion tests)")
     return p.parse_args(argv)
 
 
@@ -135,6 +144,10 @@ def setup_scene(spec, args):
     sc.view_settings.look = "None"
     sc.view_settings.exposure = 0.0  # frozen at M1: exposure is world.lamp.powerW
     sc.view_settings.gamma = 1.0
+    # M3: partial white balance, display-side only (world.lamp.whiteBalanceNote). Grey builds keep the M1/M2 view.
+    sc.view_settings.use_white_balance = not args.grey
+    if not args.grey:
+        sc.view_settings.white_balance_temperature = spec["world"]["lamp"]["viewWhiteBalanceK"]
     # The working space is read-only from Python in 5.3 (set in File > Color Management).
     # A fresh file is Linear Rec.709; check it rather than assume.
     ws = getattr(getattr(bpy.data, "colorspace", None), "working_space", None)
@@ -224,23 +237,93 @@ def build_lights(sc, spec, args):
         data.keyframe_insert("energy", frame=f)
     prefs.keyframe_new_interpolation_type = old
     data["power_w"] = power
-    # Fallback bounce under the sphere (section 18): present, disabled.
-    b = bpy.data.lights.new("L_bounce", type="AREA")
-    b.size = 2.0
-    b.color = hex_to_linear(spec["palette"]["PAPER_DAY"])
-    b.energy = 0.0
-    bounce = bpy.data.objects.new("L_bounce", b)
-    bounce.location = bl_vec([0.0, 0.02, 0.0])
-    bounce.lightgroup = "LG_lamp"
-    bounce.hide_render = bounce.hide_viewport = True
-    bpy.data.collections["LIGHT"].objects.link(bounce)
+    if args.grey or args.no_caches:
+        # Fallback bounce under the sphere (section 18): present, disabled, as at M1/M2.
+        b = bpy.data.lights.new("L_bounce", type="AREA")
+        b.size = 2.0
+        b.color = hex_to_linear(spec["palette"]["PAPER_DAY"])
+        b.energy = 0.0
+        bounce = bpy.data.objects.new("L_bounce", b)
+        bounce.location = bl_vec([0.0, 0.02, 0.0])
+        bounce.lightgroup = "LG_lamp"
+        bounce.hide_render = bounce.hide_viewport = True
+        bpy.data.collections["LIGHT"].objects.link(bounce)
     return lamp
+
+
+def _area(name, size, colour, spec):  # noqa: ARG001
+    d = bpy.data.lights.new(name, type="AREA")
+    d.shape = "DISK"
+    d.size = size
+    d.color = colour
+    ob = bpy.data.objects.new(name, d)
+    ob.lightgroup = "LG_lamp"
+    ob.rotation_mode = "QUATERNION"
+    bpy.data.collections["LIGHT"].objects.link(ob)
+    return ob, d
+
+
+def _light_link(light, receivers):
+    """Light linking: the light reaches (and is shadowed by) only these objects."""
+    coll = bpy.data.collections.new(f"LL_{light.name}")
+    for o in receivers:
+        coll.objects.link(o)
+    light.light_linking.receiver_collection = coll
+    light.light_linking.blocker_collection = coll
+
+
+def build_bounce_lights(sc, spec, args):
+    """M3, section 18 (world.lamp.bounceFallback, world.lamp.clayFill). Both scale with the lamp: lamp(f) x flicker(f).
+
+    L_bounce: the bounce pulse. A disc at the sphere's centre facing down, light-linked to the clay only, energy x the
+    baked bounce (cache/bounce.json: the lit, downward-facing albedo of the ball, / its B3 mean).
+    L_clay_fill: the lit clay in front of the ball, bouncing onto it. A disc on the clay, distanceR from S towards the
+    camera (keyed per frame), aimed at S, light-linked to the strip and dust only.
+    """
+    world, tl = spec["world"], Timeline(spec["timeline"])
+    lp, pal = world["lamp"], spec["palette"]
+    S = bl_vec(world["sphere"]["centre"])
+    with open(os.path.join(args.cache, "bounce.json"), encoding="utf-8") as fh:
+        pulse = json.load(fh)["perFrame"]
+    bf, cf = lp["bounceFallback"], lp["clayFill"]
+    lamp_c = hex_to_linear(pal[lp["colour"]])
+
+    def lit(token):  # a surface's colour under the lamp, normalised
+        c = [a * b for a, b in zip(hex_to_linear(pal[token]), lamp_c)]
+        return [x / max(c) for x in c]
+    bounce, bd = _area("L_bounce", bf["sizeR"], lit(bf["colour"]), spec)
+    bounce.location = S
+    bounce.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)  # an area light emits along its -Z: straight down
+    fill, fd = _area("L_clay_fill", cf["sizeR"], lit(cf["colour"]), spec)
+    cam = sc.camera
+
+    def key():
+        for f in range(sc.frame_start, sc.frame_end + 1):
+            k = tl.lamp(f) * tl.flicker(f)
+            bd.energy = bf["energyW"] * k * pulse[f]
+            bd.keyframe_insert("energy", frame=f)
+            fd.energy = cf["energyW"] * k
+            fd.keyframe_insert("energy", frame=f)
+            sc.frame_set(f)
+            c = cam.matrix_world.translation
+            g = mathutils.Vector((c.x - S.x, c.y - S.y, 0.0)).normalized()
+            fill.location = (S.x + g.x * cf["distanceR"], S.y + g.y * cf["distanceR"], cf["heightR"])
+            fill.rotation_quaternion = (S - fill.location).to_track_quat("-Z", "Y")
+            fill.keyframe_insert("location", frame=f)
+            fill.keyframe_insert("rotation_quaternion", frame=f)
+        sc.frame_set(0)
+    keyed("CONSTANT", key)  # flicker is on twos; never interpolate it
+    no_motion_blur(fill)
+    clay_objs = [bpy.data.objects[n] for n in ("GEO_clay_far", "GEO_clay_word")]
+    _light_link(bounce, clay_objs)
+    _light_link(fill, [bpy.data.objects[n] for n in ("GEO_strip", "GEO_dust_points") if n in bpy.data.objects])
+    return {"bounce": bf, "clayFill": cf}
 
 
 # ------------------------------------------------------------------ geometry placeholders
 def build_clay(spec, args):
     world = spec["world"]
-    clay_mat = principled("M_clay", spec["palette"]["CLAY"], 0.78)  # TODO(M3): full recipe (section 19.1)
+    clay_mat = principled("M_clay", spec["palette"]["CLAY"], 0.78) if args.grey else materials_m3.clay_material(spec, TEX_DIR)
     size_x, size_z = world["clay"]["size"]
     cx, _, cz = world["clay"]["centre"]
     bpy.ops.mesh.primitive_plane_add(size=1.0)
@@ -295,7 +378,7 @@ def build_clay(spec, args):
     return far, grid, (nx + 1) * (nz + 1), displace
 
 
-def build_anchors_and_air(spec):
+def build_anchors_and_air(spec, args):
     world = spec["world"]
     s_anchor = bpy.data.objects.new("S_anchor", None)
     s_anchor.empty_display_type = "SPHERE"
@@ -309,20 +392,7 @@ def build_anchors_and_air(spec):
     air.name = air.data.name = "VOL_air"
     air.location = bl_vec([cx, vol["size"][1] / 2, cz])
     air.scale = (vol["size"][0], vol["size"][2], vol["size"][1])  # Blender X, Y(=spec Z), Z(=spec Y)
-    m = bpy.data.materials.new("M_air")
-    nt = m.node_tree
-    for n in list(nt.nodes):
-        if n.type == "BSDF_PRINCIPLED":
-            nt.nodes.remove(n)
-    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
-    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
-    pv.inputs["Density"].default_value = sum(vol["density"]) / 2  # TODO(M3): slow 4D noise modulation
-    pv.inputs["Anisotropy"].default_value = vol["anisotropy"]
-    lamp_lin = np.array(hex_to_linear(spec["palette"]["LAMP"]))
-    tint = lamp_lin.mean() + 0.2 * (lamp_lin - lamp_lin.mean())  # LAMP at 20% saturation
-    pv.inputs["Color"].default_value = (*tint.tolist(), 1.0)
-    nt.links.new(pv.outputs["Volume"], out.inputs["Volume"])
-    air.data.materials.append(m)
+    air.data.materials.append(materials_m3.air_material(spec, spec["timeline"]["durationInFrames"]))
     link(air, "AIR")
     return s_anchor, air
 
@@ -391,7 +461,40 @@ def build_strip(spec, args):
     sol.thickness = spec["world"]["strip"]["thickness"]
     sol.offset = 0.0
     sol.use_even_offset = True
-    me.materials.append(principled("M_grey_paper", spec["palette"]["PAPER_DAY"], 0.85))  # TODO(M3): M_strip (section 19.3)
+    if args.grey:
+        me.materials.append(principled("M_grey_paper", spec["palette"]["PAPER_DAY"], 0.85))
+    else:
+        lp = spec["world"]["lamp"]
+        lamp_dir = bl_vec(lp["position"]) - bl_vec(lp["aimPoint"])
+        lamp_dir.normalize()
+        front, back = materials_m3.strip_materials(spec, TEX_DIR, tuple(lamp_dir))
+        # Slot 0, the original faces (up on the clay, outward on the ball, and on the outside of the solidified
+        # paper: offset 0 still leaves them at the larger radius): the front. Solidify's shell and rims: the back.
+        me.materials.append(front)
+        me.materials.append(back)
+        sol.material_offset = 1
+        sol.material_offset_rim = 1
+    # Seam crust (section 19.3): where gathered dust lands along s, smoothed, 0..1.
+    with open(os.path.join(args.cache, "dust_attrs.json"), encoding="utf-8") as fh:
+        land = np.array(json.load(fh).get("landS", []), float)
+    crust = np.zeros(n)
+    if land.size:
+        grid_s = np.linspace(0.0, meta["S_total"], n)
+        crust = np.exp(-0.5 * ((grid_s[:, None] - land[None, :]) / 0.3) ** 2).sum(axis=1)
+        crust = np.clip(crust / np.percentile(crust, 95), 0, 1)
+    ca = me.attributes.new("crust", "FLOAT", "POINT")
+    ca.data.foreach_set("value", np.repeat(crust, 3).astype(np.float32))
+    # The shader's drivers (section 19.3): L and s_lift per frame, CONSTANT (they already hold where the bake holds).
+    obj["L"] = 0.0
+    obj["s_lift"] = 0.0
+
+    def key_drivers():
+        for row in meta["frames"]:
+            obj["L"] = row["L"]
+            obj["s_lift"] = row["s_lift"]
+            obj.keyframe_insert('["L"]', frame=row["frame"])
+            obj.keyframe_insert('["s_lift"]', frame=row["frame"])
+    keyed("CONSTANT", key_drivers)
     no_motion_blur(obj)
     obj["strip_L_json"] = cache_ref(os.path.join(args.cache, "strip_L.json"), args.out)
     return obj, meta
@@ -419,17 +522,21 @@ def build_ball(sc, spec, args):
 
     cu = bpy.data.curves.new("GEO_ember", type="CURVE")
     cu.dimensions = "3D"
-    cu.bevel_depth = 0.006  # TODO(M3): the emitter on the edge itself
+    cu.bevel_depth = 0.006  # on the edge itself (bake_strip.py: EMBER_OUTSET)
     cu.bevel_resolution = 2
     sp = cu.splines.new("POLY")
     pts = ember["points"]
     sp.points.add(len(pts) - 1)
     for p, q in zip(sp.points, pts):
         p.co = (*q, 1.0)
-    m = bpy.data.materials.new("M_grey_ember")
-    b = next(nd for nd in m.node_tree.nodes if nd.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (0, 0, 0, 1)
-    b.inputs["Emission Color"].default_value = (*hex_to_linear(spec["palette"]["EMBER"]), 1.0)
+    if args.grey:
+        m = bpy.data.materials.new("M_grey_ember")
+        b = next(nd for nd in m.node_tree.nodes if nd.type == "BSDF_PRINCIPLED")
+        b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        b.inputs["Emission Color"].default_value = (*hex_to_linear(spec["palette"]["EMBER"]), 1.0)
+        strength = b.inputs["Emission Strength"]
+    else:
+        m, strength = materials_m3.ember_material(spec)
     cu.materials.append(m)
     eo = bpy.data.objects.new("GEO_ember", cu)
     eo.parent = pivot
@@ -439,8 +546,8 @@ def build_ball(sc, spec, args):
 
     def key_ember():
         for f, e in enumerate(ember["ember"]):
-            b.inputs["Emission Strength"].default_value = args.ember_gain * e
-            b.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
+            strength.default_value = args.ember_gain * e
+            strength.keyframe_insert("default_value", frame=f)
             eo.hide_render = eo.hide_viewport = e <= 1e-6
             eo.keyframe_insert("hide_render", frame=f)
             eo.keyframe_insert("hide_viewport", frame=f)
@@ -448,7 +555,7 @@ def build_ball(sc, spec, args):
     return pivot, eo
 
 
-def _dust_tree(spec, fibre_radius):
+def _dust_tree(spec, fibre_radius, grey):
     ng = bpy.data.node_groups.new("GN_dust_instances", "GeometryNodeTree")
     ng.interface.new_socket(name="Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -460,14 +567,16 @@ def _dust_tree(spec, fibre_radius):
     rot = N.new("GeometryNodeInputNamedAttribute"); rot.data_type = "FLOAT_VECTOR"; rot.inputs["Name"].default_value = "rot"
     pal = spec["palette"]
     shapes = []
+    mats = ([principled("M_dust_grain", pal["CLAY_BURR"], 0.9), principled("M_dust_fibre", pal["PAPER_DAY"], 0.8),
+             principled("M_dust_ink", pal["INK_NIGHT"], 0.15)] if grey else materials_m3.dust_materials(spec))
     g = N.new("GeometryNodeMeshIcoSphere"); g.inputs["Radius"].default_value = 0.5; g.inputs["Subdivisions"].default_value = 1
-    shapes.append((g.outputs["Mesh"], principled("M_dust_grain", pal["CLAY_BURR"], 0.9)))
+    shapes.append((g.outputs["Mesh"], mats[0]))
     c = N.new("GeometryNodeMeshCylinder"); c.inputs["Vertices"].default_value = 6
     c.inputs["Radius"].default_value = 1.0; c.inputs["Depth"].default_value = 1.0
-    shapes.append((c.outputs["Mesh"], principled("M_dust_fibre", pal["PAPER_DAY"], 0.8)))
+    shapes.append((c.outputs["Mesh"], mats[1]))
     d = N.new("GeometryNodeMeshUVSphere"); d.inputs["Segments"].default_value = 12; d.inputs["Rings"].default_value = 6
     d.inputs["Radius"].default_value = 0.5
-    shapes.append((d.outputs["Mesh"], principled("M_dust_ink", pal["INK_NIGHT"], 0.15)))
+    shapes.append((d.outputs["Mesh"], mats[2]))
     for k, (mesh_out, mat) in enumerate(shapes):
         sm = N.new("GeometryNodeSetMaterial"); sm.inputs["Material"].default_value = mat
         L.new(mesh_out, sm.inputs["Geometry"])
@@ -507,7 +616,7 @@ def build_dust(spec, args):
     bpy.data.collections["DUST"].objects.link(obj)
     mesh_cache(obj, os.path.join(args.cache, "dust.pc2"), args.out)
     gn = obj.modifiers.new("GN_dust_instances", type="NODES")
-    gn.node_group = _dust_tree(spec, at["fibreRadius"])
+    gn.node_group = _dust_tree(spec, at["fibreRadius"], args.grey)
     no_motion_blur(obj)
     return obj, int(kind.size)
 
@@ -578,11 +687,12 @@ def main():
     cam, baked = build_camera(sc, spec)
     lamp = build_lights(sc, spec, args)
     _, _, grid_verts, displace = build_clay(spec, args)
-    build_anchors_and_air(spec)
+    build_anchors_and_air(spec, args)
     motion = None if args.no_caches else build_motion(sc, spec, args)
+    bounce_lights = None if (args.grey or args.no_caches) else build_bounce_lights(sc, spec, args)
     vl, vv = setup_view_layers(sc)
     sc["exp01_spec_dir"] = os.path.relpath(args.spec, os.path.dirname(os.path.abspath(args.out)))
-    sc["exp01_milestone"] = "M1 grey-box" if args.no_caches else "M2 strip and dust caches"
+    sc["exp01_milestone"] = "M1 grey-box" if args.no_caches else ("M2 strip and dust caches" if args.grey else "M3 look-dev")
     report = {
         "blender": bpy.app.version_string,
         "pin": open(os.path.join(HERE, "..", "BLENDER_VERSION"), encoding="utf-8").read().strip(),
@@ -619,8 +729,10 @@ def main():
         "word_grid": {"spacing_r": args.word_grid, "vertices": grid_verts, "displace": displace},
         "lamp_power_w": lamp.data["power_w"],
         "motion": motion,
-        "todo": ["M3 materials, ember tube, volume noise",
-                 "M3/M4 compositor File Outputs per spec/passes.json"],
+        "materials": "grey (M2)" if args.grey else "M3 (materials_m3.py)",
+        "ember_gain": args.ember_gain,
+        "bounce_lights": bounce_lights,
+        "todo": ["M3/M4 compositor File Outputs per spec/passes.json"],
     }
     if not args.no_verify:
         report["camera_verification"] = verify_camera(sc, cam, baked)

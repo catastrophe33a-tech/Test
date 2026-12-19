@@ -85,7 +85,9 @@ class StripMathTests(unittest.TestCase):
         for f, st in self.states.items():
             on_clay = st.centre[:, 1] < clay_height(st.centre[:, 0], st.centre[:, 2]) + self.rig.TAIL_HOVER + 1e-6
             if on_clay.any():
-                self.assertLess(st.lift[on_clay].max(), 1e-9, f"frame {f}")
+                # 1e-4: a point within 1e-6 r of the clay can sit a hair (< 0.001 r) from the contact, where
+                # the smoothstep is already a few millionths (M3, f110).
+                self.assertLess(st.lift[on_clay].max(), 1e-4, f"frame {f}")
             if st.wound.any():
                 self.assertGreater(st.lift[st.wound].min(), 1 - 1e-9, f"frame {f}")
 

@@ -11,6 +11,9 @@ Wound path W(s), sphere-local
     The circle's axis advances by the golden angle per wrap (azimuth) with a slow
     sinusoidal tilt (polar), and the radius grows linearly from layerRadius[0] to
     layerRadius[1]. Smooth everywhere: no corners. S_total is its arc length.
+    The axis eases to a stop a quarter-wrap before the last wrap, so the last wrap (the closing seam) lies in
+    one plane: once the settle levels it, it is a closed ring seen from above (M3; before, it twisted 0.8 r
+    out of any plane and its ends lay 1.9 r apart).
 
 Feed path G(q), world space (the not-yet-wound strip)
     q = 0 is the contact point C on the sphere; q grows away from the sphere.
@@ -243,6 +246,7 @@ class StripRig:
     TAIL_HOVER = 0.004
     WOUND_TILT_MEAN = 1.1  # rad, polar angle of the wrap axis
     WOUND_TILT_SWING = 0.35  # rad, slow tilt amplitude over all wraps
+    SEAM_HOLD_EASE = 0.25  # wraps over which the axis eases to a stop before the last wrap (the seam is planar)
     DUST_LAND_SPREAD = 0.6  # r of strip behind the contact where gathered dust lands
 
     def __init__(self, spec: dict, n_segments: int = 5200, dense: int = 240000):
@@ -291,18 +295,28 @@ class StripRig:
         self._init_dust(tl["curves"]["dust"], world)
 
     # ------------------------------------------------------------ wound path
+    def axis_t(self, t):
+        """The wrap parameter that drives the axis: t until a quarter-wrap before the last wrap, then eased (C1)
+        to a stop at the last wrap's start, and held through it."""
+        t = np.asarray(t, float)
+        t1 = self.wraps - 1.0
+        t0 = t1 - self.SEAM_HOLD_EASE
+        d = np.clip(t - t0, 0.0, t1 - t0)
+        return np.where(t <= t0, t, t0 + d - d * d / (2 * (t1 - t0)))
+
     def wound_theta(self, theta: np.ndarray) -> np.ndarray:
         t = np.asarray(theta, float) / (2 * math.pi)
         rho = self.rho0 + (self.rho1 - self.rho0) * t / self.wraps
-        phi = GOLDEN_ANGLE * t
-        psi = self.WOUND_TILT_MEAN + self.WOUND_TILT_SWING * np.sin(2 * math.pi * t / self.wraps)
+        ta = self.axis_t(t)
+        phi = GOLDEN_ANGLE * ta
+        psi = self.WOUND_TILT_MEAN + self.WOUND_TILT_SWING * np.sin(2 * math.pi * ta / self.wraps)
         c, s = np.cos(theta), np.sin(theta)
         x, y, z = c, s * np.cos(psi), s * np.sin(psi)
         cp, sp = np.cos(phi), np.sin(phi)
         return rho[..., None] * np.stack([x * cp - y * sp, x * sp + y * cp, z], axis=-1)
 
     def wrap_axis(self, theta: float) -> np.ndarray:
-        t = theta / (2 * math.pi)
+        t = float(self.axis_t(theta / (2 * math.pi)))
         phi = GOLDEN_ANGLE * t
         psi = self.WOUND_TILT_MEAN + self.WOUND_TILT_SWING * math.sin(2 * math.pi * t / self.wraps)
         ax = np.array([0.0, -math.sin(psi), math.cos(psi)])  # Rx(psi) * e_z
@@ -496,6 +510,7 @@ class StripRig:
         # in the seams (section 19.3). The flight aims at that landing point, fixed in the world, so it never
         # chases the turning ball; after landing the particle rides R(f).
         s_land = land_L - rng.random(n_cap) * np.minimum(land_L, self.DUST_LAND_SPREAD)
+        self.dust_land_s = s_land  # material coordinate each gathered grain lands on (M3: the seam crust)
         self.dust_target_local = self.W(s_land) * (1 + 0.01 / np.maximum(np.linalg.norm(self.W(s_land), axis=1), 1e-6))[:, None]
         self.dust_land_world = np.array([self.S + self.R_of(t + d) @ loc for t, d, loc in zip(tc, dur, self.dust_target_local)])
         x1, y1, x2, y2 = dust.get("captureEaseBezier", [0.35, 0.0, 0.15, 1.0])

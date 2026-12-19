@@ -1,5 +1,21 @@
 {
  "blender": "5.3.1",
+ "bounce_lights": {
+  "bounce": {
+   "colour": "PAPER_DAY",
+   "energyW": 40.0,
+   "note": "M3, section 18's fallback, now on. Rendered at f228 with and without the strip casting diffuse light, the clay under the ball changed by at most 3 of 255: the natural pulse does not read. L_bounce: a disc at S facing down, light-linked to the clay only, energy = energyW x lamp(f) x flicker(f) x cache/bounce.json (bake_bounce.py). Colour: PAPER_DAY under the lamp.",
+   "sizeR": 2.0
+  },
+  "clayFill": {
+   "colour": "CLAY",
+   "distanceR": 2.5,
+   "energyW": 40.0,
+   "heightR": 0.05,
+   "note": "M3: the lit clay in front of the ball, bouncing up onto it. Section 9 allows no fill but the clay's own bounce; this is that bounce, amplified, as a bounce card would be on set. With the lamp 128 degrees round from the camera at f228, the ball's front had no light and its ink and paper did not read (the storyboard shows them). L_clay_fill: a disc on the clay distanceR from S towards the camera (keyed per frame), aimed at S, light-linked to the strip and dust only, energy = energyW x lamp(f) x flicker(f). Colour: CLAY under the lamp.",
+   "sizeR": 4.0
+  }
+ },
  "camera_keys": 336,
  "camera_verification": {
   "maxLensErrorMm": 6.210139190443442e-06,
@@ -23,7 +39,16 @@
   ],
   "LIGHT": [
    "L_bounce",
+   "L_clay_fill",
    "L_lamp"
+  ],
+  "LL_L_bounce": [
+   "GEO_clay_far",
+   "GEO_clay_word"
+  ],
+  "LL_L_clay_fill": [
+   "GEO_dust_points",
+   "GEO_strip"
   ],
   "SPHERE_FX": [
    "GEO_ember",
@@ -54,8 +79,9 @@
   ],
   "clamp_indirect": 6.0,
   "denoiser": "OPENIMAGEDENOISE",
-  "samples": 1024
+  "samples": 128
  },
+ "ember_gain": 40.0,
  "engine": "CYCLES",
  "film_transparent": true,
  "fps": 24.0,
@@ -78,9 +104,10 @@
   "333": 115446.648
  },
  "lamp_power_w": 280000,
+ "materials": "M3 (materials_m3.py)",
  "motion": {
   "dust_points": 3200,
-  "ember_points": 419,
+  "ember_points": 700,
   "mesh_cache": {
    "GEO_dust_points": "//cache/dust.pc2",
    "GEO_strip": "//cache/strip.pc2"
@@ -100,7 +127,6 @@
   100
  ],
  "todo": [
-  "M3 materials, ember tube, volume noise",
   "M3/M4 compositor File Outputs per spec/passes.json"
  ],
  "units": {
