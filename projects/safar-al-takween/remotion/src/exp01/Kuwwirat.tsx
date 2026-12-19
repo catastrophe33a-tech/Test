@@ -51,6 +51,54 @@ const VoidPlate: React.FC = () => (
 	</AbsoluteFill>
 );
 
+/**
+ * The far ground beyond the lamp renders opaque and near black, darker than the void: lift it to VOID in a soft band
+ * at the horizon (horizon.json, blender/scripts/export_horizon.py): to the sky's own level above it (void plate plus
+ * air), so it sits over the volume layer. 'lighten' leaves anything brighter than the sky.
+ */
+const HorizonLift: React.FC<{src: string; strict: boolean; frame: number}> = ({src, strict, frame}) => {
+	const [rows, setRows] = useState<number[] | null>(null);
+	const [handle] = useState(() => delayRender(`horizon ${frame}`));
+	useEffect(() => {
+		fetch(src)
+			.then((r) => {
+				if (!r.ok) throw new Error(`missing horizon: ${src}`);
+				return r.json();
+			})
+			.then((d: {frames: Record<string, number[]>}) => {
+				setRows(d.frames[String(frame)] ?? null);
+				continueRender(handle);
+			})
+			.catch((e) => {
+				if (strict) cancelRender(e);
+				else continueRender(handle);
+			});
+	}, [src, strict, frame, handle]);
+	if (!rows) return null;
+	const [tl, tr, ll, lr, r, g, b] = rows;
+	const colour = `rgb(${r}, ${g}, ${b})`;
+	const top = (tl + tr) / 2;
+	const bottom = Math.max(ll, lr) + 30;
+	const y0 = top - 14;
+	const y1 = bottom;
+	const span = Math.max(y1 - y0, 1);
+	const at = (y: number) => Math.min(Math.max((y - y0) / span, 0), 1);
+	const angle = (Math.atan2(tr - tl, 1920) * 180) / Math.PI;
+	return (
+		<svg width="100%" height="100%" viewBox="0 0 1920 1080" style={{...fill, mixBlendMode: 'lighten'}}>
+			<defs>
+				<linearGradient id={`hz${frame}`} gradientUnits="userSpaceOnUse" x1="0" y1={y0} x2="0" y2={y1}>
+					<stop offset={0} stopColor={colour} stopOpacity={0} />
+					<stop offset={at(top + 4)} stopColor={colour} stopOpacity={1} />
+					<stop offset={at(bottom - 30)} stopColor={colour} stopOpacity={1} />
+					<stop offset={1} stopColor={colour} stopOpacity={0} />
+				</linearGradient>
+			</defs>
+			<rect x={-240} y={y0} width={2400} height={span} fill={`url(#hz${frame})`} transform={`rotate(${angle} 960 ${top})`} />
+		</svg>
+	);
+};
+
 const ContourLayer: React.FC<{src: string; strict: boolean; frame: number}> = ({src, strict, frame}) => {
 	const [data, setData] = useState<Contour | null>(null);
 	const [handle] = useState(() => delayRender(`contour ${frame}`));
@@ -129,6 +177,7 @@ export const Kuwwirat: React.FC<KuwwiratProps> = ({passVersion, strict}) => {
 			<VoidPlate />
 			<PassLayer src={p('world')} strict={strict} label="world" />
 			<PassLayer src={p('volume')} strict={strict} label="volume" style={{mixBlendMode: 'screen'}} />
+			<HorizonLift src={staticFile(`${base}/horizon.json`)} strict={strict} frame={frame} />
 			<PassLayer src={p('ember')} strict={strict} label="ember" style={{mixBlendMode: 'plus-lighter'}} />
 			<PassLayer src={p('ember')} strict={strict} label="ember" style={{mixBlendMode: 'plus-lighter', filter: 'blur(24px)', opacity: 0.3}} />
 			<ContourLayer src={staticFile(`${base}/contour/contour_${pad4(frame)}.json`)} strict={strict} frame={frame} />
