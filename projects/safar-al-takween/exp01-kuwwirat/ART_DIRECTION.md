@@ -837,6 +837,14 @@ projects/safar-al-takween/
 
 **M5 status (the film v001; approved by the user):** `npm run render:exp01` rendered `Exp01Kuwwirat` in about 2 min: 1920x1080, 24 fps, 336 frames (14.00 s), H.264, CRF 16, yuv420p, 13.5 MB, no audio. A copy is committed as `exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4`, with a 12-frame strip (`filmstrip_v001.jpg`, every 28th frame). No grade pass was made beyond M3's look: the five open look items above stand in v001.
 
+**v002 status (the film v002; asked for by the user, «سوي نسخة v002 وصلّح النقاط الخمس»):** the five open items above, fixed at the source rather than in a grade. The same pipeline and contract as v001: all 336 frames re-baked, re-rendered and re-assembled, `passVersion: 'v002'` in `Root.tsx`. Passes 22.7 s a frame on average, 2.12 h in all. The film is 1920x1080, 24 fps, 336 frames (14.00 s), H.264, CRF 16, 7.8 MB, no audio, committed as `exp01-kuwwirat/film/exp01_kuwwirat_v002.mp4` with `filmstrip_v002.jpg`.
+1. **The beam:** the air is a horizontal band behind the action, toward the lamp (§18): 1.6–3.8 r above the clay, 3–26 r behind, density ×3.5. In B3 and B4 it reads as a warm band behind the ball, brightest to the right, with dark between it and the horizon. In B0–B2 the camera is lower and farther back, so the band sits in the upper quarter of the frame rather than behind the strip. It fades out over f270–300, so the word stays clean from above.
+2. **The lit clay:** clay albedo ×0.55 and Specular IOR level 0.15 (§19.1). Most of the brightness was grazing sheen from the backlight, not the albedo. The ball is now the brightest thing in B3 to K6, and the word still reads at K6.
+3. **The ink:** `inkAlbedo` #22367C (`world.json`), navy under the warm lamp.
+4. **The closed ball:** the strip is 0.8 r wide (was 0.5). Over the wound path the ball is 0% open (4.3% at 0.5 r). On the ball each section bends to the sphere (§19.3, Section), so a wider band stays in its own layer. `tests/test_closed_ball.py` checks both.
+5. **The tail in B0–B2:** with the wider strip it reads as a band, and the ink starts at the tip (`tipPaperR` 0.4 r), because only s 0–8 r is in view before the lift.
+- Contour v002: 336 JSONs, 23,337 points. Horizon v002 re-exported from the v002 passes. Stills checked at f40, f114, f190, f250 and f312.
+
 ---
 
 # PART VI: VERIFICATION

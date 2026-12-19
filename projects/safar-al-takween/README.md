@@ -7,7 +7,7 @@ This folder is self-contained. It does not touch the Archive Desk app at the rep
 
 | Experiment | Line | Status |
 |---|---|---|
-| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. M1 built: the word pressed into the clay, and grey-box EEVEE stills at the 12 review frames (`blender/review/m1/`). M2 built: the strip, the ball's turn, the seam and the dust baked to caches, read by the scene, and checked at the 12 review frames (`blender/review/m2/`). M3 built: the Cycles materials, the air, the ember on the seam, the bounce pulse and a clay fill, as look-dev stills at the 12 review frames (`blender/review/m3/`). M4 and M5 built, at the user's approval: every frame's Blender passes, the Remotion assembly (`Exp01Kuwwirat`), and the film v001, 14 s at 1920x1080 ([`exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4`](exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4)). |
+| [`exp01-kuwwirat/`](exp01-kuwwirat/ART_DIRECTION.md) | «عندَما كُوِّرَتْ» | Pre-production: art direction v2, storyboard and specs complete. M0 built: the animatic in `remotion/`, plus the Blender skeleton, the maths and the tests in `blender/`. M1 built: the word pressed into the clay, and grey-box EEVEE stills at the 12 review frames (`blender/review/m1/`). M2 built: the strip, the ball's turn, the seam and the dust baked to caches, read by the scene, and checked at the 12 review frames (`blender/review/m2/`). M3 built: the Cycles materials, the air, the ember on the seam, the bounce pulse and a clay fill, as look-dev stills at the 12 review frames (`blender/review/m3/`). M4 and M5 built, at the user's approval: every frame's Blender passes, the Remotion assembly (`Exp01Kuwwirat`), and the film v001, 14 s at 1920x1080 ([`exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4`](exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4)). v002, at the user's request, fixes the five open look items ([`exp01_kuwwirat_v002.mp4`](exp01-kuwwirat/film/exp01_kuwwirat_v002.mp4)). |
 
 ## Layout
 
@@ -31,6 +31,6 @@ Each storyboard panel is held from its frame until the next one, over the exact 
 
 ## Rendering policy
 
-Neither the film nor any full sequence is rendered without the user's explicit approval. Before then, only review stills at the listed frames are allowed. The user approved the EXP 01 film (v001) at M5; a new version needs a new approval.
+Neither the film nor any full sequence is rendered without the user's explicit approval. Before then, only review stills at the listed frames are allowed. The user approved the EXP 01 film v001 at M5 and asked for v002; a new version needs a new approval.
 
 To render it again: `blender/scripts/render_passes.py`, `export_contour.py` and `export_horizon.py` (see `blender/README.md`), then `cd remotion && npm run render:exp01`.

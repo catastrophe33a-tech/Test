@@ -48,10 +48,11 @@ python3 blender/scripts/review_m3.py                   # -> review/m3/contact_m3
 #   checks: --lamp-off (the ember alone), --no-strip-bounce (the strip casts no diffuse light), with --prefix
 
 # M4 (approved by the user): every frame's passes, for Remotion's Exp01Kuwwirat. Resumable: finished frames are skipped
-python blender/scripts/render_passes.py -- --frames 0-335   # -> remotion/public/exp01/blender/v001/{world,volume,ember}/
-#   960x540 world and ember, 480x270 volume; 32/16/16 samples; about 31 s a frame on 4 cores (about 2.7 h)
-python3 blender/scripts/export_contour.py              # -> .../v001/contour/contour_####.json (numpy, about 2 s)
-python3 blender/scripts/export_horizon.py              # -> .../v001/horizon.json (after the passes)
+python blender/scripts/render_passes.py -- --version v002 --frames 0-335   # -> remotion/public/exp01/blender/v002/{world,volume,ember}/
+#   960x540 world and ember, 480x270 volume; 32/16/16 samples; about 23 s a frame on 4 cores (about 2.2 h; a background job stops at 2 h, so run it again to finish)
+python3 blender/scripts/export_contour.py --version v002   # -> .../v002/contour/contour_####.json (numpy, about 2 s)
+python3 blender/scripts/export_horizon.py --version v002   # -> .../v002/horizon.json (after the passes)
+#   v001 is the default version; the film v001 was rendered without --version
 ```
 
 Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` renders stills at the review frames only. A full render happens only after the user approves it; the user approved `render_passes.py` at M4. Headless EEVEE needs an EGL driver; on a bare Linux container, Mesa (`libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1`) works on the CPU.
@@ -84,7 +85,7 @@ Paths above are relative to `projects/safar-al-takween/`. `render_greybox.py` re
 | `scripts/render_motion_test.py` | A low-resolution EEVEE PNG sequence of a frame range (480x270, 4 samples), for judging motion |
 | `scripts/compose_motion_test.py` | Variants side by side, labelled, as MP4s, plus a filmstrip of consecutive frames |
 | `scripts/review_m0.py`, `scripts/svg_to_jpg.mjs` | The M0 review sheets in `review/` |
-| `scripts/tests/` | 48 tests, including the bounce bake (current, normalised, pulsing) and the paint matching the strip's length, speed continuity through every camera key, the winding on twos (or on ones when the spec says so), the settle and dust on ones, nothing inside the ball, and no dust pops |
+| `scripts/tests/` | 50 tests, including the closed ball (no gap between the wraps, each wound edge in its own layer), the bounce bake (current, normalised, pulsing) and the paint matching the strip's length, speed continuity through every camera key, the winding on twos (or on ones when the spec says so), the settle and dust on ones, nothing inside the ball, and no dust pops |
 
 ## M0 review sheets
 
