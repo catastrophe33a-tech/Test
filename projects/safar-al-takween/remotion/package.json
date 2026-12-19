@@ -11,7 +11,9 @@
     "prestill": "npm run sync",
     "still": "remotion still src/index.ts",
     "prestills:review": "npm run sync",
-    "stills:review": "node scripts/review-stills.mjs"
+    "stills:review": "node scripts/review-stills.mjs",
+    "prerender:exp01": "npm run sync",
+    "render:exp01": "remotion render src/index.ts Exp01Kuwwirat out/exp01_kuwwirat.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",
