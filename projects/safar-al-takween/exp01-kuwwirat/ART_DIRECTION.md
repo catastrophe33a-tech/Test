@@ -829,10 +829,12 @@ projects/safar-al-takween/
 - *The user had no notes on these five and asked for the film (M4, M5). They stand as they are in v001.*
 
 **M4 status (Remotion assembly; `remotion/src/exp01/Kuwwirat.tsx`):** the stack of §26.4, read from all 336 frames of the passes, not only the review frames, because the full render was approved at the same time. Deviations from the contract:
-- **Passes at reduced quality, to fit 4 CPU cores** (`render_passes.py`): world and ember at 960x540 (50%), volume at 480x270 (25%), all upscaled by Remotion to 1920x1080. 32 samples for the world, 16 for the volume and the ember, adaptive, OIDN denoised. Motion blur on (shutter 0.5). About 31 s a frame, about 2.7 h in all.
+- **Passes at reduced quality, to fit 4 CPU cores** (`render_passes.py`): world and ember at 960x540 (50%), volume at 480x270 (25%), all upscaled by Remotion to 1920x1080. 32 samples for the world, 16 for the volume and the ember, adaptive, OIDN denoised. Motion blur on (shutter 0.5). 23.7 s a frame on average (17 s before the ember, 31 s after), 2.21 h in all (`render_report.json`).
 - **No matte and no mist pass.** The contour is occluded by the ball analytically (§26.4, 5). The far ground's dark band is lifted in Remotion (§26.4, HorizonLift).
 - **Contour:** 336 JSONs, 23,362 points; two edges from f0 to f150, none from f228 (all of the strip is wound).
-- Stills checked at f3, f72, f114 and f240: the strip, the dust, the wound ball with its ember and halation.
+- Stills checked at f3, f72, f114, f240 and f312: the strip, the dust, the wound ball with its ember and halation, and the ring on the sukūn.
+
+**M5 status (the film v001; approved by the user):** `npm run render:exp01` rendered `Exp01Kuwwirat` in about 2 min: 1920x1080, 24 fps, 336 frames (14.00 s), H.264, CRF 16, yuv420p, 13.5 MB, no audio. A copy is committed as `exp01-kuwwirat/film/exp01_kuwwirat_v001.mp4`, with a 12-frame strip (`filmstrip_v001.jpg`, every 28th frame). No grade pass was made beyond M3's look: the five open look items above stand in v001.
 
 ---
 
