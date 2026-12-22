@@ -20,6 +20,7 @@ if (!fs.existsSync(RECORDS_FILE)) {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/vendor/gsap", express.static(path.join(__dirname, "node_modules/gsap/dist")));
+app.use("/vendor/lenis", express.static(path.join(__dirname, "node_modules/lenis/dist")));
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => callback(null, UPLOAD_DIR),
