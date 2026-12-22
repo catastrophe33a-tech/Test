@@ -27,4 +27,5 @@ Archive media is labelled on screen and does not show the events themselves.
 | mq9.jpg | MQ-9 Reaper aerial video DOD 107212162-5e1342c0d88af.webm, Nevada 2019 | Senior Airman Haley Stevens, U.S. Air Force | Public domain |
 | type.jpg | Typewriter Optima M12 - typing.webm | Sounds of Changes | CC BY 3.0 |
 
+mq9.jpg and type.jpg are optional: build.mjs adds those shots only when the files exist.
 All converted to black and white and cropped. Map: Natural Earth, public domain.
