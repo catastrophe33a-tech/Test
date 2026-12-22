@@ -5,6 +5,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {geoMercator, geoPath} from 'd3-geo';
 import {feature} from 'topojson-client';
 import {CSS, DEFS, HELPERS, EYE, torn} from './collage-kit.mjs';
+import {bake, M} from './bake.mjs';
 
 const DUR = 62, W = 1080, H = 1920, PAD = 70;
 const RED = '#D9352B', INK = '#141210', CREAM = '#F4EFE6', PAPER = '#ECE4D4', DARK = '#1F1D1B';
@@ -14,6 +15,9 @@ const sfx = (t, f, g) => SFX.push([+t.toFixed(3), f, g]);
 const T = (s) => js.push(s);
 
 /* ---------- building blocks ---------- */
+const BAKE = {};
+const baked = (name, w, inner) => { BAKE[name] = {w, inner}; return `<div class="cut bk"><img src="assets/baked/${name}.png" style="width:${w + 2 * M}px;margin:${-M}px;max-width:none;" alt=""/></div>`; };
+const photo = (name, w, file) => baked(name, w, `<img class="cut" src="assets/img/${file}" alt=""/>`);
 const row = (y, inner) => `<div style="position:absolute;left:0;right:0;top:${y}px;display:flex;justify-content:center;">${inner}</div>`;
 const tagC = (id, text, y, kind = '', size = 46) => row(y, `<div class="tag ${kind}" id="${id}" style="position:relative;font-size:${size}px;">${text}</div>`);
 const tagAt = (id, text, x, y, kind = '', size = 38) => `<div class="tag ${kind}" id="${id}" style="left:${x}px;top:${y}px;font-size:${size}px;">${text}</div>`;
@@ -38,6 +42,7 @@ const scene = (id, at, end, edge, bg, inner) => {
     T(`tl.fromTo("#${id}",{${axis}:${from}},{${axis}:0,duration:.42,ease:"power3.inOut",immediateRender:true},${at});`);
     sfx(at, 'paper-slide', 1); sfx(at, 'whoosh', 0.3);
   }
+  T(`tl.set("#${id}",{filter:"none"},${(at + 0.45).toFixed(2)});`); // the big soft shadow is only seen while the sheet slides in
   if (end < DUR) T(`tl.set("#${id}",{visibility:"hidden"},${end});`);
   T(`tl.fromTo("#${id}in",{scale:1},{scale:1.045,transformOrigin:"540px 860px",duration:${(end - at).toFixed(2)},ease:"none",immediateRender:false},${at});`);
 };
@@ -97,7 +102,7 @@ scene('s2', 5.3, 11.7, 't', DARK, `
   <div id="lane" style="position:absolute;left:-400px;top:1020px;width:2400px;height:16px;background:repeating-linear-gradient(90deg,${CREAM} 0 110px,transparent 110px 200px);"></div>
   <svg id="burst" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;opacity:0;"><g transform="translate(560 780)"><polygon points="${star(15, 640, 380, 1)}" fill="${CREAM}"/><polygon points="${star(14, 560, 310, 4)}" fill="${RED}"/><polygon points="${star(12, 330, 180, 2)}" fill="${INK}"/><polygon points="${star(10, 230, 120, 6)}" fill="${CREAM}"/></g></svg>
   ${overlay(`<path id="fly" d="M 1130 420 Q 900 690 700 700" fill="none" stroke="${RED}" stroke-width="8" stroke-dasharray="3 20" stroke-linecap="round"/>`)}
-  ${item('car', 130, 640, 640, CAR)}${item('drone', 560, 610, 220, `<div style="transform:rotate(-104deg);">${DRONE}</div>`)}
+  ${item('car', 130, 640, 640, baked('car', 640, CAR))}${item('drone', 560, 610, 220, `<div style="transform:rotate(-104deg);">${baked('drone', 220, DRONE)}</div>`)}
   ${tagC('t2x', 'رسم توضيحي', 250, 'w', 32)}
   ${title('h2a', 'مسيّرة بارتفاع منخفض', 1165, 112)}${tagC('t2b', 'اخترقت النافذة الخلفية', 1335, 'r', 64)}${tagC('t2c', 'حسب شاهد عيان ومسؤول محلي', 1450, 'w', 34)}
   <div id="flash" style="position:absolute;inset:-80px;background:#fff;opacity:0;"></div>`);
@@ -117,7 +122,7 @@ slam('t2b', 8.95); pop('t2c', 9.6, 2);
 scene('s3', 11.2, 17.8, 'l', PAPER, `
   ${grid(-20, 380, 420, 420, -5)}
   <div id="r3w" style="position:absolute;inset:0;opacity:0;">${rings('r3', 640, 760, 470, PAPER)}</div>
-  ${item('halfi', 235, 330, 800, `<img class="cut" src="assets/img/halfi.png" alt=""/>`)}
+  ${item('halfi', 235, 330, 800, photo('halfi', 800, 'halfi.png'))}
   <div style="position:absolute;left:0;right:0;top:1170px;height:900px;background:${DARK};clip-path:${torn(W, 900, 't', 26, 24)};"></div>
   <div class="serif" id="n4" style="position:absolute;left:50px;top:215px;font-size:420px;line-height:1;color:${RED};opacity:0;">4</div>${tagAt('t3a', 'قتلى', 90, 640, '', 70)}
   ${title('ti3', 'أبو صالح الحلفي', 1105, 138)}${tagC('t3b', 'قيادي بارز بكتائب حزب الله', 1290, 'r', 54)}${tagC('t3c', '+ 3 إيرانيين', 1410, 'w', 62)}
@@ -185,7 +190,7 @@ pop('t7a', 37.3); slam('t7b', 38.1, 2); pop('t7c', 38.7);
 /* ===== S8 40.2-44.6: the army goes in ===== */
 scene('s8', 40.2, 45, 'l', PAPER, `
   ${grid(-20, 300, 520, 420, -4)}<div style="position:absolute;left:60px;top:560px;width:960px;height:620px;clip-path:${torn(960, 620, 'ltrb', 14, 20)};overflow:hidden;background:#EFE7D6;">${rings('r8', 480, 330, 700)}</div>
-  ${item('tank', 120, 700, 840, TANK)}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1110, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1275, '', 66)}${tagC('t8c', 'رسم توضيحي', 1395, 'w', 30)}`);
+  ${item('tank', 120, 700, 840, baked('tank', 840, TANK))}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1110, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1275, '', 66)}${tagC('t8c', 'رسم توضيحي', 1395, 'w', 30)}`);
 T(`tl.fromTo("#r8",{scale:.5},{scale:1.2,duration:4.6,ease:"none",immediateRender:false},40.2);`);
 enter('tank', 40.6, {x: 1200}, 0.7); sfx(40.5, 'rumble', 1.4); slam('ti8', 41.0); slam('t8a', 41.7, -3); pop('t8b', 42.6); T(`tl.set("#t8c",{opacity:1},40.6);`);
 T(`tl.to("#tank",{x:-40,duration:2.6,ease:sm("none",2.6)},41.4);`);
@@ -193,8 +198,8 @@ T(`tl.to("#tank",{x:-40,duration:2.6,ease:sm("none",2.6)},41.4);`);
 /* ===== S9 44.6-52.4: the statement (both pages exactly as supplied) ===== */
 scene('s9', 44.6, 52.8, 't', DARK, `
   ${title('ti9', 'بيان الكتائب', 255, 165)}
-  ${item('st1', 60, 500, 560, `<img class="cut" src="assets/img/st1.jpg" alt=""/>`)}
-  <div class="it" id="st2" style="left:330px;top:500px;width:680px;"><img class="cut" src="assets/img/st2.jpg" alt=""/><svg viewBox="0 0 1004 1280" style="position:absolute;inset:0;width:100%;overflow:visible;"><path class="mk" id="q1" d="M 940 204 C 700 196, 330 208, 98 200" style="stroke-width:12;"/><path class="mk" id="q2" d="M 940 254 C 850 248, 690 258, 640 252" style="stroke-width:12;"/>${ring('q3', 818, 1226, 118, 34, 9)}</svg></div>
+  ${item('st1', 60, 500, 560, photo('st1', 560, 'st1.jpg'))}
+  <div class="it" id="st2" style="left:330px;top:500px;width:680px;">${photo('st2', 680, 'st2.jpg')}<svg viewBox="0 0 1004 1280" style="position:absolute;inset:0;width:100%;overflow:visible;"><path class="mk" id="q1" d="M 940 204 C 700 196, 330 208, 98 200" style="stroke-width:12;"/><path class="mk" id="q2" d="M 940 254 C 850 248, 690 258, 640 252" style="stroke-width:12;"/>${ring('q3', 818, 1226, 118, 34, 9)}</svg></div>
   ${paper('c9', 50, 1090, 980, 370, `<div class="tag r" style="opacity:1;right:48px;top:34px;font-size:40px;">المسؤول الأمني أبو مجاهد العساف</div><div class="serif" style="position:absolute;right:44px;left:44px;top:122px;text-align:center;font-size:84px;line-height:1.28;">«لم يعد هناك ما<br/>يستدعي الوساطة»</div>`)}
   ${tagC('t9', 'مع علي الزيدي – 21 ديسمبر', 1465, 'w', 44)}`);
 slam('ti9', 45.0); enter('st1', 45.4, {x: -900, rotation: -16, end: -7}, 0.45); enter('st2', 45.8, {x: 900, rotation: 14, end: 4}, 0.45);
@@ -218,6 +223,7 @@ scene('s11', 57, DUR, 't', DARK, `
   ${title('ti11', 'خلط أوراق؟', 1010, 170)}${tagC('t11c', 'لو مرحلة جديدة؟', 1215, 'r', 84)}${tagC('t11d', 'اكتبولي رأيكم بالتعليقات', 1355, 'w', 50)}${tagC('t11e', '<bdi dir="ltr" style="text-transform:none;">@xtqreports</bdi>', 1470, '', 50)}`);
 enter('m11', 57.25, {y: -900, rotation: 6}, 0.45); pop('p11a', 57.8); pop('t11a', 57.85); draw('l11', 58.0, 0.45); pop('p11b', 58.4); pop('t11b', 58.45); slam('ti11', 58.8); slam('t11c', 59.6, 2); pop('t11d', 60.3); pop('t11e', 60.6, 3);
 
+await bake(BAKE, process.argv.includes('--bake'));
 const face = (fam, file, range) => `@font-face{font-family:"${fam}";src:url(assets/fonts/${file}) format("woff2");font-weight:100 900;${range ? `unicode-range:${range};` : ''}}`;
 const html = `<!doctype html><html lang="ar" data-resolution="portrait"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${W}, height=${H}"/>
 <script src="assets/gsap.min.js"></script><style>
@@ -226,6 +232,7 @@ ${CSS.replace(/"(Archivo Narrow|Permanent Marker|Playfair Display)"/g, '"CairoA"
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${DARK};}
 .serif,.t3d{font-family:"Num","Rk";font-weight:400;letter-spacing:0;direction:rtl;} .serif#n4,.serif#day{font-weight:900;}
 .tag{font-family:"CairoL","CairoA";font-weight:900;direction:rtl;line-height:1.5;padding:4px 24px;}
+img{image-rendering:auto;} .it .bk,.bk{display:flow-root;filter:none!important;} .it .bk img,.bk img{display:block;filter:none!important;}
 .news{font-family:"Rk";font-weight:400;font-size:27px;direction:rtl;line-height:1.5;}
 </style></head><body>${DEFS}
 <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}"><div id="stage" class="clip" data-start="0" data-duration="${DUR}" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion><div id="cam" style="position:absolute;inset:0;">${scenes.join('\n')}</div><div id="grain"></div><div id="vig"></div></div></div>
