@@ -12,7 +12,7 @@
  */
 
 export const FONTS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Archivo+Narrow:wght@700&family=Permanent+Marker&display=swap" />
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>`;
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>`;
 
 export const PALETTE = { paper: "#ECE4D4", cream: "#F4EFE6", ink: "#141210", red: "#D9352B", yellow: "#F2C230", blue: "#2F5BB7", dark: "#1F1D1B" };
 
