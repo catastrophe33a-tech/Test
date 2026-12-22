@@ -137,7 +137,7 @@ scene('s3', 11.2, 17.8, 'l', PAPER, `
   ${item('halfi', 235, 330, 800, photo('halfi', 800, 'halfi.png'))}
   <div style="position:absolute;left:0;right:0;top:1170px;height:900px;background:${DARK};clip-path:${torn(W, 900, 't', 26, 24)};"></div>
   <div class="serif" id="n4" style="position:absolute;left:50px;top:215px;font-size:420px;line-height:1;color:${RED};opacity:0;">4</div>${tagAt('t3a', 'قتلى', 90, 640, '', 70)}
-  ${title('ti3', 'أبو صالح الحلفي', 1105, 138)}${tagC('t3b', 'قيادي بارز بكتائب حزب الله', 1290, 'r', 54)}${tagC('t3c', '+ 3 إيرانيين', 1410, 'w', 62)}
+  ${title('ti3', 'أبو صالح الحلفي', 1080, 138)}${tagC('t3b', 'قيادي بارز بكتائب حزب الله', 1290, 'r', 54)}${tagC('t3c', '+ 3 إيرانيين', 1410, 'w', 62)}
   ${overlay(mk('r3m', 'M 210 1392 C 430 1380, 660 1388, 880 1376', 13))}${xs([[70, 880], [960, 300]])}`);
 slam('n4', 11.6); pop('t3a', 11.95, 5);
 T(`tl.fromTo("#r3w",{opacity:1,scale:.1},{opacity:1,scale:1,transformOrigin:"640px 760px",duration:.45,ease:sm("power3.out",.45),immediateRender:false},12.5);`);
@@ -162,7 +162,7 @@ scene('s5', 23.6, 29.0, 't', RED, `
       <div style="position:absolute;inset:-26px;border-radius:50%;background:${INK};"></div><div style="position:absolute;inset:-16px;border-radius:50%;background:${CREAM};"></div>
       <div style="position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;">${clip('eyec', 'eyeclip.jpg', 6, 6, 'left:-91px;top:-8px;width:960px;height:549px;')}</div>
     </div></div>
-  ${title('ti5', 'بس شنو السبب؟', 330, 165)}${tagC('t5', 'ليش بهذا التوقيت تحديداً؟', 1270, '', 66)}
+  ${title('ti5', has('../fonts/sa-ohoud.ttf') ? 'بس شنو<br/>السبب؟' : 'بس شنو السبب؟', has('../fonts/sa-ohoud.ttf') ? 185 : 330, has('../fonts/sa-ohoud.ttf') ? 205 : 165)}${tagC('t5', 'ليش بهذا التوقيت تحديداً؟', 1270, '', 66)}
   <div id="rw" style="position:absolute;inset:-80px;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 4px,transparent 4px 11px);"></div>
   <svg id="clk" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;opacity:0;"><g transform="translate(540 850)"><circle r="452" fill="${RED}"/><circle r="436" fill="${CREAM}"/><circle r="404" fill="none" stroke="${INK}" stroke-width="6"/>${Array.from({length: 60}, (_, i) => `<path d="M0 -396 V${i % 5 ? -378 : -340}" stroke="${INK}" stroke-width="${i % 5 ? 5 : 15}" transform="rotate(${i * 6})"/>`).join('')}<g id="hh"><path d="M-15 40 L-10 -215 L0 -240 L10 -215 L15 40Z" fill="${INK}"/></g><g id="mh"><path d="M-11 60 L-6 -310 L0 -335 L6 -310 L11 60Z" fill="${INK}"/></g><g id="sh"><path d="M-4 90 L-3 -350 L3 -350 L4 90Z" fill="${RED}"/></g><circle r="24" fill="${RED}"/></g></svg>
   <div class="serif" id="day" style="position:absolute;left:0;right:0;top:570px;text-align:center;font-size:560px;line-height:1;color:${RED};opacity:0;-webkit-text-stroke:30px ${CREAM};paint-order:stroke fill;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45));">21</div>
@@ -245,10 +245,11 @@ await bake(BAKE, process.argv.includes('--bake'));
 const face = (fam, file, range) => `@font-face{font-family:"${fam}";src:url(assets/fonts/${file}) format("woff2");font-weight:100 900;${range ? `unicode-range:${range};` : ''}}`;
 const html = `<!doctype html><html lang="ar" data-resolution="portrait"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${W}, height=${H}"/>
 <script src="assets/gsap.min.js"></script><style>
-${face('Num', 'playfair-display-latin-900-normal.woff2', 'U+0030-0039,U+002B')}${face('Rk', 'lalezar-arabic-400-normal.woff2')}${face('CairoA', 'cairo-arabic-900-normal.woff2')}${face('CairoL', 'cairo-latin-900-normal.woff2', 'U+0000-00FF,U+2013')}
+${face('Num', 'playfair-display-latin-900-normal.woff2', 'U+0030-0039,U+002B')}${face('Rk', 'lalezar-arabic-400-normal.woff2')}${existsSync(new URL('./assets/fonts/sa-ohoud.ttf', import.meta.url)) ? '@font-face{font-family:"Oh";src:url(assets/fonts/sa-ohoud.ttf);}' : ''}${face('CairoA', 'cairo-arabic-900-normal.woff2')}${face('CairoL', 'cairo-latin-900-normal.woff2', 'U+0000-00FF,U+2013')}
 ${CSS.replace(/"(Archivo Narrow|Permanent Marker|Playfair Display)"/g, '"CairoA"')}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${DARK};}
 .serif,.t3d{font-family:"Num","Rk";font-weight:400;letter-spacing:0;direction:rtl;} .serif#n4,.serif#day{font-weight:900;}
+#ti3,#ti5,#ti11{font-family:"Oh","Rk";word-spacing:.16em;white-space:nowrap;text-align:center;} #ti5{line-height:1.08;}
 .tag{font-family:"CairoL","CairoA";font-weight:900;direction:rtl;line-height:1.5;padding:4px 24px;}
 img{image-rendering:auto;} .it .bk,.bk{display:flow-root;filter:none!important;} .it .bk img,.bk img{display:block;filter:none!important;}
 .news{font-family:"Rk";font-weight:400;font-size:27px;direction:rtl;line-height:1.5;}
