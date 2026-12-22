@@ -105,7 +105,7 @@ const SHAPES = [
   (a, b) => `radial-gradient(circle at 0 0, ${a} 0 38%, transparent 39%), radial-gradient(circle at 100% 100%, ${a} 0 38%, transparent 39%), linear-gradient(${b}, ${b})`
 ];
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
-const artIndex = t => t.art != null ? t.art : hash(t.album || t.title);
+const artIndex = t => t.art != null ? t.art : hash(t.album && t.album !== 'Unknown album' ? t.album : t.title);
 const pairFor = t => PAIRS[artIndex(t) % PAIRS.length];
 const coverUrls = new Map(), tints = new Map();
 function art(t) {
@@ -269,13 +269,15 @@ function playFrom(list, i, from) {
   else { queue = source.slice(); qi = i; }
   load(byId(queue[qi]));
 }
+/* After a media error the element must be reloaded before it can play again. */
+function rewind() { if (audio.error) load(current, false); else { audio.currentTime = 0; syncTime(); } }
 function step(dir, auto) {
   if (!current) return;
-  if (auto && repeat === 'one') { audio.currentTime = 0; return play(); }
-  if (dir < 0 && (audio.currentTime > 3 || (qi === 0 && repeat !== 'all'))) { audio.currentTime = 0; return syncTime(); }
+  if (auto && repeat === 'one') { rewind(); return play(); }
+  if (dir < 0 && (audio.currentTime > 3 || (qi === 0 && repeat !== 'all'))) return rewind();
   let n = qi + dir;
   if (n >= queue.length) {
-    if (repeat !== 'all') { audio.pause(); audio.currentTime = 0; return syncTime(); }
+    if (repeat !== 'all') { audio.pause(); return rewind(); }
     if (shuffle) queue = shuffled(queue);
     n = 0;
   }
@@ -305,11 +307,17 @@ if ('mediaSession' in navigator) {
   const on = (n, f) => { try { navigator.mediaSession.setActionHandler(n, f); } catch (e) { /* action not supported */ } };
   on('play', toggle); on('pause', toggle); on('previoustrack', () => step(-1)); on('nexttrack', () => step(1));
 }
-audio.addEventListener('play', sync);
-audio.addEventListener('pause', sync);
+let wasPlaying = false; /* still true when 'error' fires, because 'pause' follows it */
+audio.addEventListener('play', () => { wasPlaying = true; sync(); });
+audio.addEventListener('pause', () => { wasPlaying = false; sync(); });
 audio.addEventListener('ended', () => step(1, true));
 ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => audio.addEventListener(e, syncTime));
-audio.addEventListener('error', () => { if (current && audio.error) { cantPlay(current.fileName || current.title); sync(); } });
+audio.addEventListener('error', () => {
+  if (!current || !audio.error) return;
+  /* Chromium can fail when seeking into the last moments of a FLAC file: treat that as the end of the song. */
+  if (audio.error.code === 2 && current.duration > 2 && current.duration - audio.currentTime < 2) return wasPlaying ? step(1, true) : rewind();
+  cantPlay(current.fileName || current.title); sync();
+});
 
 /* ---------- Demo synth: builds four looping layers, then arranges them into a WAV ---------- */
 function renderDemo(t) {
@@ -466,11 +474,30 @@ async function parseMp4(file) {
   }
   return out;
 }
+/* WAV: titles live in a LIST/INFO chunk or an embedded ID3 chunk. */
+async function parseWav(file) {
+  const out = {}; let o = 12;
+  while (o + 8 <= file.size) {
+    const h = await readBytes(file, o, o + 8), id = ascii(h, 0, 4), size = new DataView(h.buffer).getUint32(4, true);
+    if (/^id3 $/i.test(id)) Object.assign(out, parseId3(await readBytes(file, o + 8, o + 8 + size)));
+    else if (id === 'LIST') {
+      const b = await readBytes(file, o + 8, o + 8 + size), v = new DataView(b.buffer);
+      if (ascii(b, 0, 4) === 'INFO') for (let p = 4; p + 8 <= b.length;) {
+        const n = v.getUint32(p + 4, true), key = { INAM: 'title', IART: 'artist', IPRD: 'album' }[ascii(b, p, 4)], raw = b.subarray(p + 8, p + 8 + n);
+        if (key && !out[key]) { let val; try { val = new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch (e) { val = text(raw, 'windows-1252'); } out[key] = val.split('\0')[0].trim(); }
+        p += 8 + n + (n & 1);
+      }
+    }
+    o += 8 + size + (size & 1);
+  }
+  return out;
+}
 async function readTags(file) {
   try {
     const h = await readBytes(file, 0, 12);
     if (ascii(h, 0, 3) === 'ID3') return parseId3(await readBytes(file, 0, 10 + ((h[6] << 21) | (h[7] << 14) | (h[8] << 7) | h[9])));
     if (ascii(h, 0, 4) === 'fLaC') return await parseFlac(file);
+    if (ascii(h, 0, 4) === 'RIFF' && ascii(h, 8, 4) === 'WAVE') return await parseWav(file);
     if (ascii(h, 4, 4) === 'ftyp') return await parseMp4(file);
   } catch (e) { /* damaged tags: use the file name instead */ }
   return {};
@@ -489,25 +516,51 @@ function readDuration(file) {
 const baseName = n => n.replace(/\.[^.]+$/, '');
 const cantPlay = name => toast(`Can't play ${name}. This browser doesn't support the format.`, true);
 
+const nameKey = n => baseName(n).trim().toLowerCase();
+/* An .lrc matches a song by file name first, then "artist - title", then title. */
+function songForLrc(key) {
+  return tracks.find(t => t.fileName && nameKey(t.fileName) === key) ||
+    tracks.find(t => `${t.artist} - ${t.title}`.toLowerCase() === key) || tracks.find(t => t.title.toLowerCase() === key);
+}
+async function matchLyrics(lrc) {
+  const done = [], missed = [];
+  for (const [key, f] of lrc) {
+    const t = songForLrc(key);
+    if (t) { t.lyrics = await f.text(); done.push(t); } else missed.push(f.name);
+  }
+  if (done.length) {
+    if (done.includes(current)) renderLyrics();
+    toast(done.length === 1 ? `Lyrics added to ${done[0].title}` : `Lyrics added to ${songs(done.length)}`);
+    await saveTracks(done);
+  }
+  if (missed.length) toast(missed.length === 1 ? `No song matches ${missed[0]}` : `${missed.length} lyrics files don't match a song`, true);
+}
+
 async function addFiles(files) {
   files = [...files];
   const audioFiles = files.filter(f => AUDIO_EXT.test(f.name) || /^audio\//.test(f.type));
-  const lrc = new Map(files.filter(f => /\.lrc$/i.test(f.name)).map(f => [baseName(f.name).toLowerCase(), f]));
+  const pathOf = f => f.webkitRelativePath || f.folderPath || f.name;
+  audioFiles.sort((a, b) => pathOf(a).localeCompare(pathOf(b), undefined, { numeric: true, sensitivity: 'base' }));
+  const stamp = Date.now();
+  const lrc = new Map(files.filter(f => /\.lrc$/i.test(f.name)).map(f => [nameKey(f.name), f]));
+  const progress = audioFiles.length > 5 ? toast(`Adding ${songs(audioFiles.length)}…`, false, true) : null;
   const target = playlistOf(view), added = [], failed = []; let repeats = 0;
   for (const f of audioFiles) {
     const same = tracks.concat(added).find(t => t.fileName === f.name && t.file && t.file.size === f.size);
     if (same) { repeats++; continue; }
     try {
       const duration = await readDuration(f), tag = await readTags(f), name = baseName(f.name).replace(/^\d{1,3}[\s._-]+(?=\D)/, ''), dash = name.split(' - ');
-      const words = lrc.get(baseName(f.name).toLowerCase());
+      const words = lrc.get(nameKey(f.name));
+      if (words) lrc.delete(nameKey(f.name));
       added.push({
-        id: uid(), fileName: f.name, file: f, duration, added: Date.now(), liked: false,
+        id: uid(), fileName: f.name, file: f, duration, added: stamp - added.length, liked: false,
         title: tag.title || (dash.length > 1 ? dash.slice(1).join(' - ') : name) || f.name,
         artist: tag.artist || (dash.length > 1 ? dash[0] : 'Unknown artist'), album: tag.album || 'Unknown album',
         cover: tag.cover && tag.cover.size ? tag.cover : null, lyrics: words ? await words.text() : tag.lyrics || ''
       });
     } catch (e) { failed.push(f.name); }
   }
+  if (progress) progress.remove();
   if (added.length) {
     tracks = added.concat(tracks);
     if (target) { target.ids.push(...added.map(t => t.id)); saveMeta(); }
@@ -515,19 +568,28 @@ async function addFiles(files) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     await saveTracks(added);
   } else if (repeats) toast('Already in your library');
-  else if (!failed.length) toast('No songs found to add', true);
+  else if (!failed.length && !lrc.size) toast('No songs found to add', true);
+  if (lrc.size) await matchLyrics(lrc);
   failed.slice(0, 3).forEach(cantPlay);
 }
 
 /* Drag and drop, including folders */
 async function filesFrom(entry) {
-  if (entry.isFile) return new Promise(r => entry.file(f => r([f]), () => r([])));
+  if (entry.isFile) return new Promise(r => entry.file(f => r([Object.assign(f, { folderPath: entry.fullPath })]), () => r([])));
   const reader = entry.createReader(), out = [];
   for (;;) {
     const batch = await new Promise(r => reader.readEntries(r, () => r([])));
     if (!batch.length) return out;
     for (const e of batch) out.push(...await filesFrom(e));
   }
+}
+/* Chrome blocks the entry API above on file:// pages, so file system handles are tried first. */
+async function filesFromHandle(h, path = '') {
+  path += '/' + h.name;
+  if (h.kind === 'file') return [Object.assign(await h.getFile(), { folderPath: path })];
+  const out = [];
+  for await (const child of h.values()) out.push(...await filesFromHandle(child, path));
+  return out;
 }
 let dragDepth = 0;
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
@@ -539,8 +601,12 @@ addEventListener('drop', async e => {
   e.preventDefault(); dragDepth = 0; $('drop').hidden = true;
   const plain = [...e.dataTransfer.files], entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
   if (!entries.some(x => x.isDirectory)) return addFiles(plain);
-  const all = []; for (const x of entries) all.push(...await filesFrom(x));
-  addFiles(all);
+  /* Handles must be requested before the first await, while the drop data is still readable. */
+  const handles = [...e.dataTransfer.items].filter(i => i.kind === 'file' && i.getAsFileSystemHandle).map(i => i.getAsFileSystemHandle());
+  let all = [];
+  try { for (const h of await Promise.all(handles)) if (h) all.push(...await filesFromHandle(h)); } catch (err) { all = []; }
+  if (!all.length) for (const x of entries) all.push(...await filesFrom(x));
+  if (all.length) addFiles(all); else toast("Can't read that folder. Use Add music, then Choose folder.", true);
 });
 
 /* ---------- Library actions ---------- */
@@ -637,9 +703,10 @@ function ask({ title, text: msg = '', ok, input }) {
   return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'ok' && (hasInput ? field.value.trim() : true)), { once: true }));
 }
 $('dlgCancel').onclick = () => $('dialog').close('');
-function toast(msg, bad) {
+function toast(msg, bad, sticky) {
   const t = document.createElement('div'); t.className = 'toast' + (bad ? ' error' : ''); t.textContent = msg;
-  $('toasts').append(t); setTimeout(() => t.remove(), bad ? 7000 : 3500);
+  $('toasts').append(t); if (!sticky) setTimeout(() => t.remove(), bad ? 7000 : 3500);
+  return t;
 }
 
 /* ---------- Lyrics ---------- */
