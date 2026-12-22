@@ -1,5 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Composition, Easing, Img, interpolate, registerRoot, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Reel} from './Reel';
+import {total} from './reel-data.mjs';
 import {Piece, scene} from './scene';
 
 const FPS = 30;
@@ -56,5 +58,8 @@ const Collage: React.FC = () => (
 );
 
 registerRoot(() => (
-  <Composition id="Collage" component={Collage} width={1080} height={1920} fps={FPS} durationInFrames={scene.seconds * FPS} />
+  <>
+    <Composition id="Collage" component={Collage} width={1080} height={1920} fps={FPS} durationInFrames={scene.seconds * FPS} />
+    <Composition id="Reel" component={Reel} width={1080} height={1920} fps={FPS} durationInFrames={Math.ceil(total * FPS)} />
+  </>
 ));
