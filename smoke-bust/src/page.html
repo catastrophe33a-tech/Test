@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smoke portrait in 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#1c120d;overflow:hidden;font:16px/1.4 system-ui,sans-serif;color:#f3e4d3}
+canvas{display:block;touch-action:none}
+#wait{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .5s;pointer-events:none}
+#bar{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+button{font:inherit;color:inherit;background:#2b1c14e6;border:1px solid #8a6a4c;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{background:#432c1f}button:focus-visible{outline:2px solid #ffd0a0;outline-offset:2px}
+button[aria-pressed=true]{background:#e8bd8a;color:#24160e;border-color:#e8bd8a}
+</style>
+<div id="wait" role="status">Building the 3D portrait…</div>
+<div id="bar"><button id="smoke" aria-pressed="true">Smoke</button><button id="spin" aria-pressed="false">Turn around</button><button id="front">Photo view</button></div>
+<script>/*BUNDLE*/</script>
+</html>
