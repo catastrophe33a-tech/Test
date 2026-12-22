@@ -31,3 +31,5 @@ fire.jpg: footage of the burning vehicle, from a clip published by Ajial (ajial.
 Al Jazeera also published a vehicle fire at Batha on the Baghdad-Basra road, and its first report counted 2 Iranians among the 4 dead.
 mq9.jpg and type.jpg are optional: build.mjs adds those shots only when the files exist.
 All converted to black and white and cropped. Map: Natural Earth, public domain.
+
+Fonts: Lalezar, Cairo and Playfair Display are open licensed (OFL). sa-ohoud (three titles) was supplied by the user; its file carries no licence text.
