@@ -108,7 +108,7 @@ const SHAPES = [
   (a, b) => `radial-gradient(circle at 0 0, ${a} 0 38%, transparent 39%), radial-gradient(circle at 100% 100%, ${a} 0 38%, transparent 39%), linear-gradient(${b}, ${b})`
 ];
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
-const artIndex = t => t.art != null ? t.art : hash(t.album && t.album !== 'Unknown album' ? t.album : t.title);
+const artIndex = t => t.art != null ? t.art : hash(t.album && !t.youtube && t.album !== 'Unknown album' ? t.album : t.title);
 const pairFor = t => PAIRS[artIndex(t) % PAIRS.length];
 const coverUrls = new Map(), tints = new Map();
 function art(t) {
@@ -248,7 +248,63 @@ function syncTime() {
 }
 
 /* ---------- Playback ---------- */
-const audio = $('audio');
+const el = $('audio');
+/* YouTube songs play in YouTube's embedded player. `audio` below hides which of the two is in use. */
+const yt = { on: false, player: null, ready: false, paused: true, ended: false, id: '', want: false, nudge: 0 };
+function ytApi() {
+  if (!yt.api) yt.api = new Promise((resolve, reject) => {
+    if (window.YT && YT.Player) return resolve();
+    window.onYouTubeIframeAPIReady = resolve;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { yt.api = null; reject(); }; document.head.append(s);
+  });
+  return yt.api;
+}
+function ytShow(on) { yt.on = on; $('yt').hidden = !on; document.body.classList.toggle('has-yt', on); }
+async function ytLoad(id, autoplay) {
+  Object.assign(yt, { id, want: autoplay, paused: true, ended: false }); ytShow(true); clearTimeout(yt.nudge);
+  if (autoplay) yt.nudge = setTimeout(() => { if (yt.on && yt.id === id && yt.want && yt.paused) toast('Tap the video to start it'); }, 5000);
+  if (yt.ready) return autoplay ? yt.player.loadVideoById(id) : yt.player.cueVideoById(id);
+  if (yt.player) return;
+  try { await ytApi(); } catch (e) { if (yt.on) toast("Can't reach YouTube. Check your connection and try again.", true); return; }
+  if (yt.player || !yt.on) return;
+  const first = yt.id;
+  yt.player = new YT.Player('ytPlayer', {
+    width: '100%', height: '100%', videoId: first, playerVars: { autoplay: yt.want ? 1 : 0, playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => {
+        yt.ready = true; applyVolume();
+        if (!yt.on) yt.player.stopVideo();
+        else if (yt.id !== first) yt.want ? yt.player.loadVideoById(yt.id) : yt.player.cueVideoById(yt.id);
+        else if (yt.want) yt.player.playVideo();
+      },
+      onStateChange: e => {
+        if (!yt.on) return;
+        if (e.data === 1) Object.assign(yt, { paused: false, ended: false });
+        else if (e.data === 0) { Object.assign(yt, { paused: true, ended: true }); sync(); return step(1, true); }
+        else if (e.data === 2) Object.assign(yt, { paused: true, want: false });
+        else return;
+        sync(); syncTime();
+      },
+      onError: e => {
+        if (!yt.on || !current) return;
+        yt.want = false; clearTimeout(yt.nudge);
+        toast(e.data === 153 ? 'YouTube songs only play when the site is online.' : `YouTube can't play ${current.title} here.`, true);
+        if (e.data !== 153 && qi < queue.length - 1) step(1, true); else sync();
+      }
+    }
+  });
+}
+setInterval(() => { if (yt.on && !yt.paused) syncTime(); }, 250);
+const audio = {
+  get paused() { return yt.on ? yt.paused : el.paused; },
+  get duration() { return yt.on ? (yt.ready && yt.player.getDuration && yt.player.getDuration()) || (current && current.duration) || 0 : el.duration; },
+  get currentTime() { return yt.on ? (yt.ready && !yt.ended && yt.player.getCurrentTime && yt.player.getCurrentTime()) || 0 : el.currentTime; },
+  set currentTime(s) { if (!yt.on) el.currentTime = s; else if (yt.ready) yt.player.seekTo(s, true); },
+  get error() { return yt.on ? null : el.error; },
+  pause() { if (!yt.on) return el.pause(); yt.want = false; if (yt.ready) yt.player.pauseVideo(); },
+  play() { if (!yt.on) return el.play(); yt.want = true; if (yt.ready) yt.player.playVideo(); else ytLoad(yt.id, true); return Promise.resolve(); }
+};
 let ctx = null, analyser = null, gain = null, srcUrl = null;
 function initAudio() {
   if (!ctx) {
@@ -256,7 +312,7 @@ function initAudio() {
     if (!AC) return;
     ctx = new AC(); analyser = ctx.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.82; analyser.minDecibels = -85; analyser.maxDecibels = -14;
     gain = ctx.createGain();
-    ctx.createMediaElementSource(audio).connect(analyser); analyser.connect(gain); gain.connect(ctx.destination);
+    ctx.createMediaElementSource(el).connect(analyser); analyser.connect(gain); gain.connect(ctx.destination);
     applyVolume();
   }
   if (ctx.state !== 'running') ctx.resume();
@@ -264,17 +320,24 @@ function initAudio() {
 /* Volume sits after the analyser, so the visualizer still moves when the sound is low. */
 function applyVolume() {
   const v = muted ? 0 : volume * volume;
-  if (gain) { audio.volume = 1; gain.gain.setTargetAtTime(v, ctx.currentTime, 0.015); } else audio.volume = v;
+  if (gain) { el.volume = 1; gain.gain.setTargetAtTime(v, ctx.currentTime, 0.015); } else el.volume = v;
+  if (yt.ready) { yt.player.setVolume(volume * 100); muted ? yt.player.mute() : yt.player.unMute(); }
 }
 function load(t, autoplay = true) {
   current = t;
   if (srcUrl) URL.revokeObjectURL(srcUrl);
+  srcUrl = null;
+  if (t.youtube) {
+    el.pause(); el.removeAttribute('src'); el.load(); ytLoad(t.youtube, autoplay);
+    mediaInfo(null); renderLyrics(); sync(); syncTime(); applyTint(); return;
+  }
+  if (yt.on) { audio.pause(); ytShow(false); }
   srcUrl = t.url ? null : URL.createObjectURL(t.file || renderDemo(t));
-  audio.src = t.url || srcUrl;
+  el.src = t.url || srcUrl;
   if (autoplay) play();
   mediaInfo(t); renderLyrics(); sync(); syncTime(); applyTint();
 }
-function play() { initAudio(); audio.play().catch(e => { if (e.name !== 'AbortError' && e.name !== 'NotSupportedError') sync(); }); }
+function play() { if (!yt.on) initAudio(); audio.play().catch(e => { if (e.name !== 'AbortError' && e.name !== 'NotSupportedError') sync(); }); }
 function toggle() {
   if (!current) { const l = visibleTracks(); return playFrom(l.length ? l : tracks, 0, l.length ? view : 'all'); }
   audio.paused ? play() : audio.pause();
@@ -287,7 +350,7 @@ function playFrom(list, i, from) {
   load(byId(queue[qi]));
 }
 /* After a media error the element must be reloaded before it can play again. */
-function rewind() { if (audio.error) load(current, false); else { audio.currentTime = 0; syncTime(); } }
+function rewind() { if (yt.on && yt.ended) { yt.ended = false; yt.player.cueVideoById(yt.id); syncTime(); } else if (audio.error) load(current, false); else { audio.currentTime = 0; syncTime(); } }
 function step(dir, auto) {
   if (!current) return;
   if (auto && repeat === 'one') { rewind(); return play(); }
@@ -302,8 +365,8 @@ function step(dir, auto) {
   qi = n; load(byId(queue[qi]), auto || !audio.paused);
 }
 function stop() {
-  audio.pause(); current = null; queue = source = []; qi = -1; context = null;
-  audio.removeAttribute('src'); audio.load(); mediaInfo(null); renderLyrics(); sync(); syncTime(); applyTint(); setExpanded(false);
+  audio.pause(); if (yt.on) ytShow(false); current = null; queue = source = []; qi = -1; context = null;
+  el.removeAttribute('src'); el.load(); mediaInfo(null); renderLyrics(); sync(); syncTime(); applyTint(); setExpanded(false);
 }
 function toggleShuffle() {
   shuffle = !shuffle;
@@ -325,11 +388,11 @@ if ('mediaSession' in navigator) {
   on('play', toggle); on('pause', toggle); on('previoustrack', () => step(-1)); on('nexttrack', () => step(1));
 }
 let wasPlaying = false; /* still true when 'error' fires, because 'pause' follows it */
-audio.addEventListener('play', () => { wasPlaying = true; sync(); });
-audio.addEventListener('pause', () => { wasPlaying = false; sync(); });
-audio.addEventListener('ended', () => step(1, true));
-['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => audio.addEventListener(e, syncTime));
-audio.addEventListener('error', () => {
+el.addEventListener('play', () => { wasPlaying = true; sync(); });
+el.addEventListener('pause', () => { wasPlaying = false; sync(); });
+el.addEventListener('ended', () => step(1, true));
+['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => el.addEventListener(e, syncTime));
+el.addEventListener('error', () => {
   if (!current || !audio.error) return;
   /* Chromium can fail when seeking into the last moments of a FLAC file: treat that as the end of the song. */
   if (audio.error.code === 2 && current.duration > 2 && current.duration - audio.currentTime < 2) return wasPlaying ? step(1, true) : rewind();
@@ -696,7 +759,7 @@ function trackMenu(anchor, t) {
     [t.liked ? 'Unlike' : 'Like', () => toggleLike(t)]
   ];
   if (p) items.push(['Remove from playlist', () => { p.ids = p.ids.filter(id => id !== t.id); saveMeta(); renderSidebar(); renderView(); $('main').focus(); }]);
-  if (!t.url) items.push(['Remove from library', () => removeTracks([t.id])]);
+  if (!t.pub) items.push(['Remove from library', () => removeTracks([t.id])]);
   openMenu(anchor, items);
 }
 function headMenu() {
@@ -829,7 +892,7 @@ function draw(now) {
     for (let k = lo + 1; k < b; k++) m = Math.max(m, freq[k]);
     return m / 255;
   };
-  if (reduced.matches) {
+  if (reduced.matches || yt.on) { /* YouTube's sound can't be analysed, so draw the calm wave */
     g2.strokeStyle = grad; g2.lineWidth = 4; g2.beginPath();
     for (let x = 0; x <= W; x += 8) g2.lineTo(x, H / 2 + Math.sin(x / W * 6 + (audio.paused ? 0 : now / 2500)) * H * 0.08);
     g2.stroke();
@@ -948,10 +1011,10 @@ async function loadPublic() {
   try { const r = await fetch('songs.json', { cache: 'no-cache' }); if (!r.ok) return; list = await r.json(); } catch (e) { return; }
   if (!Array.isArray(list) || !list.length) return;
   const now = Date.now(), pub = list.map((s, i) => {
-    const id = 'pub-' + s.file, old = byId(id) || {};
-    return Object.assign({ liked: false, duration: 0, added: now - i }, old, s, { id, coverUrl: s.coverUrl || '', fileName: s.file });
+    const id = 'pub-' + (s.youtube || s.file), old = byId(id) || {};
+    return Object.assign({ liked: false, duration: 0, added: now - i }, old, s, { id, pub: true, coverUrl: s.coverUrl || '', fileName: s.file || '' });
   });
-  const keep = new Set(pub.map(t => t.id)), gone = tracks.filter(t => t.demo || (t.url && !keep.has(t.id))).map(t => t.id), lost = new Set(gone);
+  const keep = new Set(pub.map(t => t.id)), gone = tracks.filter(t => t.demo || (t.pub && !keep.has(t.id))).map(t => t.id), lost = new Set(gone);
   tracks = pub.concat(tracks.filter(t => !lost.has(t.id) && !keep.has(t.id)));
   playlists = playlists.filter(p => !p.ids.length || p.ids.some(id => !lost.has(id)));
   playlists.forEach(p => { p.ids = p.ids.filter(id => !lost.has(id)); });
@@ -959,7 +1022,7 @@ async function loadPublic() {
   return pub;
 }
 async function fillDurations(list) {
-  for (const t of list) if (!t.duration) {
+  for (const t of list) if (t.url && !t.duration) {
     await new Promise(done => {
       const a = new Audio(); a.preload = 'metadata';
       a.onloadedmetadata = () => { if (isFinite(a.duration)) t.duration = a.duration; done(); };
@@ -984,6 +1047,6 @@ async function fillDurations(list) {
   applyVolume();
   view = playlistOf('pl-late') ? 'pl-late' : 'all';
   renderSidebar(); renderView(); renderLyrics(); syncTime();
-  if (pub) fillDurations(pub);
+  if (pub) { if (pub.some(t => t.youtube)) ytApi().catch(() => {}); fillDurations(pub); }
 })();
 })();

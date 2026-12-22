@@ -30,6 +30,9 @@ const { readTags, AUDIO_EXT } = new Function(app.slice(from, to) + '\nreturn { r
     }
     list.push(song);
   }
+  /* youtube.json: songs that play through YouTube's own player. */
+  if (fs.existsSync(at('youtube.json'))) for (const y of JSON.parse(fs.readFileSync(at('youtube.json'), 'utf8')))
+    list.push({ youtube: y.id, title: y.title, artist: y.artist, album: 'YouTube', duration: y.duration || 0, lyrics: '' });
   fs.writeFileSync(at('songs.json'), JSON.stringify(list, null, 1));
   console.log(`Listed ${list.length} public songs`);
 })().catch(e => { console.error(e); process.exit(1); });

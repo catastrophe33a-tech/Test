@@ -201,6 +201,12 @@ input[type=range]:hover::-moz-range-thumb, input[type=range]:focus-visible::-moz
 .seg button { height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed=true] { background: var(--saffron); color: var(--on-saffron); }
 
+/* YouTube player: docked above the bar and never covered, as YouTube requires */
+.yt { position: fixed; z-index: 7; right: 8px; bottom: calc(var(--bar-h) + 8px); width: 344px; height: 200px; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
+.yt iframe, .yt > div { display: block; width: 100%; height: 100%; border: 0; }
+.has-yt .main { padding-bottom: 216px; } .has-yt .lyrics-body { padding-bottom: 240px; margin-bottom: 0; }
+.has-yt .viz-info { right: 376px; }
+
 /* Overlays */
 .full-head, .expand, .tab-playlists { display: none; }
 .scrim { position: fixed; inset: 0; z-index: 29; }
@@ -288,6 +294,12 @@ dialog input { width: 100%; height: 44px; margin-top: 16px; padding: 0 14px; bor
   .expanded .extras { justify-content: flex-start; flex: none; }
   .expanded #mute { margin-left: auto; } .expanded #volume { flex: 0 1 140px; margin: 0; height: 44px; }
 
+  /* YouTube video: full width over the mini player, or in place of the cover */
+  .yt { left: 0; right: 0; bottom: calc(var(--bar-h) + var(--tab-h)); width: auto; height: max(200px, min(56.25vw, 34dvh)); border-radius: 0; }
+  .has-yt .main { padding-bottom: max(200px, min(56.25vw, 34dvh)); } .has-yt .viz-info { right: 32px; bottom: calc(max(200px, min(56.25vw, 34dvh)) + 16px); }
+  .has-yt:has(.expanded) .yt { z-index: 21; top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: 24px; border-radius: 12px; }
+  .has-yt .expanded .now-cover { visibility: hidden; }
+
   /* Menus slide up as sheets */
   .scrim { background: rgb(0 0 0 / .55); animation: fade .2s ease-out; }
   .menu { left: 0 !important; right: 0; top: auto !important; bottom: 0; max-width: none; max-height: 70dvh; border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); animation: rise .25s var(--ease); }
@@ -300,6 +312,7 @@ dialog input { width: 100%; height: 44px; margin-top: 16px; padding: 0 14px; bor
   .expanded .full-head { grid-area: head; } .expanded .transport { grid-area: transport; justify-content: center; } .expanded .extras { grid-area: extras; }
   .expanded .now { grid-area: now; gap: 10px; }
   .expanded .now-cover { width: clamp(90px, 100dvh - 180px, 220px); }
+  .has-yt:has(.expanded) .yt { top: 48px; right: auto; width: max(200px, (100vw - 76px) / 2.3); height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
