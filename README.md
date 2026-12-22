@@ -22,6 +22,7 @@ A simple web-based document archive system built with Node.js and Express.
 - public/: Frontend files.
 - data/: Archive records storage.
 - uploads/: Uploaded documents.
+- collage-card/: Interactive greeting card, a separate static page (open `index.html`).
 
 ## Run Locally
 1. Install Node.js.

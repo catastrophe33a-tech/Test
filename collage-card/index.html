@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بطاقة معايدة</title>
+<meta name="claude:search" content="بطاقة معايدة تفاعلية لشخص واحد من ورق مقصوص: دولاب هوا يمثّل السنة. يلفّ الدولاب بإصبعه، وكل حركة شهر يصعد بيها راكب، وبالنهاية توصل مقصورته للقمة وتنلصق كل عام وأنت بخير مع الرسالة. Interactive Arabic paper-collage greeting card for one person: turn the Ferris wheel through twelve months to reveal the greeting.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Rakkas&display=swap">
+<link rel="stylesheet" href="card.css">
+</head>
+<body>
+<main class="card" id="card">
+  <div class="field" id="field" aria-hidden="true"></div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <h1 class="sr">كل عام وأنت بخير</h1>
+  <div class="words" id="words" aria-hidden="true"></div>
+
+  <div class="turn" id="turn" role="slider" tabindex="0" aria-label="دولاب السنة، كل حركة شهر" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"></div>
+  <button class="btn big spin" id="spin" type="button" hidden>يلّا لفّة</button>
+
+  <section class="note" id="note" aria-label="الرسالة" hidden>
+    <span class="stamp" id="stamp" aria-hidden="true"></span>
+    <p class="note-msg" id="noteMsg"></p>
+    <div class="note-end">
+      <p class="note-from" id="noteFrom"></p>
+      <button class="btn" id="again" type="button">لفّة ثانية</button>
+    </div>
+  </section>
+
+  <button class="btn icon mute" id="mute" type="button" aria-pressed="true" aria-label="الصوت">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.6 6q5 6 0 12"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<noscript><p class="nojs">البطاقة تحتاج JavaScript حتى تلفّ الدولاب. كل عام وأنت بخير.</p></noscript>
+<script src="pieces.js"></script>
+<script src="card.js"></script>
+</body>
+</html>

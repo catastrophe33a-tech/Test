@@ -1,0 +1,58 @@
+/* UI layer from DESIGN.md: 1px black line, square corners, hard shadow, pasted strips. The collage itself is drawn in card.js. */
+:root {
+  --paper: #FFFEF6;
+  --ink: #000;
+  --focus: #98C5D3;
+  --display: "Rakkas", "Noto Naskh Arabic", serif;
+  --text: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: #15120F; color: var(--ink); font: 500 1.0625rem/1.6 var(--text); overflow: hidden; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nojs { position: fixed; inset: auto 1rem 1rem; padding: 1rem; background: var(--paper); border: 1px solid; }
+
+.card { position: relative; height: 100%; min-height: 300px; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.field, .field i, .stage, .words, .turn { position: absolute; inset: 0; }
+.field { z-index: 0; overflow: hidden; }
+.field i { will-change: transform; }
+.stage { z-index: 1; }
+.words { z-index: 3; pointer-events: none; }
+.p { position: absolute; left: 0; top: 0; will-change: transform; }
+.tub { z-index: 7; }
+.sign { z-index: 8; }
+
+.hub { position: absolute; left: 0; top: 0; display: grid; place-items: center; text-align: center; font-family: var(--display); line-height: 1.02; }
+.hub canvas { position: absolute; }
+.hub b { position: relative; font-weight: 400; }
+
+.turn { z-index: 4; cursor: grab; touch-action: none; outline: 0; -webkit-tap-highlight-color: transparent; }
+.turn:active { cursor: grabbing; }
+.turn::before { content: ""; position: absolute; left: var(--fx); top: var(--fy); width: var(--fd); height: var(--fd); translate: -50% -50%; border-radius: 50%; }
+.turn:focus-visible::before { box-shadow: 0 0 0 4px var(--focus), 0 0 0 5px #000; }
+
+/* buttons */
+.btn { display: inline-grid; place-items: center; min-height: 44px; padding: .4rem .9rem .3rem; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 400 1.25rem/1.1 var(--display); box-shadow: 2px 2px 0 0 #fff, 3px 3px 0 0 var(--ink); cursor: pointer; transition: transform .1s ease-out, box-shadow .1s ease-out; touch-action: manipulation; }
+.btn.big { min-height: 52px; font-size: 1.5rem; padding-inline: 1.25rem; box-shadow: 2px 4px 0 0 #fff, 4px 6px 0 0 var(--ink); }
+@media (max-height: 430px) { .btn.big { min-height: 44px; font-size: 1.3rem; } }
+.btn.icon { width: 44px; padding: 0; }
+.btn svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; }
+@media (hover: hover) { .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 #fff, 4px 4px 0 0 var(--ink); } }
+.btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 0 #fff, 1px 1px 0 0 var(--ink); }
+.btn:focus-visible { outline: 0; box-shadow: 0 0 0 4px var(--focus), 0 0 0 5px var(--ink); transition: box-shadow .1s ease-out; }
+.mute { position: absolute; z-index: 6; left: 12px; top: 12px; }
+.mute .off, .mute[aria-pressed="false"] .on { display: none; }
+.mute[aria-pressed="false"] .off { display: inline; }
+
+.spin { position: absolute; z-index: 5; left: var(--sx); top: var(--sy); translate: -50% -50%; white-space: nowrap; }
+
+.note { position: absolute; z-index: 5; left: var(--nx); width: var(--nw); bottom: var(--nb); padding: .9rem 1.1rem 1.05rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); rotate: -.8deg; user-select: text; -webkit-user-select: text; }
+.note-msg { font-size: var(--nf, 1.125rem); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+.note-from { font: 400 1.5rem/1.3 var(--display); }
+.note-from:empty { display: none; }
+.note-end { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .6rem; }
+/* the sticker hangs over the corner and the message runs around it */
+.stamp { float: left; position: relative; margin: -2.9rem .7rem 0 -1.6rem; rotate: -13deg; shape-outside: circle(52%); }
+.stamp canvas { display: block; }
