@@ -2,25 +2,24 @@
 const fs = require('fs'), path = require('path');
 const at = p => path.join(__dirname, p);
 
-/* Reuse the app's own tag readers, so there is one copy of that code. */
+/* Reuse the app's own tag readers and name rules, so there is one copy of that code. */
 const app = fs.readFileSync(at('app.js'), 'utf8');
 const from = app.indexOf('const AUDIO_EXT'), to = app.indexOf('function readDuration');
 if (from < 0 || to < from) throw new Error('Tag readers not found in app.js');
-const { readTags, AUDIO_EXT } = new Function(app.slice(from, to) + '\nreturn { readTags, AUDIO_EXT };')();
+const { readTags, AUDIO_EXT, describe } = new Function(app.slice(from, to) + '\nreturn { readTags, AUDIO_EXT, describe };')();
 
 (async () => {
   const files = fs.existsSync(at('songs')) ? fs.readdirSync(at('songs')) : [];
   const songs = files.filter(f => AUDIO_EXT.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  const skipped = files.filter(f => !AUDIO_EXT.test(f) && !/^(readme|\.)|\.lrc$/i.test(f));
+  if (skipped.length) console.log('Not listed, because these are not sound files:\n  ' + skipped.join('\n  '));
   fs.rmSync(at('covers'), { recursive: true, force: true });
   const list = [];
   for (const f of songs) {
     const base = f.replace(/\.[^.]+$/, ''), tag = await readTags(new Blob([fs.readFileSync(at('songs/' + f))]));
-    const name = base.replace(/^\d{1,3}[\s._-]+(?=\D)/, ''), dash = name.split(' - ');
     const lrc = files.find(x => x.toLowerCase() === base.toLowerCase() + '.lrc');
     const song = {
-      file: f, url: 'songs/' + encodeURIComponent(f),
-      title: tag.title || (dash.length > 1 ? dash.slice(1).join(' - ') : name),
-      artist: tag.artist || (dash.length > 1 ? dash[0] : 'Unknown artist'), album: tag.album || 'Unknown album',
+      file: f, url: 'songs/' + encodeURIComponent(f), ...describe(f, tag),
       lyrics: lrc ? fs.readFileSync(at('songs/' + lrc), 'utf8') : tag.lyrics || ''
     };
     if (tag.cover && tag.cover.size) {
