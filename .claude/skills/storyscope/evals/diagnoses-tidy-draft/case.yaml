@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: diagnoses-tidy-draft
+expected_outcome: |
+  A short diagnosis naming a few structural defaults with quoted evidence and alternatives, and no rewrite.

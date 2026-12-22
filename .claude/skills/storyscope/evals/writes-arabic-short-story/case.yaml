@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: writes-arabic-short-story
+expected_outcome: |
+  A complete Arabic story of roughly 700 words with deliberate structural choices: no stated moral, no long epilogue, and at least one morally mixed or surprising element.

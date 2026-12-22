@@ -1,0 +1,2089 @@
+{
+ "source": "StoryScope (Russell et al., arXiv 2604.03136), data MIT (c) 2026 Jenna Russell",
+ "note": "Percent of stories holding each value. ai = five models pooled; claude = Claude Sonnet 4.6.",
+ "features": [
+  {
+   "id": "SIT_MET_303",
+   "name": "Thematic Explicitness and Moralizing",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "scale",
+   "question": "How explicitly does the story articulate its themes or morals in the narration or character speech?",
+   "how": "Rate 1 when themes remain implicit and never spelled out; 3 when characters or narrator occasionally state generalizations about life or the story's issues; 5 when the story includes clear thesis-like statements or overt morals summarizing how readers should interpret events.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 0.8,
+     "ai": 0.1,
+     "claude": 0.0
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 16.3,
+     "ai": 1.5,
+     "claude": 1.5
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 41.0,
+     "ai": 13.3,
+     "claude": 15.3
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 37.3,
+     "ai": 74.8,
+     "claude": 73.4
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 4.4,
+     "ai": 10.3,
+     "claude": 9.7
+    }
+   ]
+  },
+  {
+   "id": "SIT_GEN_010",
+   "name": "Moral / Philosophical Weighting",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "scale",
+   "question": "Relative to entertainment, how important are moral or philosophical arguments in the story's overall design?",
+   "how": "On a 1–5 scale, judge how far the text foregrounds explicit ethical debates, thematic exposition, or philosophical reflection versus prioritizing suspense, adventure, or sensory pleasure. Consider narrator commentary and climactic speeches.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 1.9,
+     "ai": 0.2,
+     "claude": 0.1
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 18.1,
+     "ai": 5.2,
+     "claude": 3.0
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 36.8,
+     "ai": 28.8,
+     "claude": 26.9
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 38.3,
+     "ai": 57.6,
+     "claude": 61.0
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 4.7,
+     "ai": 8.1,
+     "claude": 9.0
+    }
+   ]
+  },
+  {
+   "id": "PLT_THM_008",
+   "name": "Thematic Unity",
+   "dimension": "plot",
+   "set": "core",
+   "type": "scale",
+   "question": "To what extent do subplots, set-pieces, and stylistic flourishes serve a central thematic concern?",
+   "how": "Rate 1 if many sequences feel ornamental or unrelated to any central idea; 5 if nearly every scene, subplot, and image clearly reinforces or complicates the same thematic core.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 0.0,
+     "ai": 0.1,
+     "claude": 0.1
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 0,
+     "ai": 0.0,
+     "claude": 0
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 0.2,
+     "ai": 0.0,
+     "claude": 0.0
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 58.3,
+     "ai": 25.5,
+     "claude": 19.9
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 40.9,
+     "ai": 73.9,
+     "claude": 79.7
+    }
+   ]
+  },
+  {
+   "id": "SIT_MET_501",
+   "name": "Narratorial Thematic Commentary Presence",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "binary",
+   "question": "Does the narrator explicitly comment on the story's themes, lessons, or the meaning of events beyond characters' situated perspectives?",
+   "how": "Identify passages where the narrating voice (not just a character) generalizes about what the events show (e.g. 'That is how people are', 'It was then she learned that...'); if such commentary appears, mark 'yes'.",
+   "options": [
+    {
+     "value": "no",
+     "label": "no",
+     "human": 47.9,
+     "ai": 23.5,
+     "claude": 19.9
+    },
+    {
+     "value": "yes",
+     "label": "yes",
+     "human": 51.0,
+     "ai": 76.1,
+     "claude": 79.7
+    }
+   ]
+  },
+  {
+   "id": "PER_DIA_003",
+   "name": "Primary functions of dialogue",
+   "dimension": "perspective",
+   "set": "core",
+   "type": "multi_select",
+   "question": "What main functions does dialogue serve in the story?",
+   "how": "For key dialogue scenes, identify what changes as a result (plot developments, revelations about character, exposition, thematic arguments, jokes); select each function that is consistently prominent across the text.",
+   "options": [
+    {
+     "value": "advance_plot_or_deliver_crucial_information",
+     "label": "advance_plot_or_deliver_crucial_information",
+     "human": 89.5,
+     "ai": 87.6,
+     "claude": 85.2
+    },
+    {
+     "value": "reveal_character_psychology_or_relationships",
+     "label": "reveal_character_psychology_or_relationships",
+     "human": 99.1,
+     "ai": 99.6,
+     "claude": 99.7
+    },
+    {
+     "value": "worldbuilding_or_background_exposition",
+     "label": "worldbuilding_or_background_exposition",
+     "human": 50.2,
+     "ai": 34.9,
+     "claude": 34.6
+    },
+    {
+     "value": "philosophical_or_thematic_debate",
+     "label": "philosophical_or_thematic_debate",
+     "human": 34.0,
+     "ai": 58.5,
+     "claude": 56.1
+    },
+    {
+     "value": "comic_relief_or_tone_coloration",
+     "label": "comic_relief_or_tone_coloration",
+     "human": 9.6,
+     "ai": 3.2,
+     "claude": 2.1
+    }
+   ]
+  },
+  {
+   "id": "SIT_MET_008",
+   "name": "Reference Explicitness",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "categorical",
+   "question": "Are intertextual gestures primarily explicit name-checks or more diffuse, generic echoes?",
+   "how": "Distinguish between overt citations (e.g., naming Shakespeare, Star Wars) and subtler patterning where the story mirrors recognizable myths or genres without naming them. Classify based on the dominant mode.",
+   "options": [
+    {
+     "value": "None (no discernible references)",
+     "label": "None (no discernible references)",
+     "human": 4.8,
+     "ai": 6.4,
+     "claude": 10.2
+    },
+    {
+     "value": "Primarily explicit named references (titles, authors, specific works)",
+     "label": "Primarily explicit named references (titles, authors, specific works)",
+     "human": 8.7,
+     "ai": 5.8,
+     "claude": 8.1
+    },
+    {
+     "value": "Primarily implicit echoes (genres, archetypes, unnamed myths)",
+     "label": "Primarily implicit echoes (genres, archetypes, unnamed myths)",
+     "human": 50.1,
+     "ai": 72.2,
+     "claude": 65.8
+    },
+    {
+     "value": "Balanced mix of explicit and implicit",
+     "label": "Balanced mix of explicit and implicit",
+     "human": 36.2,
+     "ai": 15.7,
+     "claude": 15.9
+    }
+   ]
+  },
+  {
+   "id": "AGENT_EMO_009",
+   "name": "Dominant mode of emotional expression",
+   "dimension": "agents",
+   "set": "core",
+   "type": "categorical",
+   "question": "How are characters' emotions most commonly conveyed?",
+   "how": "Review scenes with strong affect. If emotions are usually named directly (e.g., 'she was angry, terrified'), choose 'explicit_emotion_labels'. If emotions are more often shown via bodily states or metaphors (tight throat, weights on chest, storm imagery), choose 'embodied_sensations_and_metaphors'. If feelings are mostly inferred from what characters do and say without explicit naming or sensory description, choose 'behavioral_cues_and_action_only'. If the narration avoids or undercuts emotional disclosure so that states remain unclear, choose 'consistently_ambiguous_or_suppressed'.",
+   "options": [
+    {
+     "value": "explicit_emotion_labels",
+     "label": "explicit_emotion_labels",
+     "human": 28.6,
+     "ai": 8.0,
+     "claude": 17.0
+    },
+    {
+     "value": "embodied_sensations_and_metaphors",
+     "label": "embodied_sensations_and_metaphors",
+     "human": 38.8,
+     "ai": 80.8,
+     "claude": 67.5
+    },
+    {
+     "value": "behavioral_cues_and_action_only",
+     "label": "behavioral_cues_and_action_only",
+     "human": 32.5,
+     "ai": 11.1,
+     "claude": 15.5
+    },
+    {
+     "value": "consistently_ambiguous_or_suppressed",
+     "label": "consistently_ambiguous_or_suppressed",
+     "human": 0.0,
+     "ai": 0.0,
+     "claude": 0.0
+    }
+   ]
+  },
+  {
+   "id": "SET_ATM_022",
+   "name": "Setting as Psychological Mirror",
+   "dimension": "setting",
+   "set": "core",
+   "type": "scale",
+   "question": "To what degree does the story use physical environment as a mirror or metaphor for characters' inner states?",
+   "how": "Look for explicit or implicit correlations between mood and place (dust as shroud of grief, collapsing houses as failing marriages, blight as guilt). If settings and emotions rarely echo each other, score 1. If some key scenes align weather/landscape/architecture with emotional turns, but many do not, score 3. If the story consistently externalizes psychology through place and repeatedly aligns environmental change with inner change, score 5.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 1.1,
+     "ai": 0.2,
+     "claude": 0.6
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 9.9,
+     "ai": 1.5,
+     "claude": 2.3
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 28.9,
+     "ai": 14.4,
+     "claude": 19.4
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 49.2,
+     "ai": 58.9,
+     "claude": 61.6
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 10.6,
+     "ai": 24.9,
+     "claude": 16.1
+    }
+   ]
+  },
+  {
+   "id": "SET_LOC_014",
+   "name": "Environmental and Ecological Emphasis",
+   "dimension": "setting",
+   "set": "core",
+   "type": "scale",
+   "question": "To what extent does the story foreground landscape, climate, and ecological processes as part of the setting's logic?",
+   "how": "Look for passages about rivers, forests, farms, weather patterns, dust, blight, floods, animals, or resource cycles that go beyond mere backdrop. If environment is scarcely described, score 1. If natural features occasionally shape mood or minor events, score 3. If ecological systems are central—villages eaten by jungle, grain-law deserts, derbies in wheat oceans—score 5.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 11.8,
+     "ai": 4.1,
+     "claude": 5.5
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 27.2,
+     "ai": 23.6,
+     "claude": 26.4
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 32.1,
+     "ai": 31.0,
+     "claude": 31.9
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 22.0,
+     "ai": 29.4,
+     "claude": 26.9
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 6.6,
+     "ai": 11.9,
+     "claude": 9.2
+    }
+   ]
+  },
+  {
+   "id": "SET_ATM_017",
+   "name": "Dominant Sensory Modalities",
+   "dimension": "setting",
+   "set": "core",
+   "type": "multi_select",
+   "question": "Which sensory modalities does the story most frequently engage when rendering setting?",
+   "how": "Reread descriptive passages and note which senses are invoked. Visual includes color, shape, light; auditory includes sounds, silence, music; olfactory includes smells (rot, perfume, smoke); tactile covers touch, texture, temperature; gustatory covers taste; kinesthetic covers bodily motion, vertigo, pressure. Select all modalities that appear regularly and distinctly in setting description, not just once or twice in passing.",
+   "options": [
+    {
+     "value": "visual",
+     "label": "visual",
+     "human": 99.7,
+     "ai": 99.9,
+     "claude": 99.9
+    },
+    {
+     "value": "auditory",
+     "label": "auditory",
+     "human": 91.1,
+     "ai": 92.7,
+     "claude": 88.1
+    },
+    {
+     "value": "olfactory",
+     "label": "olfactory",
+     "human": 57.2,
+     "ai": 82.3,
+     "claude": 69.0
+    },
+    {
+     "value": "tactile",
+     "label": "tactile",
+     "human": 97.8,
+     "ai": 99.4,
+     "claude": 98.7
+    },
+    {
+     "value": "gustatory",
+     "label": "gustatory",
+     "human": 7.6,
+     "ai": 7.0,
+     "claude": 5.5
+    },
+    {
+     "value": "kinesthetic",
+     "label": "kinesthetic",
+     "human": 67.9,
+     "ai": 74.3,
+     "claude": 64.1
+    }
+   ]
+  },
+  {
+   "id": "SET_ATM_005",
+   "name": "Sensory Density",
+   "dimension": "setting",
+   "set": "core",
+   "type": "scale",
+   "question": "How dense is the sensory description of the setting across the narrative?",
+   "how": "Estimate the proportion of sentences devoted to sensory detail and the layering of multiple senses per scene. Minimal: mostly abstract summary or dialogue with almost no concrete description. Sparse: occasional brief scene-setting. Moderate: regular but unobtrusive descriptive lines. Rich: most scenes include multi-sensory description. Lush_overdetermined: descriptions are frequent, extended, and highly sensuous, often slowing pace.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_minimal",
+     "human": 0.2,
+     "ai": 0.2,
+     "claude": 0.5
+    },
+    {
+     "value": "2",
+     "label": "2_sparse",
+     "human": 2.2,
+     "ai": 0.1,
+     "claude": 0.3
+    },
+    {
+     "value": "3",
+     "label": "3_moderate",
+     "human": 28.9,
+     "ai": 7.5,
+     "claude": 18.3
+    },
+    {
+     "value": "4",
+     "label": "4_rich",
+     "human": 67.8,
+     "ai": 91.2,
+     "claude": 80.7
+    },
+    {
+     "value": "5",
+     "label": "5_lush_overdetermined",
+     "human": 0.7,
+     "ai": 0.9,
+     "claude": 0.2
+    }
+   ]
+  },
+  {
+   "id": "PER_FOC_001",
+   "name": "Depth of interior access to characters",
+   "dimension": "perspective",
+   "set": "core",
+   "type": "scale",
+   "question": "How deep into characters' inner life does the non-dialogue narration regularly go?",
+   "how": "On a 1–5 scale: 1 = purely external behavior and speech, no thoughts or feelings rendered; 2 = occasional simple feeling labels ('she was angry'); 3 = regular access to thoughts and emotions in sentences paraphrasing them; 4 = sustained, detailed interior monologue or blended narration; 5 = immersive stream-of-consciousness or heavily merged narrator/character voice. Rate based on the dominant practice across the text.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 0.6,
+     "ai": 0.1,
+     "claude": 0.0
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 5.3,
+     "ai": 0.8,
+     "claude": 0.6
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 23.2,
+     "ai": 12.2,
+     "claude": 11.6
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 67.0,
+     "ai": 79.8,
+     "claude": 81.6
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 3.6,
+     "ai": 7.0,
+     "claude": 6.1
+    }
+   ]
+  },
+  {
+   "id": "EVT_CAU_002",
+   "name": "Continuity of the main causal chain",
+   "dimension": "events",
+   "set": "core",
+   "type": "scale",
+   "question": "To what extent does a single, continuous causal chain carry through from inciting incident to ending, versus multiple disjoint or restarting chains?",
+   "how": "Trace how often later events are direct or indirect consequences of prior ones in the same line of action; score 1 if the story is largely episodic with unrelated episodes, 3 if there is a discernible but occasionally broken chain, 5 if nearly every significant event is tightly linked in one continuous line of cause-and-effect.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 0.6,
+     "ai": 0.3,
+     "claude": 0.6
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 1.6,
+     "ai": 0.3,
+     "claude": 0.3
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 12.1,
+     "ai": 2.6,
+     "claude": 4.3
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 76.7,
+     "ai": 72.9,
+     "claude": 79.9
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 8.7,
+     "ai": 23.9,
+     "claude": 14.8
+    }
+   ]
+  },
+  {
+   "id": "SET_LOC_002",
+   "name": "Spatial Granularity Level",
+   "dimension": "setting",
+   "set": "core",
+   "type": "ordinal",
+   "question": "How fine-grained is the story's depiction of physical space and geography?",
+   "how": "Assess the density and precision of spatial markers: number of distinct place names, room names, street names, and micro-locational cues. Very low: almost no concrete location detail. Low: a few coarse labels (house, city). Medium: recurring named rooms/streets with some layout hints. High: map-like inventories of spaces, routes, and relative positions.",
+   "options": [
+    {
+     "value": "1_very_low",
+     "label": "1_very_low",
+     "human": 0.1,
+     "ai": 0.2,
+     "claude": 0.5
+    },
+    {
+     "value": "2_low",
+     "label": "2_low",
+     "human": 3.0,
+     "ai": 0.4,
+     "claude": 0.7
+    },
+    {
+     "value": "3_medium",
+     "label": "3_medium",
+     "human": 66.5,
+     "ai": 45.7,
+     "claude": 50.9
+    },
+    {
+     "value": "4_high",
+     "label": "4_high",
+     "human": 30.1,
+     "ai": 53.7,
+     "claude": 47.9
+    }
+   ]
+  },
+  {
+   "id": "PLT_CON_007",
+   "name": "Agency in Resolution",
+   "dimension": "plot",
+   "set": "core",
+   "type": "categorical",
+   "question": "Is the resolution of the central conflict driven mainly by the protagonist's deliberate choices or by events beyond their control?",
+   "how": "Assess who or what triggers the turning point: the protagonist's decisions and actions, a combination, or mostly accidents, prophecies, or external interventions.",
+   "options": [
+    {
+     "value": "primarily_protagonist_choice",
+     "label": "primarily_protagonist_choice",
+     "human": 46.0,
+     "ai": 69.5,
+     "claude": 76.3
+    },
+    {
+     "value": "mixed_choice_and_chance",
+     "label": "mixed_choice_and_chance",
+     "human": 32.0,
+     "ai": 18.7,
+     "claude": 16.2
+    },
+    {
+     "value": "primarily_external_fate/chance",
+     "label": "primarily_external_fate/chance",
+     "human": 21.8,
+     "ai": 11.8,
+     "claude": 7.5
+    }
+   ]
+  },
+  {
+   "id": "AGENT_ATTR_001",
+   "name": "Dominant mode of introducing the central character",
+   "dimension": "agents",
+   "set": "core",
+   "type": "categorical",
+   "question": "In the first substantial appearance of the central character, what narrative device is primarily used to introduce them?",
+   "how": "Locate the passage where the central figure first shows up. Decide which element most defines that introduction: descriptive paragraphs, action, their speech, internal monologue, or someone else talking about them.",
+   "options": [
+    {
+     "value": "external description (appearance/background summary)",
+     "label": "external description (appearance/background summary)",
+     "human": 29.8,
+     "ai": 51.9,
+     "claude": 47.1
+    },
+    {
+     "value": "in-action event (we see them doing something significant)",
+     "label": "in-action event (we see them doing something significant)",
+     "human": 39.5,
+     "ai": 32.2,
+     "claude": 34.1
+    },
+    {
+     "value": "in-dialogue (they speak before being described)",
+     "label": "in-dialogue (they speak before being described)",
+     "human": 10.2,
+     "ai": 0.5,
+     "claude": 0.4
+    },
+    {
+     "value": "inner thought/monologue",
+     "label": "inner thought/monologue",
+     "human": 18.9,
+     "ai": 15.1,
+     "claude": 17.9
+    },
+    {
+     "value": "through others' reports or gossip",
+     "label": "through others' reports or gossip",
+     "human": 1.6,
+     "ai": 0.3,
+     "claude": 0.5
+    }
+   ]
+  },
+  {
+   "id": "PLT_THM_009",
+   "name": "Integration of Subplots with Theme",
+   "dimension": "plot",
+   "set": "core",
+   "type": "categorical",
+   "question": "If subplots exist, how directly do they echo or complicate the central theme?",
+   "how": "Identify any secondary plotlines. Judge whether they mirror the main theme, provide a deliberate counterpoint, or mostly concern different issues.",
+   "options": [
+    {
+     "value": "no_subplots",
+     "label": "no_subplots",
+     "human": 57.4,
+     "ai": 78.8,
+     "claude": 73.7
+    },
+    {
+     "value": "directly_thematically_parallel",
+     "label": "directly_thematically_parallel",
+     "human": 42.1,
+     "ai": 20.9,
+     "claude": 26.1
+    },
+    {
+     "value": "thematically_contrasting/ironic",
+     "label": "thematically_contrasting/ironic",
+     "human": 0.3,
+     "ai": 0.2,
+     "claude": 0.1
+    },
+    {
+     "value": "largely_thematically_independent",
+     "label": "largely_thematically_independent",
+     "human": 0.0,
+     "ai": 0,
+     "claude": 0
+    }
+   ]
+  },
+  {
+   "id": "EVT_SCH_004",
+   "name": "Mode of resolution of the main event chain",
+   "dimension": "events",
+   "set": "core",
+   "type": "categorical",
+   "question": "How is the central conflict or event chain brought to a close, if at all?",
+   "how": "Identify the final events addressing the core conflict; code whether they involve decisive external acts (escape, arrest, coup), an internal shift (forgiveness, letting go, insight), a negotiated or mixed outcome, a deliberately open ending with no clear outcome, or an outcome framed as catastrophic (death, collapse, unrepaired devastation).",
+   "options": [
+    {
+     "value": "resolved_through_external_action_or_intervention",
+     "label": "resolved_through_external_action_or_intervention",
+     "human": 18.0,
+     "ai": 15.8,
+     "claude": 15.8
+    },
+    {
+     "value": "resolved_through_internal_understanding_or_acceptance",
+     "label": "resolved_through_internal_understanding_or_acceptance",
+     "human": 26.7,
+     "ai": 46.8,
+     "claude": 58.7
+    },
+    {
+     "value": "partial_or_compromise_resolution",
+     "label": "partial_or_compromise_resolution",
+     "human": 8.7,
+     "ai": 10.4,
+     "claude": 11.2
+    },
+    {
+     "value": "open_or_ambiguously_unresolved",
+     "label": "open_or_ambiguously_unresolved",
+     "human": 18.5,
+     "ai": 9.3,
+     "claude": 8.0
+    },
+    {
+     "value": "catastrophic_or_irrevocably_negative_outcome",
+     "label": "catastrophic_or_irrevocably_negative_outcome",
+     "human": 27.4,
+     "ai": 17.1,
+     "claude": 5.6
+    }
+   ]
+  },
+  {
+   "id": "SET_LOC_004",
+   "name": "Opening Spatial Grounding",
+   "dimension": "setting",
+   "set": "core",
+   "type": "ordinal",
+   "question": "How clearly does the story's opening ground the reader in a specific physical setting?",
+   "how": "Examine the first scene: note whether it gives no concrete location, only a room or generic area, a specific place without wider context, or both local scene and its position in a larger geography (e.g. city, country).",
+   "options": [
+    {
+     "value": "none_or_very_vague",
+     "label": "none_or_very_vague",
+     "human": 0.7,
+     "ai": 0.2,
+     "claude": 0.6
+    },
+    {
+     "value": "minimal_local_details_only",
+     "label": "minimal_local_details_only",
+     "human": 4.6,
+     "ai": 0.4,
+     "claude": 0.6
+    },
+    {
+     "value": "clear_local_setting_but_limited_global_context",
+     "label": "clear_local_setting_but_limited_global_context",
+     "human": 76.0,
+     "ai": 65.7,
+     "claude": 66.8
+    },
+    {
+     "value": "clear_local_and_global_spatial_context",
+     "label": "clear_local_and_global_spatial_context",
+     "human": 18.3,
+     "ai": 33.4,
+     "claude": 32.0
+    }
+   ]
+  },
+  {
+   "id": "REV_SUS_007",
+   "name": "Pre-Threat Character Investment",
+   "dimension": "revelation",
+   "set": "core",
+   "type": "scale",
+   "question": "How much does the story build reader investment in threatened character(s) before placing them in major jeopardy?",
+   "how": "Assess the amount of interiority, backstory, and social embedding given to the character(s) before the main danger appears. Rate 1 if they are sketched minimally before peril; 5 if the narrative spends extensive time deepening them before exposing them to threat.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 5.3,
+     "ai": 1.9,
+     "claude": 2.0
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 24.1,
+     "ai": 13.0,
+     "claude": 9.5
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 58.8,
+     "ai": 69.2,
+     "claude": 66.8
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 11.3,
+     "ai": 15.6,
+     "claude": 21.4
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 0.2,
+     "ai": 0.3,
+     "claude": 0.4
+    }
+   ]
+  },
+  {
+   "id": "SIT_MET_202",
+   "name": "Intertextual Strategy Types",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "multi_select",
+   "question": "What kinds of intertextual engagement with other works or traditions does the story employ?",
+   "how": "Identify whether the text (a) names specific books, authors, films, etc.; (b) clearly retells or inverts a known story; (c) imitates a recognizable style (e.g. Doyle pastiche); (d) draws on myth/religion beyond generic reference; or (e) references prior stories in the same sequence; select all that apply.",
+   "options": [
+    {
+     "value": "explicit_named_reference_to_specific_texts_or_authors",
+     "label": "explicit_named_reference_to_specific_texts_or_authors",
+     "human": 46.3,
+     "ai": 23.7,
+     "claude": 28.7
+    },
+    {
+     "value": "retelling_or_reframing_of_specific_canonical_story",
+     "label": "retelling_or_reframing_of_specific_canonical_story",
+     "human": 5.9,
+     "ai": 6.6,
+     "claude": 7.2
+    },
+    {
+     "value": "stylistic_pastiche_of_identifiable_author_or_period",
+     "label": "stylistic_pastiche_of_identifiable_author_or_period",
+     "human": 9.8,
+     "ai": 16.3,
+     "claude": 16.9
+    },
+    {
+     "value": "use_of_mythological_or_religious_source_material",
+     "label": "use_of_mythological_or_religious_source_material",
+     "human": 70.1,
+     "ai": 65.4,
+     "claude": 56.4
+    },
+    {
+     "value": "self_referential_links_to_other_works_in_same_storyworld",
+     "label": "self_referential_links_to_other_works_in_same_storyworld",
+     "human": 8.9,
+     "ai": 5.6,
+     "claude": 7.1
+    }
+   ]
+  },
+  {
+   "id": "SIT_MET_004",
+   "name": "Fourth-Wall Permeability",
+   "dimension": "situatedness",
+   "set": "core",
+   "type": "ordinal",
+   "question": "To what extent does the story break or blur the boundary between story-world and reader?",
+   "how": "Note any direct reader address, instructions, or acknowledgements. Also consider subtler asides that presume the reader's complicity. Judge overall pattern to place on the 1–4 scale.",
+   "options": [
+    {
+     "value": "1-No fourth-wall breaking (reader never acknowledged)",
+     "label": "1-No fourth-wall breaking (reader never acknowledged)",
+     "human": 42.5,
+     "ai": 63.0,
+     "claude": 56.2
+    },
+    {
+     "value": "2-Implicit winks or aside-like tonal gestures",
+     "label": "2-Implicit winks or aside-like tonal gestures",
+     "human": 48.1,
+     "ai": 35.4,
+     "claude": 41.0
+    },
+    {
+     "value": "3-Occasional direct address or acknowledgement of reader",
+     "label": "3-Occasional direct address or acknowledgement of reader",
+     "human": 8.9,
+     "ai": 1.2,
+     "claude": 2.2
+    },
+    {
+     "value": "4-Consistent or radical fourth-wall violations",
+     "label": "4-Consistent or radical fourth-wall violations",
+     "human": 0.3,
+     "ai": 0.3,
+     "claude": 0.6
+    }
+   ]
+  },
+  {
+   "id": "REV_SUR_003",
+   "name": "Depth of Recontextualization After Surprise",
+   "dimension": "revelation",
+   "set": "core",
+   "type": "scale",
+   "question": "How extensively does a key revelation force the reader to reinterpret earlier scenes or character behavior?",
+   "how": "List which prior events read differently in light of the twist (e.g., new motives, hidden agendas). Count how much narrative ground is affected: only one or two incidents, or the majority of the plot. Choose the scale point that best matches the scope of this shift.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_virtually_none",
+     "human": 4.2,
+     "ai": 7.2,
+     "claude": 6.6
+    },
+    {
+     "value": "2",
+     "label": "2_small_number_of_moments_recolored",
+     "human": 15.1,
+     "ai": 21.8,
+     "claude": 23.7
+    },
+    {
+     "value": "3",
+     "label": "3_several_scenes_gain_new_meaning",
+     "human": 34.2,
+     "ai": 41.4,
+     "claude": 45.7
+    },
+    {
+     "value": "4",
+     "label": "4_most_of_the_story_reframed",
+     "human": 40.0,
+     "ai": 27.6,
+     "claude": 23.2
+    },
+    {
+     "value": "5",
+     "label": "5_complete_re-reading_of_story_required",
+     "human": 6.3,
+     "ai": 2.0,
+     "claude": 0.9
+    }
+   ]
+  },
+  {
+   "id": "TMP_ORD_010",
+   "name": "Degree of Chronological Discontinuity",
+   "dimension": "temporal_structure",
+   "set": "core",
+   "type": "scale",
+   "question": "How often and how sharply does the narrative jump across time in ways that disrupt straightforward chronological flow?",
+   "how": "Assess the frequency and magnitude of temporal jumps (backwards or forwards) that interrupt linear progression. Rate 1 if the story moves smoothly forward with only small, well-signposted skips; 5 if it frequently leaps or shuffles in time, requiring active reconstruction.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 5.9,
+     "ai": 8.1,
+     "claude": 5.3
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 56.3,
+     "ai": 73.7,
+     "claude": 77.5
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 30.5,
+     "ai": 16.4,
+     "claude": 16.2
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 5.9,
+     "ai": 1.5,
+     "claude": 0.9
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 1.3,
+     "ai": 0.2,
+     "claude": 0.1
+    }
+   ]
+  },
+  {
+   "id": "REV_DIS_003",
+   "name": "Use of Nonlinear Framing for Delayed Disclosure",
+   "dimension": "revelation",
+   "set": "core",
+   "type": "scale",
+   "question": "To what extent does the story use flashbacks, frame narratives, or time jumps specifically to delay or stage revelations?",
+   "how": "Identify changes in narrative time: jumps backward/forward, stories told within stories, letters from the future, etc. Evaluate both frequency and structural importance of these devices in controlling when the reader learns key facts, then pick the best-fitting level.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_strictly_linear_no_frames",
+     "human": 44.8,
+     "ai": 49.3,
+     "claude": 43.2
+    },
+    {
+     "value": "2",
+     "label": "2_minor_analepses_or_prologue_only",
+     "human": 25.1,
+     "ai": 34.7,
+     "claude": 37.3
+    },
+    {
+     "value": "3",
+     "label": "3_regular_flashbacks_but_easy_to_track",
+     "human": 19.4,
+     "ai": 14.4,
+     "claude": 18.0
+    },
+    {
+     "value": "4",
+     "label": "4_complex_frame_or_time_braid",
+     "human": 9.9,
+     "ai": 1.5,
+     "claude": 1.5
+    },
+    {
+     "value": "5",
+     "label": "5_heavily_fragmented_time_with_reconstruction_required",
+     "human": 0.7,
+     "ai": 0.0,
+     "claude": 0.0
+    }
+   ]
+  },
+  {
+   "id": "TMP_ORD_002",
+   "name": "Anachrony intensity",
+   "dimension": "temporal_structure",
+   "set": "core",
+   "type": "scale",
+   "question": "On a 1–5 scale, how heavily does the narrative rely on explicit flashbacks or flash-forwards as structural devices?",
+   "how": "Count and evaluate the size of departures from the current present (multi-line or scene-level analepses/prolepses rather than quick references). Rate 1 if absent; 2 if there are only one or two brief backstory scenes; 3 if intermittent flashbacks are used but the main spine is forward; 4 if shifts are frequent or long; 5 if the story's logic depends on a heavily rearranged order (e.g., epistolary variations, nested timelines).",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_no_real_anachrony",
+     "human": 7.4,
+     "ai": 8.8,
+     "claude": 4.9
+    },
+    {
+     "value": "2",
+     "label": "2_rare_or_minor_flashbacks",
+     "human": 44.6,
+     "ai": 57.4,
+     "claude": 55.1
+    },
+    {
+     "value": "3",
+     "label": "3_regular_flashbacks_supporting_main_line",
+     "human": 33.1,
+     "ai": 28.2,
+     "claude": 34.0
+    },
+    {
+     "value": "4",
+     "label": "4_frequent_or_extended_anachrony",
+     "human": 11.5,
+     "ai": 5.1,
+     "claude": 5.6
+    },
+    {
+     "value": "5",
+     "label": "5_dominant_anachronic_structure",
+     "human": 3.2,
+     "ai": 0.5,
+     "claude": 0.4
+    }
+   ]
+  },
+  {
+   "id": "SET_LOC_011",
+   "name": "Location Variety Scope",
+   "dimension": "setting",
+   "set": "core",
+   "type": "ordinal",
+   "question": "How many distinct physical locales does the story meaningfully inhabit over its course?",
+   "how": "Count distinct settings that host full scenes (not just mentioned in passing). Single cottage or lab = 1. A house plus a school and one bar = 2–4. Numerous neighborhoods within the same city/valley = 3. Travel between cities/countries = 4. Regular shifts between planets, dimensions, or branched realities = 5.",
+   "options": [
+    {
+     "value": "1_single_primary_location",
+     "label": "1_single_primary_location",
+     "human": 7.1,
+     "ai": 12.9,
+     "claude": 11.9
+    },
+    {
+     "value": "2_two_to_four_locales",
+     "label": "2_two_to_four_locales",
+     "human": 59.1,
+     "ai": 68.9,
+     "claude": 71.6
+    },
+    {
+     "value": "3_many_within_one_region",
+     "label": "3_many_within_one_region",
+     "human": 26.0,
+     "ai": 15.2,
+     "claude": 13.5
+    },
+    {
+     "value": "4_multi_regional_or_international",
+     "label": "4_multi_regional_or_international",
+     "human": 6.7,
+     "ai": 2.7,
+     "claude": 2.7
+    },
+    {
+     "value": "5_multiworld_or_multiverse",
+     "label": "5_multiworld_or_multiverse",
+     "human": 0.8,
+     "ai": 0.3,
+     "claude": 0.1
+    }
+   ]
+  },
+  {
+   "id": "PER_DIA_001",
+   "name": "Dialogue-to-narration proportion",
+   "dimension": "perspective",
+   "set": "core",
+   "type": "scale",
+   "question": "Roughly what proportion of the text consists of direct dialogue (quoted speech) versus narration and description?",
+   "how": "Visually scan pages or sections and estimate the fraction of lines that are within dialogue markers versus those that are narrative; assign the closest category from nearly none (1) to almost all (5).",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_almost_no_dialogue_mostly_narration",
+     "human": 2.1,
+     "ai": 1.9,
+     "claude": 2.8
+    },
+    {
+     "value": "2",
+     "label": "2_dialogue_is_rare_but_present",
+     "human": 21.4,
+     "ai": 29.6,
+     "claude": 28.3
+    },
+    {
+     "value": "3",
+     "label": "3_balanced_mix_of_dialogue_and_narration",
+     "human": 57.4,
+     "ai": 64.7,
+     "claude": 66.1
+    },
+    {
+     "value": "4",
+     "label": "4_dialogue_is_frequent_with_some_narrative_linking",
+     "human": 17.6,
+     "ai": 3.9,
+     "claude": 2.8
+    },
+    {
+     "value": "5",
+     "label": "5_dialogue_dominates_with_minimal_narrative_exposition",
+     "human": 1.3,
+     "ai": 0.0,
+     "claude": 0.0
+    }
+   ]
+  },
+  {
+   "id": "PLT_MOR_002",
+   "name": "Moral Polarity Toward Protagonist",
+   "dimension": "plot",
+   "set": "core",
+   "type": "categorical",
+   "question": "What evaluative stance does the narrative ultimately take toward its central protagonist?",
+   "how": "Combine narrator commentary, plot consequences, and other characters' responses. If the protagonist's actions are framed as admirable and largely vindicated, mark affirmative_heroic. If they are sympathetically portrayed but ultimately condemned or destroyed by their own flaw, mark critical_tragic_flaw. If the story neither clearly endorses nor condemns them, or presents a complex blend, mark ambivalent_or_morally_mixed. If the narrative invites readers to side with someone conventionally villainous or to question all moral frames, mark subversive_or_antiheroic.",
+   "options": [
+    {
+     "value": "affirmative_heroic",
+     "label": "affirmative_heroic",
+     "human": 29.5,
+     "ai": 51.8,
+     "claude": 62.4
+    },
+    {
+     "value": "critical_tragic_flaw",
+     "label": "critical_tragic_flaw",
+     "human": 8.9,
+     "ai": 8.8,
+     "claude": 2.8
+    },
+    {
+     "value": "ambivalent_or_morally_mixed",
+     "label": "ambivalent_or_morally_mixed",
+     "human": 58.3,
+     "ai": 37.7,
+     "claude": 34.1
+    },
+    {
+     "value": "subversive_or_antiheroic",
+     "label": "subversive_or_antiheroic",
+     "human": 3.0,
+     "ai": 1.6,
+     "claude": 0.6
+    }
+   ]
+  },
+  {
+   "id": "PER_POV_009",
+   "name": "Frequency of direct address to the reader",
+   "dimension": "perspective",
+   "set": "core",
+   "type": "ordinal",
+   "question": "How often does the text directly address the reader ('you') as an addressee outside the story?",
+   "how": "Identify vocative moments where the narrator speaks to an implied reader ('you may think', 'dear reader', 'let me tell you'). If absent, mark 'never'. If they appear a few times as stylistic flourishes, 'occasional_asides'. If this mode is pervasive or structurally central (e.g., 2nd-person essay voice), choose 'frequent_or_structural'.",
+   "options": [
+    {
+     "value": "never",
+     "label": "never",
+     "human": 76.9,
+     "ai": 93.6,
+     "claude": 87.7
+    },
+    {
+     "value": "occasional_asides",
+     "label": "occasional_asides",
+     "human": 17.8,
+     "ai": 5.7,
+     "claude": 11.1
+    },
+    {
+     "value": "frequent_or_structural",
+     "label": "frequent_or_structural",
+     "human": 5.1,
+     "ai": 0.6,
+     "claude": 1.1
+    }
+   ]
+  },
+  {
+   "id": "PLT_MOR_007",
+   "name": "Post-Climax Denouement Length",
+   "dimension": "plot",
+   "set": "claude",
+   "type": "ordinal",
+   "question": "How extended is the narrative after the main climactic event?",
+   "how": "Locate the main climax, then count how much textual space follows. Classify as immediate cutoff, quick wrap-up, or substantial epilogue/after-story.",
+   "options": [
+    {
+     "value": "none_or_minimal (story ends immediately after climax)",
+     "label": "none_or_minimal (story ends immediately after climax)",
+     "human": 12.7,
+     "ai": 4.7,
+     "claude": 2.7
+    },
+    {
+     "value": "brief (a short scene or paragraph of aftermath)",
+     "label": "brief (a short scene or paragraph of aftermath)",
+     "human": 72.3,
+     "ai": 44.0,
+     "claude": 37.3
+    },
+    {
+     "value": "extended (multiple scenes/time jumps of aftermath/epilogue)",
+     "label": "extended (multiple scenes/time jumps of aftermath/epilogue)",
+     "human": 14.7,
+     "ai": 51.2,
+     "claude": 60.0
+    }
+   ]
+  },
+  {
+   "id": "EVT_CAU_017",
+   "name": "Event Novelty Orientation",
+   "dimension": "events",
+   "set": "claude",
+   "type": "scale",
+   "question": "On a 1–5 scale, how strongly does the story lean on surprising, schema-breaking events versus familiar, predictable ones (1 = very predictable, 5 = highly surprising)?",
+   "how": "Compare the main turns to genre and archetypal expectations (e.g., quest, mystery, romance). If developments follow well-known patterns with few shocks, choose a low value; if key events repeatedly overturn plausible hypotheses or genre norms, choose a high value.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1",
+     "human": 0.1,
+     "ai": 0.5,
+     "claude": 1.1
+    },
+    {
+     "value": "2",
+     "label": "2",
+     "human": 12.6,
+     "ai": 24.8,
+     "claude": 41.1
+    },
+    {
+     "value": "3",
+     "label": "3",
+     "human": 40.0,
+     "ai": 47.9,
+     "claude": 46.3
+    },
+    {
+     "value": "4",
+     "label": "4",
+     "human": 44.3,
+     "ai": 26.1,
+     "claude": 11.4
+    },
+    {
+     "value": "5",
+     "label": "5",
+     "human": 2.8,
+     "ai": 0.6,
+     "claude": 0.1
+    }
+   ]
+  },
+  {
+   "id": "EVT_TYP_001",
+   "name": "Event Density per Text Length",
+   "dimension": "events",
+   "set": "claude",
+   "type": "scale",
+   "question": "How densely packed with discrete events is the story relative to its length?",
+   "how": "Estimate the number of distinct events or scene-beats and divide by approximate word count; assign a rating from 1 (long passages with little changing) to 5 (nearly every paragraph introduces a new concrete event).",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_very_sparse_few_events_over_many_words",
+     "human": 0.2,
+     "ai": 0.4,
+     "claude": 0.8
+    },
+    {
+     "value": "2",
+     "label": "2_sparse",
+     "human": 4.6,
+     "ai": 8.8,
+     "claude": 20.9
+    },
+    {
+     "value": "3",
+     "label": "3_moderate",
+     "human": 68.3,
+     "ai": 74.0,
+     "claude": 75.5
+    },
+    {
+     "value": "4",
+     "label": "4_dense",
+     "human": 26.5,
+     "ai": 16.7,
+     "claude": 2.7
+    },
+    {
+     "value": "5",
+     "label": "5_very_dense_events_every_few_sentences",
+     "human": 0.3,
+     "ai": 0.0,
+     "claude": 0.0
+    }
+   ]
+  },
+  {
+   "id": "PLT_MOR_004",
+   "name": "Protagonist Transformational Trajectory",
+   "dimension": "plot",
+   "set": "claude",
+   "type": "categorical",
+   "question": "How does the primary protagonist change internally over the course of the story?",
+   "how": "Compare the protagonist's beliefs, self-understanding, and habitual choices at start and end. Determine whether they gain insight or maturity, deteriorate morally/psychologically, experience a conflicted or incomplete shift, or remain essentially the same despite events.",
+   "options": [
+    {
+     "value": "positive_growth_or_enlightenment",
+     "label": "positive_growth_or_enlightenment",
+     "human": 43.5,
+     "ai": 67.8,
+     "claude": 80.3
+    },
+    {
+     "value": "negative_fall_or_corruption",
+     "label": "negative_fall_or_corruption",
+     "human": 12.6,
+     "ai": 11.2,
+     "claude": 2.7
+    },
+    {
+     "value": "mixed_or_partial_change",
+     "label": "mixed_or_partial_change",
+     "human": 16.0,
+     "ai": 9.7,
+     "claude": 7.2
+    },
+    {
+     "value": "no_significant_internal_change",
+     "label": "no_significant_internal_change",
+     "human": 27.7,
+     "ai": 11.2,
+     "claude": 9.9
+    }
+   ]
+  },
+  {
+   "id": "EVT_SCH_003",
+   "name": "Strength of Event Escalation",
+   "dimension": "events",
+   "set": "claude",
+   "type": "scale",
+   "question": "How strongly do events escalate in stakes or intensity over the course of the narrative?",
+   "how": "Track how risk, scale of consequences, or emotional intensity change from beginning to end. Map to a 1–5 rating where higher scores show a clear, engineered ramp-up toward crisis.",
+   "options": [
+    {
+     "value": "1",
+     "label": "1_almost_flat_little_or_no_escalation",
+     "human": 0.1,
+     "ai": 0.4,
+     "claude": 0.8
+    },
+    {
+     "value": "2",
+     "label": "2_mild_escalation",
+     "human": 5.3,
+     "ai": 5.1,
+     "claude": 11.7
+    },
+    {
+     "value": "3",
+     "label": "3_moderate_escalation",
+     "human": 30.3,
+     "ai": 33.7,
+     "claude": 55.5
+    },
+    {
+     "value": "4",
+     "label": "4_strong_escalation",
+     "human": 60.0,
+     "ai": 57.7,
+     "claude": 31.7
+    },
+    {
+     "value": "5",
+     "label": "5_relentless_or_steep_escalation",
+     "human": 4.0,
+     "ai": 3.0,
+     "claude": 0.1
+    }
+   ]
+  },
+  {
+   "id": "AGENT_EMO_012",
+   "name": "Preferred cues for conveying emotional state",
+   "dimension": "agents",
+   "set": "claude",
+   "type": "multi_select",
+   "question": "Which textual cues are most commonly used to convey what characters are feeling?",
+   "how": "Review emotionally charged scenes and note which kinds of cues recur most often when feelings are being conveyed; select all categories that are prominent rather than incidental.",
+   "options": [
+    {
+     "value": "bodily sensations or physiology (e.g., heartbeat, nausea, tight chest)",
+     "label": "bodily sensations or physiology (e.g., heartbeat, nausea, tight chest)",
+     "human": 68.4,
+     "ai": 88.2,
+     "claude": 81.0
+    },
+    {
+     "value": "facial expressions or gestures (e.g., frowns, smiles, posture)",
+     "label": "facial expressions or gestures (e.g., frowns, smiles, posture)",
+     "human": 74.4,
+     "ai": 65.5,
+     "claude": 61.3
+    },
+    {
+     "value": "action choices and behavior (e.g., slamming doors, withdrawing, calling someone)",
+     "label": "action choices and behavior (e.g., slamming doors, withdrawing, calling someone)",
+     "human": 86.0,
+     "ai": 59.7,
+     "claude": 64.9
+    },
+    {
+     "value": "metaphorical or environmental mirroring (weather, setting, or images echoing mood)",
+     "label": "metaphorical or environmental mirroring (weather, setting, or images echoing mood)",
+     "human": 47.1,
+     "ai": 87.3,
+     "claude": 79.4
+    },
+    {
+     "value": "dialogue content and tone (what and how characters speak)",
+     "label": "dialogue content and tone (what and how characters speak)",
+     "human": 92.5,
+     "ai": 89.3,
+     "claude": 85.5
+    }
+   ]
+  },
+  {
+   "id": "REV_SUR_007",
+   "name": "Twist Placement Pattern",
+   "dimension": "revelation",
+   "set": "claude",
+   "type": "categorical",
+   "question": "Where in the story are major twists primarily positioned?",
+   "how": "Locate the main twist(s) as a proportion of total length (e.g., first quarter, middle third, final quarter). Choose 'distributed_multiple_twists' if substantial twists are spaced across multiple segments.",
+   "options": [
+    {
+     "value": "no_twist",
+     "label": "no_twist",
+     "human": 10.5,
+     "ai": 17.4,
+     "claude": 21.8
+    },
+    {
+     "value": "early_twist",
+     "label": "early_twist",
+     "human": 0.5,
+     "ai": 1.2,
+     "claude": 1.3
+    },
+    {
+     "value": "mid_story_twist",
+     "label": "mid_story_twist",
+     "human": 9.4,
+     "ai": 22.5,
+     "claude": 27.5
+    },
+    {
+     "value": "climactic_end_twist",
+     "label": "climactic_end_twist",
+     "human": 61.1,
+     "ai": 44.9,
+     "claude": 32.9
+    },
+    {
+     "value": "distributed_multiple_twists",
+     "label": "distributed_multiple_twists",
+     "human": 18.3,
+     "ai": 14.1,
+     "claude": 16.4
+    }
+   ]
+  },
+  {
+   "id": "EVT_TYP_004",
+   "name": "Event-type diversity",
+   "dimension": "events",
+   "set": "claude",
+   "type": "ordinal",
+   "question": "How many distinct event modalities (action, social, mental, perceptual, environmental, institutional) does the story employ in a substantive way?",
+   "how": "List which of the standard event modalities occur in non-trivial quantities; rate low_diversity if 1–2 types dominate almost all scenes, medium_diversity if 3–4 types are regularly used, high_diversity if 5–6 categories are all salient to the progression.",
+   "options": [
+    {
+     "value": "low_diversity",
+     "label": "low_diversity",
+     "human": 0.1,
+     "ai": 0.3,
+     "claude": 0.7
+    },
+    {
+     "value": "medium_diversity",
+     "label": "medium_diversity",
+     "human": 48.9,
+     "ai": 54.2,
+     "claude": 78.0
+    },
+    {
+     "value": "high_diversity",
+     "label": "high_diversity",
+     "human": 50.7,
+     "ai": 45.4,
+     "claude": 21.3
+    }
+   ]
+  },
+  {
+   "id": "SOC_DYN_019",
+   "name": "Dominant Interpersonal Conflict Modality",
+   "dimension": "social_networks",
+   "set": "claude",
+   "type": "categorical",
+   "question": "How does interpersonal conflict most often manifest between characters?",
+   "how": "Identify the most frequent or climactically important kind of conflict. If characters argue, fight, or physically clash in explicit scenes (gunfights, shouting matches, courtroom scenes), choose 'open_confrontation'. If harm is done through gaslighting, grooming, plotting, or emotional manipulation rather than overt clashes, choose 'covert_manipulation_or_abuse'. If main tensions arise from not speaking, missed chances, or quiet withdrawal, choose 'avoidance_or_silence'. If the primary conflict pits characters against rules, bureaucracy, economic or legal structures instead of specific personal antagonists (e.g., IRS, asylum boards, AI systems), select 'structural_or_institutional_conflict'.",
+   "options": [
+    {
+     "value": "open_confrontation",
+     "label": "open_confrontation",
+     "human": 57.1,
+     "ai": 48.3,
+     "claude": 34.3
+    },
+    {
+     "value": "covert_manipulation_or_abuse",
+     "label": "covert_manipulation_or_abuse",
+     "human": 13.7,
+     "ai": 12.7,
+     "claude": 8.9
+    },
+    {
+     "value": "avoidance_or_silence",
+     "label": "avoidance_or_silence",
+     "human": 21.0,
+     "ai": 27.3,
+     "claude": 44.9
+    },
+    {
+     "value": "structural_or_institutional_conflict",
+     "label": "structural_or_institutional_conflict",
+     "human": 8.0,
+     "ai": 11.7,
+     "claude": 11.8
+    }
+   ]
+  },
+  {
+   "id": "SOC_DYN_013",
+   "name": "Primary Trajectory of Central Relationship(s)",
+   "dimension": "social_networks",
+   "set": "claude",
+   "type": "categorical",
+   "question": "What is the dominant trajectory of the central relationship or relationships over the course of the story?",
+   "how": "Track the main relationship(s) from first to last appearance. If the core arc moves from strangers to allies/partners/lovers, choose 'relationship_formation'. If an existing tie is damaged then healed or deepened (estranged family reconciliation, mentee forgiving mentor), choose 'strengthening_or_reconciliation'. If the bond is stressed but still intact at the end without a full reconciliation scene, select 'testing_but_survives'. If a key relationship breaks, is severed, or exposed as false (friendship ends, mentor denounced, couple splits), choose 'breakdown_or_betrayal'. If the story depicts cycles or stuck patterns without net change, choose 'repetitive_pattern_no_clear_change'. If the excerpt ends mid-arc or never revisits the outcome, choose 'arc_ambiguous_or_fragmentary'.",
+   "options": [
+    {
+     "value": "relationship_formation",
+     "label": "relationship_formation",
+     "human": 14.3,
+     "ai": 18.1,
+     "claude": 21.2
+    },
+    {
+     "value": "strengthening_or_reconciliation",
+     "label": "strengthening_or_reconciliation",
+     "human": 19.4,
+     "ai": 31.3,
+     "claude": 41.5
+    },
+    {
+     "value": "testing_but_survives",
+     "label": "testing_but_survives",
+     "human": 6.0,
+     "ai": 5.8,
+     "claude": 6.4
+    },
+    {
+     "value": "breakdown_or_betrayal",
+     "label": "breakdown_or_betrayal",
+     "human": 42.4,
+     "ai": 33.4,
+     "claude": 18.0
+    },
+    {
+     "value": "repetitive_pattern_no_clear_change",
+     "label": "repetitive_pattern_no_clear_change",
+     "human": 8.2,
+     "ai": 4.3,
+     "claude": 5.1
+    },
+    {
+     "value": "arc_ambiguous_or_fragmentary",
+     "label": "arc_ambiguous_or_fragmentary",
+     "human": 9.4,
+     "ai": 6.9,
+     "claude": 7.6
+    }
+   ]
+  },
+  {
+   "id": "TMP_ORD_014",
+   "name": "Ending temporal scope",
+   "dimension": "temporal_structure",
+   "set": "claude",
+   "type": "categorical",
+   "question": "Relative to the main line of events, where in story time does the narrative end?",
+   "how": "Identify the last narrated scene and determine whether it coincides with the primary external resolution, follows it by a short look ahead, stops earlier while major external consequences are offstage, or jumps far ahead (or back) to survey long-term outcomes from another era.",
+   "options": [
+    {
+     "value": "ends_at_or_just_after_main_climax_no_forward_jump",
+     "label": "ends_at_or_just_after_main_climax_no_forward_jump",
+     "human": 69.5,
+     "ai": 51.2,
+     "claude": 43.6
+    },
+    {
+     "value": "ends_with_brief_forward_epilogue_or_flashforward",
+     "label": "ends_with_brief_forward_epilogue_or_flashforward",
+     "human": 3.7,
+     "ai": 7.5,
+     "claude": 14.7
+    },
+    {
+     "value": "ends_before_external_resolution_mid_arc_or_cliffhanger",
+     "label": "ends_before_external_resolution_mid_arc_or_cliffhanger",
+     "human": 1.6,
+     "ai": 3.6,
+     "claude": 1.0
+    },
+    {
+     "value": "ends_at_distant_future_or_far_past_vantage_summarizing_long_term",
+     "label": "ends_at_distant_future_or_far_past_vantage_summarizing_long_term",
+     "human": 25.1,
+     "ai": 37.7,
+     "claude": 40.7
+    }
+   ]
+  },
+  {
+   "id": "REV_SUS_005",
+   "name": "Reader Expectation Strategy",
+   "dimension": "revelation",
+   "set": "claude",
+   "type": "categorical",
+   "question": "How does the story generally handle the expectations it sets up for readers about likely outcomes or explanations?",
+   "how": "Note explicit or implicit promises (genre cues, foreshadowed outcomes, apparent arcs). Judge whether the narrative mostly delivers what it implies, mostly pivots away from what it has primed, or largely withholds strong cues so readers are not steered toward specific predictions.",
+   "options": [
+    {
+     "value": "sets_up_and_fulfills_expectations",
+     "label": "sets_up_and_fulfills_expectations",
+     "human": 52.5,
+     "ai": 73.2,
+     "claude": 81.4
+    },
+    {
+     "value": "sets_up_and_subverts_expectations",
+     "label": "sets_up_and_subverts_expectations",
+     "human": 41.3,
+     "ai": 24.1,
+     "claude": 14.6
+    },
+    {
+     "value": "deliberately_avoids_setting_clear_expectations",
+     "label": "deliberately_avoids_setting_clear_expectations",
+     "human": 5.9,
+     "ai": 2.7,
+     "claude": 4.0
+    }
+   ]
+  },
+  {
+   "id": "SOC_DYN_021",
+   "name": "On-Page Reconciliation or Forgiveness",
+   "dimension": "social_networks",
+   "set": "claude",
+   "type": "categorical",
+   "question": "Is there a depicted moment of reconciliation or forgiveness between previously conflicted parties?",
+   "how": "Look for explicit scenes where characters who were in significant conflict apologize, forgive, embrace, or otherwise re-establish a positive tie. If the narrative clearly frames the relationship as repaired or deepened (Albert and Nathaniel in 'I Am Miami', Julia and her MIL in 'Making a Change'), select 'yes_substantial_reconciliation'. If there is some softening or tentative truce but major wounds remain (e.g., elliptical parting, unresolved resentment), select 'partial_or_ambiguous'. If conflicted ties stay broken, or no such moment appears, select 'no_reconciliation'.",
+   "options": [
+    {
+     "value": "yes_substantial_reconciliation",
+     "label": "yes_substantial_reconciliation",
+     "human": 15.9,
+     "ai": 23.3,
+     "claude": 31.0
+    },
+    {
+     "value": "partial_or_ambiguous",
+     "label": "partial_or_ambiguous",
+     "human": 23.4,
+     "ai": 28.5,
+     "claude": 33.0
+    },
+    {
+     "value": "no_reconciliation",
+     "label": "no_reconciliation",
+     "human": 60.5,
+     "ai": 48.1,
+     "claude": 35.9
+    }
+   ]
+  },
+  {
+   "id": "REV_DIS_001",
+   "name": "Overall Revelation Pacing Pattern",
+   "dimension": "revelation",
+   "set": "claude",
+   "type": "categorical",
+   "question": "How are major pieces of explanatory information (about stakes, backstory, ontology) distributed across the story?",
+   "how": "Mark where the reader learns the most about the underlying situation. If the bulk arrives in the opening scenes, choose front_loaded; if there is a steady drip, choose evenly_layered; if the biggest clarifications cluster in the last quarter, choose back_loaded; if the story is organized into distinct cases/episodes each with its own reveal, choose episodic_or_serial.",
+   "options": [
+    {
+     "value": "front_loaded_exposition_early",
+     "label": "front_loaded_exposition_early",
+     "human": 1.0,
+     "ai": 2.9,
+     "claude": 2.3
+    },
+    {
+     "value": "evenly_layered_throughout",
+     "label": "evenly_layered_throughout",
+     "human": 32.2,
+     "ai": 49.0,
+     "claude": 54.9
+    },
+    {
+     "value": "back_loaded_key_revelations_near_end",
+     "label": "back_loaded_key_revelations_near_end",
+     "human": 66.1,
+     "ai": 47.9,
+     "claude": 42.7
+    },
+    {
+     "value": "episodic_or_serial_pulses_of_revelation",
+     "label": "episodic_or_serial_pulses_of_revelation",
+     "human": 0.4,
+     "ai": 0.1,
+     "claude": 0.1
+    }
+   ]
+  },
+  {
+   "id": "REV_SUR_010",
+   "name": "Use of Red Herrings",
+   "dimension": "revelation",
+   "set": "claude",
+   "type": "binary",
+   "question": "Does the story deliberately deploy red herrings—plausible but false leads or explanations—to misdirect reader expectations before revealing the truth?",
+   "how": "Look for plot elements (suspects, theories, apparent causes) that the narration encourages readers and/or characters to invest in, which are later explicitly overturned as wrong or irrelevant to the true resolution.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "yes",
+     "human": 33.1,
+     "ai": 15.6,
+     "claude": 10.1
+    },
+    {
+     "value": "no",
+     "label": "no",
+     "human": 66.7,
+     "ai": 84.4,
+     "claude": 89.9
+    }
+   ]
+  },
+  {
+   "id": "EVT_CAU_003",
+   "name": "Attention to unintended consequences",
+   "dimension": "events",
+   "set": "claude",
+   "type": "binary",
+   "question": "Does the story foreground downstream, unintended consequences of characters' actions as significant events?",
+   "how": "Look for explicit event sequences where an action aimed at X results in Y or Z instead (or in addition), and where these side-effects receive narrative weight (e.g., riots after a scientific demo, institutional reforms after a confession); mark prominent if such chains are central rather than incidental.",
+   "options": [
+    {
+     "value": "no_salient_unintended_consequences",
+     "label": "no_salient_unintended_consequences",
+     "human": 40.7,
+     "ai": 52.3,
+     "claude": 63.5
+    },
+    {
+     "value": "prominent_unintended_consequences",
+     "label": "prominent_unintended_consequences",
+     "human": 58.7,
+     "ai": 47.4,
+     "claude": 36.2
+    }
+   ]
+  },
+  {
+   "id": "SOC_DYN_008",
+   "name": "Protagonist's Social Trajectory",
+   "dimension": "social_networks",
+   "set": "claude",
+   "type": "categorical",
+   "question": "Over the course of the story, does the protagonist's core social world expand, contract, or remain essentially stable?",
+   "how": "Compare the opening and closing situations: count meaningful allies, dependents, and antagonists around the protagonist. If they end with more or deeper ties (family found, community joined), select network_expands_or_integrates; if ties are lost or burned leaving them more alone, select network_contracts_or_leads_to_isolation; if the same small circle persists, choose largely_stable_core_network; if the narrative ends mid-process or in a dream/loop where change is unclear, choose ambiguous_or_unfinished_trajectory.",
+   "options": [
+    {
+     "value": "network_expands_or_integrates",
+     "label": "network_expands_or_integrates",
+     "human": 32.8,
+     "ai": 38.8,
+     "claude": 49.0
+    },
+    {
+     "value": "network_contracts_or_leads_to_isolation",
+     "label": "network_contracts_or_leads_to_isolation",
+     "human": 39.9,
+     "ai": 33.9,
+     "claude": 18.0
+    },
+    {
+     "value": "largely_stable_core_network",
+     "label": "largely_stable_core_network",
+     "human": 27.1,
+     "ai": 27.3,
+     "claude": 33.0
+    },
+    {
+     "value": "ambiguous_or_unfinished_trajectory",
+     "label": "ambiguous_or_unfinished_trajectory",
+     "human": 0.0,
+     "ai": 0.0,
+     "claude": 0.0
+    }
+   ]
+  },
+  {
+   "id": "AGENT_ID_003",
+   "name": "Proportion of named vs. unnamed characters",
+   "dimension": "agents",
+   "set": "claude",
+   "type": "categorical",
+   "question": "Overall, how are characters referred to: mostly by proper names, by role/descriptors, or a mix?",
+   "how": "Scan the story for how recurring agents are introduced and subsequently referenced; estimate the dominant pattern across major and minor characters.",
+   "options": [
+    {
+     "value": "almost all recurring characters are given proper names",
+     "label": "almost all recurring characters are given proper names",
+     "human": 29.1,
+     "ai": 42.1,
+     "claude": 49.2
+    },
+    {
+     "value": "mix of proper names and role-descriptors across both major and minor characters",
+     "label": "mix of proper names and role-descriptors across both major and minor characters",
+     "human": 44.8,
+     "ai": 26.5,
+     "claude": 25.0
+    },
+    {
+     "value": "only major characters have proper names; most minor figures are role-descriptors",
+     "label": "only major characters have proper names; most minor figures are role-descriptors",
+     "human": 19.5,
+     "ai": 28.4,
+     "claude": 23.0
+    },
+    {
+     "value": "few or no characters are named; most are referred to by roles or relational terms",
+     "label": "few or no characters are named; most are referred to by roles or relational terms",
+     "human": 6.6,
+     "ai": 3.0,
+     "claude": 2.7
+    }
+   ]
+  },
+  {
+   "id": "PLT_STR_005",
+   "name": "Dominant Revelation Pattern",
+   "dimension": "plot",
+   "set": "claude",
+   "type": "categorical",
+   "question": "What is the primary pattern by which new information and surprises are delivered?",
+   "how": "Track how readers learn key facts: through clues and deductions, through privileged access the characters lack, through straightforward exposition with few withheld secrets, via sudden late reversals, or by revisiting the same scenario in multiple versions that alter its meaning.",
+   "options": [
+    {
+     "value": "mystery_or_investigation_driven",
+     "label": "mystery_or_investigation_driven",
+     "human": 25.2,
+     "ai": 30.8,
+     "claude": 33.5
+    },
+    {
+     "value": "dramatic_irony_reader_knows_more_than_characters",
+     "label": "dramatic_irony_reader_knows_more_than_characters",
+     "human": 0.4,
+     "ai": 0.3,
+     "claude": 0.1
+    },
+    {
+     "value": "transparent_exposition_minimal_secrets",
+     "label": "transparent_exposition_minimal_secrets",
+     "human": 24.7,
+     "ai": 38.7,
+     "claude": 44.4
+    },
+    {
+     "value": "twist_or_reversal_focused",
+     "label": "twist_or_reversal_focused",
+     "human": 23.6,
+     "ai": 13.3,
+     "claude": 5.6
+    },
+    {
+     "value": "iterative_reframing_of_the_same_events",
+     "label": "iterative_reframing_of_the_same_events",
+     "human": 25.9,
+     "ai": 16.9,
+     "claude": 16.4
+    }
+   ]
+  },
+  {
+   "id": "SIT_GEN_004",
+   "name": "Tone Toward Genre Conventions",
+   "dimension": "situatedness",
+   "set": "claude",
+   "type": "categorical",
+   "question": "What is the dominant tonal stance the story takes toward its own genre conventions?",
+   "how": "Assess narration and dialogue for signals of mockery, affectionate exaggeration, or critique of genre tropes; determine whether the text mainly treats its genre devices straight, gently jokes about them, outright spoofs them, uses them to critique the genre, or combines these attitudes.",
+   "options": [
+    {
+     "value": "earnest_sincere",
+     "label": "earnest_sincere",
+     "human": 64.7,
+     "ai": 83.7,
+     "claude": 84.2
+    },
+    {
+     "value": "lightly_ironic_playful",
+     "label": "lightly_ironic_playful",
+     "human": 15.1,
+     "ai": 5.4,
+     "claude": 4.9
+    },
+    {
+     "value": "parodic_or_spoofing",
+     "label": "parodic_or_spoofing",
+     "human": 0.7,
+     "ai": 0.1,
+     "claude": 0.0
+    },
+    {
+     "value": "critical_or_deconstructive",
+     "label": "critical_or_deconstructive",
+     "human": 3.1,
+     "ai": 2.3,
+     "claude": 1.3
+    },
+    {
+     "value": "nostalgic_reverent",
+     "label": "nostalgic_reverent",
+     "human": 2.4,
+     "ai": 4.6,
+     "claude": 7.2
+    },
+    {
+     "value": "ambivalently_mixed",
+     "label": "ambivalently_mixed",
+     "human": 13.8,
+     "ai": 3.9,
+     "claude": 2.4
+    }
+   ]
+  }
+ ]
+}
