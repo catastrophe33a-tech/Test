@@ -1,4 +1,4 @@
-/* shawasify: plain JavaScript, no dependencies, no network requests. */
+/* shawasify: plain JavaScript, no dependencies. Only loads its own files. */
 (function () {
 'use strict';
 
@@ -112,6 +112,7 @@ const artIndex = t => t.art != null ? t.art : hash(t.album && t.album !== 'Unkno
 const pairFor = t => PAIRS[artIndex(t) % PAIRS.length];
 const coverUrls = new Map(), tints = new Map();
 function art(t) {
+  if (t.coverUrl) return `background-image:url("${t.coverUrl}")`;
   if (t.cover) {
     if (!coverUrls.has(t.id)) coverUrls.set(t.id, URL.createObjectURL(t.cover));
     return `background-image:url("${coverUrls.get(t.id)}")`;
@@ -120,11 +121,11 @@ function art(t) {
   return `background-image:${SHAPES[artIndex(t) % SHAPES.length](p[0], p[1])}`;
 }
 async function tintFor(t) {
-  if (!t.cover) return pairFor(t)[0];
+  if (!t.cover && !t.coverUrl) return pairFor(t)[0];
   if (!tints.has(t.id)) {
     try {
       /* Average the cover, letting vivid pixels count for more so the tint is not muddy. */
-      const bmp = await createImageBitmap(t.cover), c = document.createElement('canvas');
+      const bmp = await createImageBitmap(t.cover || await (await fetch(t.coverUrl)).blob()), c = document.createElement('canvas');
       c.width = c.height = 24;
       const g = c.getContext('2d'); g.drawImage(bmp, 0, 0, 24, 24);
       const d = g.getImageData(0, 0, 24, 24).data, sum = [0, 0, 0]; let total = 0;
@@ -268,8 +269,8 @@ function applyVolume() {
 function load(t, autoplay = true) {
   current = t;
   if (srcUrl) URL.revokeObjectURL(srcUrl);
-  srcUrl = URL.createObjectURL(t.file || renderDemo(t));
-  audio.src = srcUrl;
+  srcUrl = t.url ? null : URL.createObjectURL(t.file || renderDemo(t));
+  audio.src = t.url || srcUrl;
   if (autoplay) play();
   mediaInfo(t); renderLyrics(); sync(); syncTime(); applyTint();
 }
@@ -695,7 +696,7 @@ function trackMenu(anchor, t) {
     [t.liked ? 'Unlike' : 'Like', () => toggleLike(t)]
   ];
   if (p) items.push(['Remove from playlist', () => { p.ids = p.ids.filter(id => id !== t.id); saveMeta(); renderSidebar(); renderView(); $('main').focus(); }]);
-  items.push(['Remove from library', () => removeTracks([t.id])]);
+  if (!t.url) items.push(['Remove from library', () => removeTracks([t.id])]);
   openMenu(anchor, items);
 }
 function headMenu() {
@@ -939,6 +940,38 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 
+/* ---------- Public songs ---------- */
+/* A hosted copy can ship a songs.json (see build-songs.js). Those songs replace the demos for every visitor. */
+async function loadPublic() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  let list;
+  try { const r = await fetch('songs.json', { cache: 'no-cache' }); if (!r.ok) return; list = await r.json(); } catch (e) { return; }
+  if (!Array.isArray(list) || !list.length) return;
+  const now = Date.now(), pub = list.map((s, i) => {
+    const id = 'pub-' + s.file, old = byId(id) || {};
+    return Object.assign({ liked: false, duration: 0, added: now - i }, old, s, { id, coverUrl: s.coverUrl || '', fileName: s.file });
+  });
+  const keep = new Set(pub.map(t => t.id)), gone = tracks.filter(t => t.demo || (t.url && !keep.has(t.id))).map(t => t.id), lost = new Set(gone);
+  tracks = pub.concat(tracks.filter(t => !lost.has(t.id) && !keep.has(t.id)));
+  playlists = playlists.filter(p => !p.ids.length || p.ids.some(id => !lost.has(id)));
+  playlists.forEach(p => { p.ids = p.ids.filter(id => !lost.has(id)); });
+  dropTracks(gone); saveMeta(); if (db) saveTracks(pub);
+  return pub;
+}
+async function fillDurations(list) {
+  for (const t of list) if (!t.duration) {
+    await new Promise(done => {
+      const a = new Audio(); a.preload = 'metadata';
+      a.onloadedmetadata = () => { if (isFinite(a.duration)) t.duration = a.duration; done(); };
+      a.onerror = done; setTimeout(done, 10000); a.src = t.url;
+    });
+    const row = [...$('rows').children].find(tr => tr.dataset.id === t.id);
+    if (row) row.querySelector('.time').textContent = clock(t.duration);
+    $('headMeta').textContent = totals(viewTracks());
+    if (db) saveTracks([t]);
+  }
+}
+
 /* ---------- Start ---------- */
 (async function start() {
   setMode('bars');
@@ -947,8 +980,10 @@ addEventListener('keydown', e => {
   if (db) try { [meta, tracks] = await Promise.all([transact('meta', 'readonly', s => s.get('state')), transact('tracks', 'readonly', s => s.getAll())]); } catch (e) { db = null; tracks = []; }
   if (meta) { playlists = meta.playlists; shuffle = meta.shuffle; repeat = meta.repeat; volume = meta.volume; muted = meta.muted; tracks.sort((a, b) => b.added - a.added); }
   else { seed(); if (db) { await saveTracks(tracks); saveMeta(); } }
-  applyVolume(); renderSidebar();
+  const pub = await loadPublic();
+  applyVolume();
   view = playlistOf('pl-late') ? 'pl-late' : 'all';
   renderSidebar(); renderView(); renderLyrics(); syncTime();
+  if (pub) fillDurations(pub);
 })();
 })();
