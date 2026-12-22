@@ -33,6 +33,8 @@ Made from two parts of the 352x640 clip, every other frame: frames 24-92 cropped
 Al Jazeera also published a vehicle fire at Batha on the Baghdad-Basra road, and its first report counted 2 Iranians among the 4 dead.
 visit.jpg: al-Zaidi's visit to Jurf al-Sakhar, Friday 18 Dec 2026, supplied by the user. Place and date match the photo of the same moment that Reuters credits to the prime minister's media office: https://www.reuters.com/ar/world/W3MDRBDFWBPBHA3AKXSNJCZJNY-2026-12-18/ . The publisher of this exact frame was not given. Optional: the card appears only when the file exists.
 Prepared from the 450x254 original with `ffmpeg -i PHOTO -vf "scale=1350:-2:flags=lanczos,gblur=sigma=0.7,unsharp=7:7:0.9,hue=s=0,eq=contrast=1.12,noise=alls=7:allf=u" -q:v 2 assets/img/visit.jpg` (plain enlargement, no AI).
+Cover (`node cover.mjs`): the portrait halfi.png, a drawn drone (not a specific model) and one frame of the GEOPWATCH clip, credited on the cover. cover-fire.png is source frame 44, cropped above the mark:
+`ffmpeg -i CLIP -vf "select='eq(n,44)',crop=352:400:0:0,deblock=filter=strong:block=8:alpha=0.12:beta=0.07,scale=1408:1600:flags=lanczos,gblur=sigma=1.6,unsharp=9:9:0.8" -frames:v 1 assets/img/cover-fire.png`
 mq9.jpg and type.jpg are optional: build.mjs adds those shots only when the files exist.
 All converted to black and white and cropped. Map: Natural Earth, public domain.
 
