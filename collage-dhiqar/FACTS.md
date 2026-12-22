@@ -27,5 +27,7 @@ Archive media is labelled on screen and does not show the events themselves.
 | mq9.jpg | MQ-9 Reaper aerial video DOD 107212162-5e1342c0d88af.webm, Nevada 2019 | Senior Airman Haley Stevens, U.S. Air Force | Public domain |
 | type.jpg | Typewriter Optima M12 - typing.webm | Sounds of Changes | CC BY 3.0 |
 
+fire.jpg: footage of the burning vehicle, from a clip published by Ajial (ajial.net) and supplied by the user. All rights stay with its owner; credited on screen.
+Al Jazeera also published a vehicle fire at Batha on the Baghdad-Basra road, and its first report counted 2 Iranians among the 4 dead.
 mq9.jpg and type.jpg are optional: build.mjs adds those shots only when the files exist.
 All converted to black and white and cropped. Map: Natural Earth, public domain.
