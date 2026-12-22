@@ -1,0 +1,18 @@
+{
+  "name": "collage-remotion",
+  "private": true,
+  "scripts": {
+    "prep": "node scripts/prep.mjs",
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx Collage out/collage.mp4 --muted"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.551",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2"
+  }
+}
