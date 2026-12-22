@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // "Dhi Qar strike": vertical 1080x1920 Arabic reel in the Vox-style look of the collage skill.
 //   node build.mjs   writes index.html and sfx.json. Facts and sources: FACTS.md
-import {readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {geoMercator, geoPath} from 'd3-geo';
 import {feature} from 'topojson-client';
-import {CSS, DEFS, HELPERS, EYE, torn} from './collage-kit.mjs';
+import {CSS, DEFS, HELPERS, torn} from './collage-kit.mjs';
+import {bake, M} from './bake.mjs';
 
 const DUR = 62, W = 1080, H = 1920, PAD = 70;
 const RED = '#D9352B', INK = '#141210', CREAM = '#F4EFE6', PAPER = '#ECE4D4', DARK = '#1F1D1B';
@@ -14,6 +15,13 @@ const sfx = (t, f, g) => SFX.push([+t.toFixed(3), f, g]);
 const T = (s) => js.push(s);
 
 /* ---------- building blocks ---------- */
+const BAKE = {};
+const baked = (name, w, inner) => { BAKE[name] = {w, inner}; return `<div class="cut bk"><img src="assets/baked/${name}.png" style="width:${w + 2 * M}px;margin:${-M}px;max-width:none;" alt=""/></div>`; };
+const photo = (name, w, file) => baked(name, w, `<img class="cut" src="assets/img/${file}" alt=""/>`);
+const has = (f) => existsSync(new URL(`./assets/img/${f}`, import.meta.url));
+// archive footage as a sprite sheet (cols x rows of frames), stepped by the timeline
+const clip = (id, file, cols, rows, style) => `<div id="${id}" style="position:absolute;background:url(assets/img/${file}) 0 0/${cols * 100}% ${rows * 100}% no-repeat;${style}"></div>`;
+const play = (tl, id, t, d, from, to, cols, rows, loops = 1) => T(`play(${tl},"#${id}",${t},${d},${from},${to},${cols},${rows},${loops});`);
 const row = (y, inner) => `<div style="position:absolute;left:0;right:0;top:${y}px;display:flex;justify-content:center;">${inner}</div>`;
 const tagC = (id, text, y, kind = '', size = 46) => row(y, `<div class="tag ${kind}" id="${id}" style="position:relative;font-size:${size}px;">${text}</div>`);
 const tagAt = (id, text, x, y, kind = '', size = 38) => `<div class="tag ${kind}" id="${id}" style="left:${x}px;top:${y}px;font-size:${size}px;">${text}</div>`;
@@ -38,6 +46,7 @@ const scene = (id, at, end, edge, bg, inner) => {
     T(`tl.fromTo("#${id}",{${axis}:${from}},{${axis}:0,duration:.42,ease:"power3.inOut",immediateRender:true},${at});`);
     sfx(at, 'paper-slide', 1); sfx(at, 'whoosh', 0.3);
   }
+  T(`tl.set("#${id}",{filter:"none"},${(at + 0.45).toFixed(2)});`); // the big soft shadow is only seen while the sheet slides in
   if (end < DUR) T(`tl.set("#${id}",{visibility:"hidden"},${end});`);
   T(`tl.fromTo("#${id}in",{scale:1},{scale:1.045,transformOrigin:"540px 860px",duration:${(end - at).toFixed(2)},ease:"none",immediateRender:false},${at});`);
 };
@@ -71,6 +80,12 @@ const TANK = `<svg class="cut" viewBox="-300 -190 620 260" style="overflow:visib
 const star = (n, r1, r2, seed) => Array.from({length: n * 2}, (_, i) => { const r = (i % 2 ? r2 : r1) * (0.82 + 0.3 * Math.abs(Math.sin(seed + i * 2.7))); const a = (i * Math.PI) / n; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 const item = (id, x, y, w, inner) => `<div class="it" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;">${inner}</div>`;
 
+/* ===== cold open: archive drone footage. Runs before the rest, which is shifted by INTRO seconds ===== */
+const INTRO = has('mq9.jpg') ? 2.6 : 0;
+const cold = !INTRO ? '' : `<div class="sheetw" id="s0" style="left:${-PAD}px;top:${-PAD}px;width:${W + 2 * PAD}px;height:${H + 2 * PAD}px;filter:none;"><div class="sheet" style="background:${DARK};clip-path:${torn(W + 2 * PAD, H + 2 * PAD, 'b', 28, 26)};overflow:hidden;"><div style="position:absolute;left:${PAD}px;top:${PAD}px;width:${W}px;height:${H}px;">
+  ${clip('mq9', 'mq9.jpg', 6, 6, `left:0;top:0;width:${W}px;height:${H}px;`)}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.55),transparent 35%,transparent 50%,rgba(20,18,16,.75));"></div>
+  ${tagC('t0x', 'أرشيف: مسيّرة أمريكية MQ-9', 250, 'w', 34)}${title('ti0', 'ضربة بمسيّرة', 1080, 185)}${tagC('t0a', 'البطحاء – ذي قار', 1290, 'r', 80)}</div></div></div>`;
+
 /* ===== S1 0-5.4: the place ===== */
 const m1 = map('m1', [44.4, 32.6], 5300, 560, 790);
 scene('s1', 0, 5.8, '', PAPER, `
@@ -97,7 +112,7 @@ scene('s2', 5.3, 11.7, 't', DARK, `
   <div id="lane" style="position:absolute;left:-400px;top:1020px;width:2400px;height:16px;background:repeating-linear-gradient(90deg,${CREAM} 0 110px,transparent 110px 200px);"></div>
   <svg id="burst" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;opacity:0;"><g transform="translate(560 780)"><polygon points="${star(15, 640, 380, 1)}" fill="${CREAM}"/><polygon points="${star(14, 560, 310, 4)}" fill="${RED}"/><polygon points="${star(12, 330, 180, 2)}" fill="${INK}"/><polygon points="${star(10, 230, 120, 6)}" fill="${CREAM}"/></g></svg>
   ${overlay(`<path id="fly" d="M 1130 420 Q 900 690 700 700" fill="none" stroke="${RED}" stroke-width="8" stroke-dasharray="3 20" stroke-linecap="round"/>`)}
-  ${item('car', 130, 640, 640, CAR)}${item('drone', 560, 610, 220, `<div style="transform:rotate(-104deg);">${DRONE}</div>`)}
+  ${item('car', 130, 640, 640, baked('car', 640, CAR))}${item('drone', 560, 610, 220, `<div style="transform:rotate(-104deg);">${baked('drone', 220, DRONE)}</div>`)}
   ${tagC('t2x', 'رسم توضيحي', 250, 'w', 32)}
   ${title('h2a', 'مسيّرة بارتفاع منخفض', 1165, 112)}${tagC('t2b', 'اخترقت النافذة الخلفية', 1335, 'r', 64)}${tagC('t2c', 'حسب شاهد عيان ومسؤول محلي', 1450, 'w', 34)}
   <div id="flash" style="position:absolute;inset:-80px;background:#fff;opacity:0;"></div>`);
@@ -117,7 +132,7 @@ slam('t2b', 8.95); pop('t2c', 9.6, 2);
 scene('s3', 11.2, 17.8, 'l', PAPER, `
   ${grid(-20, 380, 420, 420, -5)}
   <div id="r3w" style="position:absolute;inset:0;opacity:0;">${rings('r3', 640, 760, 470, PAPER)}</div>
-  ${item('halfi', 235, 330, 800, `<img class="cut" src="assets/img/halfi.png" alt=""/>`)}
+  ${item('halfi', 235, 330, 800, photo('halfi', 800, 'halfi.png'))}
   <div style="position:absolute;left:0;right:0;top:1170px;height:900px;background:${DARK};clip-path:${torn(W, 900, 't', 26, 24)};"></div>
   <div class="serif" id="n4" style="position:absolute;left:50px;top:215px;font-size:420px;line-height:1;color:${RED};opacity:0;">4</div>${tagAt('t3a', 'قتلى', 90, 640, '', 70)}
   ${title('ti3', 'أبو صالح الحلفي', 1105, 138)}${tagC('t3b', 'قيادي بارز بكتائب حزب الله', 1290, 'r', 54)}${tagC('t3c', '+ 3 إيرانيين', 1410, 'w', 62)}
@@ -129,29 +144,33 @@ enter('halfi', 12.6, {x: 1000, rotation: 8}, 0.5); slam('ti3', 13.4); pop('t3b',
 /* ===== S4 17.4-23.6: who said what ===== */
 const claim = (id, y, who, what, r) => paper(id, 80, y, 920, 270, `<div class="tag" style="opacity:1;right:44px;top:34px;font-size:42px;">${who}</div><div class="serif" style="position:absolute;right:44px;left:30px;top:112px;text-align:right;font-size:80px;line-height:1.3;white-space:nowrap;">${what}</div>`) + `<i data-r="${r}"></i>`;
 scene('s4', 17.4, 24, 'r', DARK, `
-  <div style="position:absolute;left:560px;top:120px;">${''}</div>${rings('r4', 540, 860, 760, DARK)}
+  ${rings('r4', 540, 860, 760, DARK)}${has('type.jpg') ? clip('typ', 'type.jpg', 6, 6, `left:0;top:0;width:${W}px;height:${H}px;opacity:.5;`) + tagC('t4x', 'لقطة أرشيفية', 1400, 'w', 30) : ''}
   ${claim('k1', 330, 'الحكومة العراقية', 'أدانت.. وفتحت تحقيق', -2)}${claim('k2', 680, 'كتائب حزب الله', 'اتهمت أمريكا وإسرائيل', 2)}${claim('k3', 1030, 'مسؤول أمريكي – أكسيوس', 'أمريكا نفّذت الضربة', -2)}
   ${overlay(mk('u4', 'M 330 1282 C 520 1270, 760 1276, 945 1264', 13))}`);
 T(`tl.fromTo("#r4",{scale:.3,opacity:.5},{scale:1.25,opacity:.5,duration:6.2,ease:"none",immediateRender:false},17.4);`);
 [['k1', 17.9, -1100, -2], ['k2', 19.3, 1100, 2], ['k3', 20.9, -1100, -2]].forEach(([id, t, x, r]) => enter(id, t, {x, rotation: r * 5, end: r}, 0.45));
 draw('u4', 21.7, 0.45);
+if (has('type.jpg')) { play('tl', 'typ', 17.4, 6.4, 0, 35, 6, 6, 2); T(`tl.set("#t4x",{opacity:1},17.4);`); [18.4, 18.6, 18.8, 19.0, 19.9, 20.1, 20.3, 21.5, 21.7].forEach((t) => sfx(t, 'tick', 0.5)); }
 
 /* ===== S5 23.6-29.2: the hook, the eye and the rewind ===== */
-const EX = 540, EY = 900, EW = 760, EH = 480, ES = 0.4, PX = EYE.pupil[0] * ES, PR = EYE.r * ES, DIVE = 26.6;
+const EX = 540, EY = 900, EW = 760, EH = 480, DIVE = 26.6;
 scene('s5', 23.6, 29.0, 't', RED, `
   <div id="z5" style="position:absolute;inset:0;">
     <div id="eye" style="position:absolute;left:${EX - EW / 2}px;top:${EY - EH / 2}px;width:${EW}px;height:${EH}px;opacity:0;">
       <div style="position:absolute;inset:-26px;border-radius:50%;background:${INK};"></div><div style="position:absolute;inset:-16px;border-radius:50%;background:${CREAM};"></div>
-      <div style="position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;"><img src="assets/img/eye.jpg" style="position:absolute;width:${2000 * ES}px;left:${EW / 2 - PX}px;top:${EH / 2 - PX}px;filter:grayscale(1) contrast(1.35);" alt=""/><div style="position:absolute;left:${EW / 2 - PR}px;top:${EH / 2 - PR}px;width:${2 * PR}px;height:${2 * PR}px;border-radius:50%;background:${INK};"></div></div>
+      <div style="position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;">${clip('eyec', 'eyeclip.jpg', 6, 6, 'left:-91px;top:-8px;width:960px;height:549px;')}</div>
     </div></div>
   ${title('ti5', 'بس شنو السبب؟', 330, 165)}${tagC('t5', 'ليش بهذا التوقيت تحديداً؟', 1270, '', 66)}
   <div id="rw" style="position:absolute;inset:-80px;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 4px,transparent 4px 11px);"></div>
-  <div class="serif" id="day" style="position:absolute;left:0;right:0;top:600px;text-align:center;font-size:560px;line-height:1;color:${CREAM};opacity:0;text-shadow:12px 0 ${RED},-12px 0 #777;">21</div>
-  <div id="dayT" style="position:absolute;left:0;right:0;top:0;opacity:0;">${row(1190, `<div class="tag r" style="position:relative;opacity:1;font-size:80px;">ديسمبر</div>`)}<svg width="240" height="110" style="position:absolute;left:420px;top:430px;"><path d="M112 5 L10 55 L112 105Z M228 5 L126 55 L228 105Z" fill="${CREAM}"/></svg></div>`);
+  <svg id="clk" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;opacity:0;"><g transform="translate(540 850)"><circle r="452" fill="${RED}"/><circle r="436" fill="${CREAM}"/><circle r="404" fill="none" stroke="${INK}" stroke-width="6"/>${Array.from({length: 60}, (_, i) => `<path d="M0 -396 V${i % 5 ? -378 : -340}" stroke="${INK}" stroke-width="${i % 5 ? 5 : 15}" transform="rotate(${i * 6})"/>`).join('')}<g id="hh"><path d="M-15 40 L-10 -215 L0 -240 L10 -215 L15 40Z" fill="${INK}"/></g><g id="mh"><path d="M-11 60 L-6 -310 L0 -335 L6 -310 L11 60Z" fill="${INK}"/></g><g id="sh"><path d="M-4 90 L-3 -350 L3 -350 L4 90Z" fill="${RED}"/></g><circle r="24" fill="${RED}"/></g></svg>
+  <div class="serif" id="day" style="position:absolute;left:0;right:0;top:570px;text-align:center;font-size:560px;line-height:1;color:${RED};opacity:0;-webkit-text-stroke:30px ${CREAM};paint-order:stroke fill;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45));">21</div>
+  <div id="dayT" style="position:absolute;left:0;right:0;top:0;opacity:0;">${row(1335, `<div class="tag r" style="position:relative;opacity:1;font-size:80px;">ديسمبر</div>`)}<svg width="240" height="110" style="position:absolute;left:420px;top:270px;"><path d="M112 5 L10 55 L112 105Z M228 5 L126 55 L228 105Z" fill="${CREAM}"/></svg></div>`);
 slam('ti5', 23.95); T(`tl.fromTo("#eye",{opacity:1,scale:0,rotation:-20},{opacity:1,scale:1,rotation:-3,duration:.35,ease:sm("back.out(1.8)",.35),immediateRender:false},24.6);`); sfx(24.6, 'paper-tap', 1);
+play('tl', 'eyec', 24.8, 1.6, 0, 14, 6, 6); play('tl', 'eyec', 26.4, 0.9, 24, 35, 6, 6);
 pop('t5', 25.3); [25.3, 25.7, 26.1, 26.5].forEach((t) => sfx(t, 'tick', 0.9));
 T(`tl.to(["#ti5","#t5"],{opacity:0,duration:.15},${DIVE});tl.to("#eye",{rotation:0,duration:.6},${DIVE});dive("#z5",${DIVE},1.0,[${EX},${EY}],22,[${W},${H + (EY * 2 - H)}]);`);
-T(`tl.set(["#rw","#day","#dayT"],{opacity:1},${DIVE + 0.35});`);
+T(`[["#hh",-120],["#mh",-1440],["#sh",-2700]].forEach(([q,a])=>tl.fromTo(q,{rotation:-a%360*.1,svgOrigin:"0 0"},{rotation:a,svgOrigin:"0 0",duration:1.75,ease:"power2.out",immediateRender:false},${DIVE + 0.35}));`);
+T(`tl.set(["#clk","#rw","#day","#dayT"],{opacity:1},${DIVE + 0.35});`);
 [20, 19, 18].forEach((n, i) => { T(`tl.set("#day",{textContent:"${n}"},${(DIVE + 0.85 + i * 0.42).toFixed(2)});`); });
 T(`tl.fromTo("#day",{scale:1.35},{scale:1,duration:.22,ease:"back.out(2)",immediateRender:false},${DIVE + 1.69});`);
 sfx(DIVE, 'rewind', 2); sfx(DIVE + 1.69, 'hit', 1.4);
@@ -184,17 +203,17 @@ pop('t7a', 37.3); slam('t7b', 38.1, 2); pop('t7c', 38.7);
 
 /* ===== S8 40.2-44.6: the army goes in ===== */
 scene('s8', 40.2, 45, 'l', PAPER, `
-  ${grid(-20, 300, 520, 420, -4)}<div style="position:absolute;left:60px;top:560px;width:960px;height:620px;clip-path:${torn(960, 620, 'ltrb', 14, 20)};overflow:hidden;background:#EFE7D6;">${rings('r8', 480, 330, 700)}</div>
-  ${item('tank', 120, 700, 840, TANK)}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1110, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1275, '', 66)}${tagC('t8c', 'رسم توضيحي', 1395, 'w', 30)}`);
-T(`tl.fromTo("#r8",{scale:.5},{scale:1.2,duration:4.6,ease:"none",immediateRender:false},40.2);`);
-enter('tank', 40.6, {x: 1200}, 0.7); sfx(40.5, 'rumble', 1.4); slam('ti8', 41.0); slam('t8a', 41.7, -3); pop('t8b', 42.6); T(`tl.set("#t8c",{opacity:1},40.6);`);
-T(`tl.to("#tank",{x:-40,duration:2.6,ease:sm("none",2.6)},41.4);`);
+  <img id="bg8" src="assets/img/tank2.jpg" style="position:absolute;left:-520px;top:0;height:${H}px;max-width:none;opacity:.42;mix-blend-mode:multiply;" alt=""/>
+  ${item('tank', 60, 520, 960, photo('tank1', 960, 'tank1.jpg'))}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1130, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1295, '', 66)}${tagC('t8c', 'صور أرشيف للجيش العراقي – 2011', 1420, 'w', 30)}`);
+T(`tl.fromTo("#bg8",{x:0},{x:140,duration:4.8,ease:"none",immediateRender:false},40.2);`);
+enter('tank', 40.6, {x: 1200, rotation: 9, end: -2}, 0.5); sfx(40.5, 'rumble', 1.4); slam('ti8', 41.0); slam('t8a', 41.7, -3); pop('t8b', 42.6); T(`tl.set("#t8c",{opacity:1},40.2);`);
+T(`tl.to("#tank",{scale:1.05,duration:3.2,ease:"none"},41.4);`);
 
 /* ===== S9 44.6-52.4: the statement (both pages exactly as supplied) ===== */
 scene('s9', 44.6, 52.8, 't', DARK, `
   ${title('ti9', 'بيان الكتائب', 255, 165)}
-  ${item('st1', 60, 500, 560, `<img class="cut" src="assets/img/st1.jpg" alt=""/>`)}
-  <div class="it" id="st2" style="left:330px;top:500px;width:680px;"><img class="cut" src="assets/img/st2.jpg" alt=""/><svg viewBox="0 0 1004 1280" style="position:absolute;inset:0;width:100%;overflow:visible;"><path class="mk" id="q1" d="M 940 204 C 700 196, 330 208, 98 200" style="stroke-width:12;"/><path class="mk" id="q2" d="M 940 254 C 850 248, 690 258, 640 252" style="stroke-width:12;"/>${ring('q3', 818, 1226, 118, 34, 9)}</svg></div>
+  ${item('st1', 60, 500, 560, photo('st1', 560, 'st1.jpg'))}
+  <div class="it" id="st2" style="left:330px;top:500px;width:680px;">${photo('st2', 680, 'st2.jpg')}<svg viewBox="0 0 1004 1280" style="position:absolute;inset:0;width:100%;overflow:visible;"><path class="mk" id="q1" d="M 940 204 C 700 196, 330 208, 98 200" style="stroke-width:12;"/><path class="mk" id="q2" d="M 940 254 C 850 248, 690 258, 640 252" style="stroke-width:12;"/>${ring('q3', 818, 1226, 118, 34, 9)}</svg></div>
   ${paper('c9', 50, 1090, 980, 370, `<div class="tag r" style="opacity:1;right:48px;top:34px;font-size:40px;">المسؤول الأمني أبو مجاهد العساف</div><div class="serif" style="position:absolute;right:44px;left:44px;top:122px;text-align:center;font-size:84px;line-height:1.28;">«لم يعد هناك ما<br/>يستدعي الوساطة»</div>`)}
   ${tagC('t9', 'مع علي الزيدي – 21 ديسمبر', 1465, 'w', 44)}`);
 slam('ti9', 45.0); enter('st1', 45.4, {x: -900, rotation: -16, end: -7}, 0.45); enter('st2', 45.8, {x: 900, rotation: 14, end: 4}, 0.45);
@@ -205,9 +224,11 @@ T(`tl.to(["#st1","#st2"],{y:-26,duration:3.6,ease:sm("none",3.6)},48.6);`);
 /* ===== S10 52.4-57: the older files ===== */
 const file = (id, y, a, b) => paper(id, 70, y, 940, 400, `<div style="position:absolute;right:60px;top:-46px;width:330px;height:70px;background:#CFC5B0;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);"></div><div class="serif" style="position:absolute;right:50px;left:30px;top:60px;text-align:right;font-size:112px;line-height:1.25;">${a}</div><div class="tag" style="opacity:1;right:50px;top:250px;font-size:50px;">${b}</div>`, '#E6DCC6');
 scene('s10', 52.4, 57.4, 'r', PAPER, `
-  <div style="position:absolute;left:0;top:240px;width:${W}px;height:1300px;background:${RED};clip-path:${torn(W, 1300, 'tb', 26, 24)};"></div>
-  ${title('ti10', 'ملفات انفتحت', 265, 150)}${file('f1', 560, 'نازحو جرف الصخر', 'أول وجبة رجعت بنفس يوم الضربة')}${file('f2', 1040, 'مغيبو الصقلاوية', 'نواب يطالبون بكشف مصيرهم')}`);
-slam('ti10', 52.8); enter('f1', 53.3, {x: 1100, rotation: 8, end: -2}, 0.45); enter('f2', 54.8, {x: -1100, rotation: -8, end: 2}, 0.45);
+  <div style="position:absolute;left:0;top:240px;width:${W}px;height:1300px;background:${RED};clip-path:${torn(W, 1300, 'tb', 26, 24)};overflow:hidden;"><img id="bg10" src="assets/img/boxes.jpg" style="position:absolute;left:-420px;top:-20px;height:1340px;max-width:none;mix-blend-mode:multiply;opacity:.75;" alt=""/></div>
+  ${item('camp', 60, 480, 640, photo('camp', 640, 'camp.jpg'))}${tagAt('t10x', 'أرشيف 2014 – مخيم شمال العراق', 90, 505, 'w', 28)}
+  ${title('ti10', 'ملفات انفتحت', 265, 150)}${file('f1', 740, 'نازحو جرف الصخر', 'أول وجبة رجعت بنفس يوم الضربة')}${file('f2', 1170, 'مغيبو الصقلاوية', 'نواب يطالبون بكشف مصيرهم')}`);
+slam('ti10', 52.8); enter('camp', 53.1, {x: -900, rotation: -14, end: -4}, 0.45); pop('t10x', 53.5); T(`tl.to("#camp",{scale:1.04,duration:3.6,ease:"none"},53.7);tl.fromTo("#bg10",{x:0},{x:120,duration:5,ease:"none",immediateRender:false},52.4);`);
+enter('f1', 53.7, {x: 1100, rotation: 8, end: -2}, 0.45); enter('f2', 55.0, {x: -1100, rotation: -8, end: 2}, 0.45);
 
 /* ===== S11 57-62: the question ===== */
 const m11 = map('m11', [44.6, 32.4], 5000, 540, 740);
@@ -218,6 +239,7 @@ scene('s11', 57, DUR, 't', DARK, `
   ${title('ti11', 'خلط أوراق؟', 1010, 170)}${tagC('t11c', 'لو مرحلة جديدة؟', 1215, 'r', 84)}${tagC('t11d', 'اكتبولي رأيكم بالتعليقات', 1355, 'w', 50)}${tagC('t11e', '<bdi dir="ltr" style="text-transform:none;">@xtqreports</bdi>', 1470, '', 50)}`);
 enter('m11', 57.25, {y: -900, rotation: 6}, 0.45); pop('p11a', 57.8); pop('t11a', 57.85); draw('l11', 58.0, 0.45); pop('p11b', 58.4); pop('t11b', 58.45); slam('ti11', 58.8); slam('t11c', 59.6, 2); pop('t11d', 60.3); pop('t11e', 60.6, 3);
 
+await bake(BAKE, process.argv.includes('--bake'));
 const face = (fam, file, range) => `@font-face{font-family:"${fam}";src:url(assets/fonts/${file}) format("woff2");font-weight:100 900;${range ? `unicode-range:${range};` : ''}}`;
 const html = `<!doctype html><html lang="ar" data-resolution="portrait"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${W}, height=${H}"/>
 <script src="assets/gsap.min.js"></script><style>
@@ -226,13 +248,19 @@ ${CSS.replace(/"(Archivo Narrow|Permanent Marker|Playfair Display)"/g, '"CairoA"
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${DARK};}
 .serif,.t3d{font-family:"Num","Rk";font-weight:400;letter-spacing:0;direction:rtl;} .serif#n4,.serif#day{font-weight:900;}
 .tag{font-family:"CairoL","CairoA";font-weight:900;direction:rtl;line-height:1.5;padding:4px 24px;}
+img{image-rendering:auto;} .it .bk,.bk{display:flow-root;filter:none!important;} .it .bk img,.bk img{display:block;filter:none!important;}
 .news{font-family:"Rk";font-weight:400;font-size:27px;direction:rtl;line-height:1.5;}
 </style></head><body>${DEFS}
-<div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}"><div id="stage" class="clip" data-start="0" data-duration="${DUR}" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion><div id="cam" style="position:absolute;inset:0;">${scenes.join('\n')}</div><div id="grain"></div><div id="vig"></div></div></div>
-<script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});${HELPERS}
+<div id="root" data-composition-id="main" data-start="0" data-duration="${DUR + INTRO}" data-width="${W}" data-height="${H}"><div id="stage" class="clip" data-start="0" data-duration="${DUR + INTRO}" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion><div id="cam" style="position:absolute;inset:0;">${scenes.join('\n')}${cold}</div><div id="grain"></div><div id="vig"></div></div></div>
+<script>window.__timelines=window.__timelines||{};const main=gsap.timeline({paused:true}),tl=gsap.timeline();${HELPERS}
+const play=(tl,sel,at,d,from,to,cols,rows,loops)=>{const el=document.querySelector(sel),o={p:0},n=to-from+1;tl.fromTo(o,{p:0},{p:1,duration:d,ease:"none",immediateRender:false,onUpdate:()=>{const k=from+Math.min(n*loops-1,Math.floor(o.p*n*loops))%n;el.style.backgroundPosition=(k%cols)*100/(cols-1)+"% "+Math.floor(k/cols)*100/(rows-1)+"%";}},at);};
 boil(${DUR});
 ${js.join('\n')}
-window.__timelines["main"]=tl;</script></body></html>`;
+main.add(tl,${INTRO});
+${INTRO ? `play(main,"#mq9",0,2.7,0,35,6,6,1);main.set("#t0x",{opacity:1},0);main.fromTo("#ti0",{opacity:1,scale:1.5,rotation:3},{opacity:1,scale:1,rotation:-2,duration:.22,ease:"power4.in"},0);main.fromTo("#t0a",{opacity:0,scale:2,rotation:9},{opacity:1,scale:1,rotation:2,duration:.2,ease:"power4.in",immediateRender:false},.75);main.fromTo("#s0",{y:0},{y:${-H - 200},duration:.42,ease:"power3.inOut",immediateRender:false},${INTRO - 0.2});main.set("#s0",{visibility:"hidden"},${INTRO + 0.25});` : ''}
+window.__timelines["main"]=main;</script></body></html>`;
 writeFileSync(new URL('./index.html', import.meta.url), html);
+if (INTRO) { SFX.forEach((c) => { c[0] = +(c[0] + INTRO).toFixed(3); }); SFX.push([0, 'drone', 1.8], [0.2, 'hit', 1], [0.92, 'hit', 0.9], [INTRO - 0.2, 'paper-slide', 1]); }
+writeFileSync(new URL('./duration', import.meta.url), String(DUR + INTRO));
 writeFileSync(new URL('./sfx.json', import.meta.url), JSON.stringify(SFX.sort((a, b) => a[0] - b[0])));
 console.log('ok', SFX.length, 'cues');

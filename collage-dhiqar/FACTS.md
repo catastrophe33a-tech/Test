@@ -12,5 +12,20 @@
 - Saqlawiyah missing: https://www.alquds.co.uk/ (request to al-Zaidi to investigate)
 - Statement by Abu Mujahid al-Assaf, 21 Dec 2026, and the portrait: supplied by the user. The statement does not mention the strike itself.
 
-Illustrations: car, drone, tank and road line are drawn; the road line and pins are approximate.
-Credits: eye | "Iris of the Human Eye" | Mcorrens | CC BY-SA 3.0 | Wikimedia Commons. Map | Natural Earth | public domain.
+Illustrations: car, drone, clock and road line are drawn; the road line and pins are approximate.
+Archive media is labelled on screen and does not show the events themselves.
+
+## Media credits (Wikimedia Commons)
+
+| File here | Original | Author | Licence |
+|---|---|---|---|
+| eyeclip.jpg | Eye dilate.gif | Greyson Orlando | Public domain |
+| tank1.jpg | M1 Abrams training in Iraq (original).jpg, Jan 2011 | Chad Menegay, U.S. Army | Public domain |
+| tank2.jpg | M1 Abrams tanks in Iraqi service, Jan. 2011.jpg | Daneille Hendrix, U.S. Army | Public domain |
+| camp.jpg | UNHCR Camp (15947735935).jpg, northern Iraq 2014 | Enno Lenze | CC BY 2.0 |
+| boxes.jpg | Boxes of documents on repository shelving at The National Archives.jpg | The National Archives (UK) | CC BY 3.0 |
+| mq9.jpg | MQ-9 Reaper aerial video DOD 107212162-5e1342c0d88af.webm, Nevada 2019 | Senior Airman Haley Stevens, U.S. Air Force | Public domain |
+| type.jpg | Typewriter Optima M12 - typing.webm | Sounds of Changes | CC BY 3.0 |
+
+mq9.jpg and type.jpg are optional: build.mjs adds those shots only when the files exist.
+All converted to black and white and cropped. Map: Natural Earth, public domain.
