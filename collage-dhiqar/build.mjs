@@ -204,12 +204,14 @@ slam('ti7', 34.4); ['45', '46', '47'].forEach((n, i) => { enter(`b${n}`, 34.9 + 
 pop('t7a', 37.3); slam('t7b', 38.1, 2); pop('t7c', 38.7);
 
 /* ===== S8 40.2-44.6: the army goes in ===== */
+const VISIT = has('visit.jpg');
 scene('s8', 40.2, 45, 'l', PAPER, `
   <img id="bg8" src="assets/img/tank2.jpg" style="position:absolute;left:-520px;top:0;height:${H}px;max-width:none;opacity:.42;mix-blend-mode:multiply;" alt=""/>
-  ${item('tank', 60, 520, 960, photo('tank1', 960, 'tank1.jpg'))}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1130, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1295, '', 66)}${tagC('t8c', 'صور أرشيف للجيش العراقي – 2011', 1420, 'w', 30)}`);
+  ${item('tank', 60, 520, 960, photo('tank1', 960, 'tank1.jpg'))}${VISIT ? item('visit', 45, 565, 990, photo('visit', 990, 'visit.jpg')) + tagAt('t8v', 'زيارة الزيدي – 18 ديسمبر', 75, 590, 'w', 34) : ''}${title('ti8', 'الجيش دخل', 285, 190)}${tagC('t8a', 'جرف الصخر', 1130, 'r', 84)}${tagC('t8b', 'والزيدي زارها بنفسه', 1295, '', 66)}${tagC('t8c', VISIT ? 'صور الدبابات: أرشيف الجيش العراقي – 2011' : 'صور أرشيف للجيش العراقي – 2011', 1420, 'w', 30)}`);
 T(`tl.fromTo("#bg8",{x:0},{x:140,duration:4.8,ease:"none",immediateRender:false},40.2);`);
-enter('tank', 40.6, {x: 1200, rotation: 9, end: -2}, 0.5); sfx(40.5, 'rumble', 1.4); slam('ti8', 41.0); slam('t8a', 41.7, -3); pop('t8b', 42.6); T(`tl.set("#t8c",{opacity:1},40.2);`);
+enter('tank', 40.6, {x: 1200, rotation: 9, end: -2}, 0.5); sfx(40.5, 'rumble', 1.4); slam('ti8', 41.0); slam('t8a', VISIT ? 41.5 : 41.7, -3); pop('t8b', VISIT ? 42.4 : 42.6); T(`tl.set("#t8c",{opacity:1},40.2);`);
 T(`tl.to("#tank",{scale:1.05,duration:3.2,ease:"none"},41.4);`);
+if (VISIT) { enter('visit', 42.0, {x: -1200, rotation: -9, end: 1.5}, 0.45); pop('t8v', 42.55, 1.5); T(`tl.to("#visit",{scale:1.03,duration:2.4,ease:"none"},42.5);`); }
 
 /* ===== S9 44.6-52.4: the statement (both pages exactly as supplied) ===== */
 scene('s9', 44.6, 52.8, 't', DARK, `
