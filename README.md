@@ -14,6 +14,7 @@ A simple web-based document archive system built with Node.js and Express.
 - Express
 - Multer
 - HTML, CSS, JavaScript
+- GSAP (animation) and Lenis (smooth scrolling)
 
 ## Project Structure
 - server.js: Backend server and API.
