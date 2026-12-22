@@ -107,6 +107,8 @@ sfx(4.4, 'riser', 0.5);
 
 /* ===== S2 5.3-11.2: the strike (drawn, labelled as an illustration) ===== */
 const HIT = 7.2;
+// strike footage: each file is tied to its own on-screen credit; the first one present is used
+const FIRE = [['fire.jpg', 'أجيال – ajial.net'], ['fire-geopwatch.jpg', 'GEOPWATCH']].find(([f]) => has(f));
 scene('s2', 5.3, 11.7, 't', DARK, `
   <div style="position:absolute;left:0;top:880px;width:${W}px;height:300px;background:#3A3733;"></div><div style="position:absolute;left:0;top:872px;width:${W}px;height:10px;background:${CREAM};"></div>
   <div id="lane" style="position:absolute;left:-400px;top:1020px;width:2400px;height:16px;background:repeating-linear-gradient(90deg,${CREAM} 0 110px,transparent 110px 200px);"></div>
@@ -114,7 +116,7 @@ scene('s2', 5.3, 11.7, 't', DARK, `
   ${overlay(`<path id="fly" d="M 1130 420 Q 900 690 700 700" fill="none" stroke="${RED}" stroke-width="8" stroke-dasharray="3 20" stroke-linecap="round"/>`)}
   ${item('car', 130, 640, 640, baked('car', 640, CAR))}${item('drone', 560, 610, 220, `<div style="transform:rotate(-104deg);">${baked('drone', 220, DRONE)}</div>`)}
   ${tagC('t2x', 'رسم توضيحي', 250, 'w', 32)}
-  ${has('fire.jpg') ? `<div class="sheetw" id="fire" style="left:30px;top:190px;width:1020px;height:975px;opacity:0;"><div style="position:absolute;inset:-14px;background:${RED};clip-path:${torn(1048, 1003, 'ltrb', 12, 20)};"></div><div style="position:absolute;inset:0;background:${CREAM};clip-path:${torn(1020, 975, 'ltrb', 11, 18)};"></div><div style="position:absolute;inset:16px;overflow:hidden;clip-path:${torn(988, 943, 'ltrb', 9, 16)};">${clip('firec', 'fire.jpg', 8, 6, 'inset:0;')}</div><div class="tag w" style="opacity:1;left:60px;top:66px;font-size:36px;text-transform:none;">فيديو: أجيال – ajial.net</div></div>` : ''}
+  ${FIRE ? `<div class="sheetw" id="fire" style="left:30px;top:190px;width:1020px;height:975px;opacity:0;"><div style="position:absolute;inset:-14px;background:${RED};clip-path:${torn(1048, 1003, 'ltrb', 12, 20)};"></div><div style="position:absolute;inset:0;background:${CREAM};clip-path:${torn(1020, 975, 'ltrb', 11, 18)};"></div><div style="position:absolute;inset:16px;overflow:hidden;clip-path:${torn(988, 943, 'ltrb', 9, 16)};">${clip('firec', FIRE[0], 8, 6, 'inset:0;')}</div><div class="tag w" style="opacity:1;left:60px;top:66px;font-size:36px;text-transform:none;">فيديو: ${FIRE[1]}</div></div>` : ''}
   ${title('h2a', 'مسيّرة بارتفاع منخفض', 1165, 112)}${tagC('t2b', 'اخترقت النافذة الخلفية', 1335, 'r', 64)}${tagC('t2c', 'حسب شاهد عيان ومسؤول محلي', 1450, 'w', 34)}
   <div id="flash" style="position:absolute;inset:-80px;background:#fff;opacity:0;"></div>`);
 T(`tl.set("#t2x",{opacity:1},5.3);`);
@@ -127,7 +129,7 @@ T(`tl.fromTo("#burst",{opacity:1,scale:.15,rotation:-12},{opacity:1,scale:1,rota
 T(`tl.to("#burst",{scale:1.1,duration:3.6,ease:"none"},${HIT + 0.45});tl.to("#car",{rotation:-7,y:-26,duration:.25,ease:sm("back.out(3)",.25)},${HIT});`);
 T(`[26,-22,18,-14,9,-5,0].forEach((v,i)=>tl.to("#cam",{x:v,y:-v*.7,duration:.06,ease:"none"},${HIT}+i*.06));`);
 T(`tl.fromTo("#h2a",{opacity:0,y:200},{opacity:1,y:0,duration:.3,ease:sm("back.out(1.5)",.3),immediateRender:false},8.2);`); sfx(8.2, 'paper-slide', 0.8);
-if (has('fire.jpg')) { enter('fire', 7.7, {y: 1500, rotation: 9, end: -1.5}, 0.4); play('tl', 'firec', 7.7, 4, 0, 47, 8, 6); T(`tl.set("#t2x",{opacity:0},7.85);`); }
+if (FIRE) { enter('fire', 7.7, {y: 1500, rotation: 9, end: -1.5}, 0.4); play('tl', 'firec', 7.7, 4, 0, 47, 8, 6); T(`tl.set("#t2x",{opacity:0},7.85);`); }
 slam('t2b', 8.95); pop('t2c', 9.6, 2);
 
 /* ===== S3 11.2-17.4: who ===== */

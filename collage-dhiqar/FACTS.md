@@ -28,6 +28,8 @@ Archive media is labelled on screen and does not show the events themselves.
 | type.jpg | Typewriter Optima M12 - typing.webm | Sounds of Changes | CC BY 3.0 |
 
 fire.jpg: footage of the burning vehicle, from a clip published by Ajial (ajial.net) and supplied by the user. All rights stay with its owner; credited on screen.
+fire-geopwatch.jpg: the same fire from the copy carrying the moving @GEOPWATCH mark, supplied by the user; used only when fire.jpg is absent. The mark is kept out of the frame by cropping, not erased, and the source is credited on screen. All rights stay with its owner.
+Made from two parts of the 352x640 clip, every other frame: frames 24-92 cropped 352:336:0:4 and frames 240-264 cropped 352:336:0:140, tiled 8x6.
 Al Jazeera also published a vehicle fire at Batha on the Baghdad-Basra road, and its first report counted 2 Iranians among the 4 dead.
 visit.jpg: al-Zaidi's visit to Jurf al-Sakhar, Friday 18 Dec 2026, supplied by the user. Place and date match the photo of the same moment that Reuters credits to the prime minister's media office: https://www.reuters.com/ar/world/W3MDRBDFWBPBHA3AKXSNJCZJNY-2026-12-18/ . The publisher of this exact frame was not given. Optional: the card appears only when the file exists.
 Prepared from the 450x254 original with `ffmpeg -i PHOTO -vf "scale=1350:-2:flags=lanczos,gblur=sigma=0.7,unsharp=7:7:0.9,hue=s=0,eq=contrast=1.12,noise=alls=7:allf=u" -q:v 2 assets/img/visit.jpg` (plain enlargement, no AI).
