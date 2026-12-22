@@ -1008,7 +1008,11 @@ addEventListener('keydown', e => {
 async function loadPublic() {
   if (!/^https?:$/.test(location.protocol)) return;
   let list;
-  try { const r = await fetch('songs.json', { cache: 'no-cache' }); if (!r.ok) return; list = await r.json(); } catch (e) { return; }
+  const inline = $('songList'); /* the single-file version carries its list inside the page */
+  try {
+    if (inline) list = JSON.parse(inline.textContent);
+    else { const r = await fetch('songs.json', { cache: 'no-cache' }); if (!r.ok) return; list = await r.json(); }
+  } catch (e) { return; }
   if (!Array.isArray(list) || !list.length) return;
   const now = Date.now(), pub = list.map((s, i) => {
     const id = 'pub-' + (s.youtube || s.file), old = byId(id) || {};
