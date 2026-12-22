@@ -46,7 +46,6 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${RED};}
 ${row(1168, `<div class="t" style="font-family:'Rk';font-size:240px;line-height:1;word-spacing:-.03em;text-shadow:${Array.from({length: 14}, (_, i) => `${i + 1}px ${i + 1}px 0 ${RED}`).join(',')};">ضربة ذي قار</div>`)}
 <div class="sheetw" style="left:-60px;top:1476px;width:1200px;height:184px;rotate:-1.8deg;"><div class="sheet" style="background:${RED};clip-path:${torn(1200, 184, 'tb', 14, 20)};"></div>${row(31, `<div class="t" style="font-family:'Oh';font-size:120px;line-height:1;word-spacing:.08em;">بس شنو السبب؟</div>`)}</div>
 <div class="tag w" style="left:30px;top:944px;font-size:40px;rotate:-3deg;">أبو صالح الحلفي</div>
-${row(1762, '<div class="tag w" style="position:relative;font-size:27px;">صورة السيارة: GEOPWATCH</div>')}
 <div id="grain"></div><div id="vig"></div>
 <script>
 // two-ink print of the frame: black dots on red in the shadows, cream dots on red in the lights. Hides the low resolution of the clip
