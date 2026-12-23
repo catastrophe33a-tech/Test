@@ -46,3 +46,67 @@
   font-style: normal;
   font-display: swap;
 }
+
+@font-face {
+  font-family: "Traced Stripes";
+  src: url("traced-stripes/TracedStripes.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Deco";
+  src: url("traced-deco/TracedDeco.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Kilim";
+  src: url("traced-kilim/TracedKilim.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Ink Tiles";
+  src: url("traced-ink-tiles/TracedInkTiles.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Ampersands";
+  src: url("traced-ampersands/TracedAmpersands.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Overprint";
+  src: url("traced-overprint/TracedOverprint.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Cutout";
+  src: url("traced-cutout/TracedCutout.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Traced Cutout Mono";
+  src: url("traced-cutout/TracedCutoutMono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
