@@ -1,1 +1,1 @@
-{"name":"collage-dhiqar-canva","private":true,"type":"module","dependencies":{"@fontsource/anton":"^5.3.1","@fontsource/cairo":"^5.3.1","@fontsource/jomhuria":"^5.3.1","gsap":"^3.15.1"}}
+{"name": "collage-dhiqar-canva", "private": true, "type": "module", "dependencies": {"@fontsource/cairo": "4.4.5", "gsap": "3.15.1"}}

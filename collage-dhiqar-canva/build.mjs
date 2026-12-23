@@ -50,7 +50,7 @@ scene('sD', burgundy, svg(`<g id="car">${[[272, 830], [770, 830], [272, 1340], [
   strip('d2', 'D2', 3, honey, 40, 20) + strip('d3', 'D3', 4, rose, 40, 24) + strip('d4', 'D4', 5, nude, 50, 28) + tab('t3', blushed));
 
 /* ---------- who did it ---------- */
-scene('sE', night, `<div class="ab" id="q" style="left:0;top:180px;width:${W}px;text-align:center;font:1900px/1 Jomhuria;color:${burgundy};">؟</div>`
+scene('sE', night, `<div class="ab" id="q" style="left:0;top:180px;width:${W}px;text-align:center;font:900 1500px/1 Cairo;color:${burgundy};">؟</div>`
   + svg(`<g id="usa"><path d="${MAP.usa.d}" fill="${feathers}"/>${mark(MAP.usa.pts.washington)}</g>`, 'usab'), strip('e3', 'E3', 4, blushed, 200, 44) + tab('t4', blushed));
 
 /* ---------- 2: the statement ---------- */
@@ -66,7 +66,7 @@ scene('sG3', olive, Array.from({length: 12}, (_, i) => rect('yr' + i, 60 + (5 - 
 
 /* ---------- why now, and the days before ---------- */
 scene('sH', nude, svg(`<circle cx="540" cy="920" r="455" fill="none" stroke="${rose}" stroke-width="46"/>${Array.from({length: 12}, (_, i) => `<rect x="526" y="520" width="28" height="62" fill="${rose}" transform="rotate(${i * 30} 540 920)"/>`).join('')}<g id="hand"><rect x="522" y="590" width="36" height="370" fill="${rose}"/></g><circle cx="540" cy="920" r="36" fill="${rose}"/>`)
-  + div('cal', {left: 220, top: 610, width: 640, height: 770, background: ivory, 'box-shadow': '0 22px 50px rgba(69,28,26,.35)'}, `<div style="height:190px;background:${burgundy};color:${ivory};font:230px/170px Jomhuria;text-align:center;direction:rtl;">ديسمبر</div><div id="dig" style="font:470px/560px Anton;text-align:center;color:${blushed};">21</div>`));
+  + div('cal', {left: 220, top: 610, width: 640, height: 770, background: ivory, 'box-shadow': '0 22px 50px rgba(69,28,26,.35)'}, `<div style="height:190px;background:${burgundy};color:${ivory};font:900 130px/170px Cairo;text-align:center;direction:rtl;">ديسمبر</div><div id="dig" style="font:900 440px/560px Cairo;text-align:center;color:${blushed};">21</div>`));
 scene('sI', burgundy, [865, 540, 215].map((x, i) => rect('fl' + i, x - 145, 806, 290, 640, feathers, {'clip-path': 'polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)'})).join('') + rect('rod', 40, 784, 1000, 24, ivory, {'transform-origin': '50% 50%'}), tab('t9', blushed));
 scene('sJ', feathers, disc('sun', 540, 1330, 520, sage) + img('tk', 'tank.png', {left: -70, top: 760, width: 1230}) + rect('gr', 0, 1500, W, 420, olive), strip('j2', 'J2', 3, olive, 60, 34) + strip('cr3', 'J2', 4, night, 26, 14) + tab('ta', olive));
 scene('sK', sage, disc('sk', 540, 1230, 470, ivory) + img('vs', 'visit.png', {left: -190, top: 818, width: 1460}) + rect('vb', 0, 1430, W, 490, night), strip('k2', 'K2', 3, ivory, 60, 34) + tab('tb', olive));
