@@ -11,7 +11,7 @@ Facts checked 2026-12-22 and 2026-12-23. The story is still developing.
 | 3 Iranians from the Quds Force, "according to Reuters"; the Pentagon declined to comment | https://www.reuters.com/world/middle-east/iran-condemns-us-attack-iraq-that-killed-three-iranians-2026-12-22/ |
 | "There is another account": the Security Media Cell says all four dead were Iranian | Reuters (above) |
 | "The strike was American", a US official to NBC | https://www.nbcnews.com/world/middle-east/us-strikes-vehicle-iraq-killing-multiple-iranians-us-official-says-rcna615886 |
-| Statement of Abu Mujahid al-Assaf, dated 21-12-2026, point four | Both pages supplied by the user. Page 2 is shown unaltered down to the end of its text. No order in time between the statement and the strike is claimed |
+| Statement of Abu Mujahid al-Assaf, dated 21-12-2026, point four | Both pages supplied by the user. The words of page 2 are shown unaltered down to the end of its text; only its colours follow the reel. No order in time between the statement and the strike is claimed |
 | First displaced families back in Jurf al-Sakhar, away since 2014 | https://964media.com/748807/ , https://www.longwarjournal.org/archives/2026/12/iraq-condemns-reported-us-drone-strike-as-baghdad-increases-pressure-on-kataib-hezbollah.php |
 | 15 Dec: order to dissolve brigades 45, 46 and 47 | https://asharq.com/politics/206523/ , https://alquds.com/ar/posts/528787-kataib-hezbollah-withdraws-jorf-sakhr |
 | 18 Dec: Iraqi forces took over Jurf al-Sakhar | https://www.skynewsarabia.com/middle-east/1912182 . They had begun to enter on 20 Nov (https://www.skynewsarabia.com/middle-east/1906021), so the reel says "took over", not "entered" |
@@ -36,6 +36,11 @@ The end asks "coincidence, or a message?" and leaves the answer to the viewer.
 
 Tank and camp are archive pictures and say so on screen. Fonts: Anton and Cairo (OFL); sa-ohoud supplied by the user, without a licence text.
 
+## Colours
+
+The ten shades of `palette.json` come from a palette card supplied by the user (marked "Designed by cindyroamingdesigns.com"). They are the shades as seen in that picture. The codes printed on the card are paler, so they are not used.
+Each event has its own shade: the strike blushed earth and rose, the statement honey gold, the return sage and olive. The footage, the statement page and the photos are shown in these shades, not in their own colours.
+
 ## How it was made
 
 Adobe, through its connector: Photoshop cut out the tank and the group in the visit photo and printed the footage, maps, shapes, gradients and photos as ink dots (colour halftone), and made the torn versions (glitch); Lightroom made the black-and-white versions. No generated pictures, no stock purchases.
@@ -54,4 +59,4 @@ ffmpeg -i renders/raw.mp4 -i renders/sound.wav -map 0:v -map 1:a \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart renders/reel.mp4
 ```
 
-The colour step matters: the renderer writes BT.601 values but labels them BT.709, which turns the red (#D9352B) towards orange. It was measured on a plain red frame.
+The colour step matters: the renderer writes BT.601 values but labels them BT.709, which shifts every shade. It was measured on a plain red frame (#D9352B came out orange).

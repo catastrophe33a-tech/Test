@@ -1,7 +1,7 @@
 /* Motion of the reel. One paused GSAP timeline, plus painters that redraw a part of the picture from the time alone,
    so any frame can be rendered on its own. Cut to 100 beats a minute: one beat is 0.6 s, one bar 2.4 s. */
 window.__timelines = window.__timelines || {};
-const DUR = __DUR__, RED = '#D9352B', INK = '#141210', CREAM = '#F4EFE6', PAPER = '#ECE4D4';
+const DUR = __DUR__, {night, burgundy, blushed, rose, feathers, ivory, honey, sage, olive} = __PAL__;
 const tl = gsap.timeline({paused: true, defaults: {immediateRender: false}});
 const $ = (q) => document.querySelector(q), P = [], SFX = window.__sfx = [];
 const s = (t, f, g = 1) => SFX.push([+t.toFixed(3), f, g]);
@@ -22,7 +22,7 @@ P.push((t) => {
   for (const b of BURSTS) { const q = (t - b.t) / b.d; if (q < 0 || q >= 1) continue; const R = b.r * (1 - (1 - clamp(q / 0.4)) ** 3), f = 1 - clamp((q - 0.25) / 0.75) ** 1.5; grid(bx, b.c, (x, y) => clamp((R - Math.hypot(x - b.x, y - b.y)) / (R * 0.8 + 1)) * f); }
 });
 const wipe = (t, c, i, a = 0.24, b = 0.3) => { WIPES.push({t, c, i, a, b}); s(t - a, 'whoosh', 0.9); };
-// torn picture lines and a red/cyan split over the whole frame for a few frames
+// torn picture lines with rose and gold ghosts over the whole frame for a few frames
 const GL = [], cam = $('#cam');
 const glitch = (t, d = 0.1, a = 1) => { GL.push({t, d, a}); s(t, 'glitch', a); };
 P.push((t) => {
@@ -45,7 +45,8 @@ P.push((t) => {
 /* ---------- moves ---------- */
 const show = (q, t) => tl.set(q, {opacity: 1}, t), off = (q, t, d = 0.1) => tl.to(q, {opacity: 0, duration: d}, t);
 const flick = (q, list) => list.forEach(([t, d]) => { tl.set(q, {opacity: 1}, t); tl.set(q, {opacity: 0}, t + d); });
-const split = (q, t, a = 14, d = 0.2) => { tl.fromTo(q, {filter: `drop-shadow(${-a}px 0px 0px rgba(0,225,225,0.95)) drop-shadow(${a}px 0px 0px rgba(255,38,28,0.95))`}, {filter: 'drop-shadow(0px 0px 0px rgba(0,225,225,0)) drop-shadow(0px 0px 0px rgba(255,38,28,0))', duration: d, ease: 'steps(4)'}, t); tl.set(q, {filter: 'none'}, t + d + 0.01); };
+const GHOST = [honey, rose].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join());
+const split = (q, t, a = 14, d = 0.2) => { tl.fromTo(q, {filter: `drop-shadow(${-a}px 0px 0px rgba(${GHOST[0]},0.95)) drop-shadow(${a}px 0px 0px rgba(${GHOST[1]},0.95))`}, {filter: `drop-shadow(0px 0px 0px rgba(${GHOST[0]},0)) drop-shadow(0px 0px 0px rgba(${GHOST[1]},0))`, duration: d, ease: 'steps(4)'}, t); tl.set(q, {filter: 'none'}, t + d + 0.01); };
 // hit: starts on the beat. land: falls and arrives on the beat
 const hit = (q, t, o = {}) => { tl.fromTo(q, {opacity: 1, scale: o.k || 1.42, rotation: o.r || 0}, {opacity: 1, scale: 1, rotation: o.r || 0, duration: 0.32, ease: 'expo.out'}, t); split(q, t, 18, 0.2); shake(t, o.a ?? 12); s(t, 'hit', o.g ?? 0.8); };
 const land = (q, t, o = {}) => { tl.fromTo(q, {opacity: 0, scale: o.k || 2, rotation: (o.r || 0) + 4}, {opacity: 1, scale: 1, rotation: o.r || 0, duration: 0.17, ease: 'power4.in'}, t - 0.17); split(q, t, 16, 0.18); shake(t, o.a ?? 16); s(t, 'hit', o.g ?? 1); };
@@ -75,7 +76,7 @@ tl.to(['#p2', '#p3'], {y: 1400, duration: 0.55, ease: 'expo.inOut'}, 4.1); s(3.9
 
 /* 4.8 the strike */
 const K = __K__, [mx, my] = __SHIFT__;
-wipe(4.8, RED, 'up'); part('#h1', 4.8, 1.66);
+wipe(4.8, blushed, 'up'); part('#h1', 4.8, 1.66);
 drift('#mc', 4.8, 1.85, 1, 1.05);
 const rl = $('#rdraw').getTotalLength(); $('#rdraw').style.strokeDasharray = rl; $('#rdraw').style.strokeDashoffset = rl;
 tl.to('#rdraw', {strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut'}, 5.35); s(5.35, 'marker', 1); s(5.7, 'marker', 0.8);
@@ -83,7 +84,7 @@ tl.to('#rdraw', {strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut'}, 5.35
 tl.to('#dq', {opacity: 1, duration: 0.12, ease: 'steps(2)'}, 6.4); s(6.4, 'tick', 1); s(5.75, 'riser', 1.1);
 off(['#bg', '#bs', '#bgl', '#bsl', '#brd', '#h1'], 6.62, 0.12);
 tl.to('#mc', {scale: K, x: mx, y: my, duration: 0.55, ease: 'power3.in'}, 6.65); tl.to('#m2', {opacity: 1, duration: 0.14}, 7.03); tl.to('#rd1', {attr: {'stroke-width': 8}, duration: 0.5}, 6.65); tl.to('#rd2', {attr: {'stroke-width': 1.8}, duration: 0.5}, 6.65);
-tl.fromTo('#flash', {opacity: 0.95}, {opacity: 0, duration: 0.4, ease: 'power2.out'}, 7.2); BURSTS.push({t: 7.2, x: 540, y: 900, c: RED, r: 1050, d: 1}); glitch(7.23, 0.13, 1.2); shake(7.2, 46, 0.75); s(7.2, 'boom', 2.2); s(7.2, 'impact', 1.4);
+tl.fromTo('#flash', {opacity: 0.95}, {opacity: 0, duration: 0.4, ease: 'power2.out'}, 7.2); BURSTS.push({t: 7.2, x: 540, y: 900, c: blushed, r: 1050, d: 1}); glitch(7.23, 0.13, 1.2); shake(7.2, 46, 0.75); s(7.2, 'boom', 2.2); s(7.2, 'impact', 1.4);
 [0, 1, 2].forEach((i) => tl.fromTo('#rg' + i, {opacity: 1, scale: 0.08}, {opacity: 0, scale: 1.9, duration: 1.1, ease: 'power2.out'}, 7.22 + i * 0.16));
 show('#hitp', 7.2); tl.fromTo('#hitp', {scale: 2.6}, {scale: 1, duration: 0.4, ease: 'expo.out'}, 7.2); tl.to('#mc', {scale: K * 1.06, duration: 1.3, ease: 'none'}, 7.2);
 hit('#b1', 7.5, {a: 8}); open('#b2', 7.75);
@@ -91,7 +92,7 @@ off(['#b1', '#b2', '#hitp'], 8.4, 0.06); play('#fc', 8.4, 12, 8, 9, 54, 15, true
 slide('#ff', 8.4, {scale: 0.1, rotation: -16, y: -180}, 0.45, {rotation: -1.6}); glitch(8.4, 0.07, 0.7); hit('#b3', 8.7, {k: 1.25}); open('#fcr', 8.85, 0.25); land('#b4', 9.6, {r: -3, a: 22}); s(9.6, 'boom', 0.8);
 
 /* 12 who was in the car */
-wipe(12, INK, 'left'); drift('#ci', 12, 4.8, 1, 1.12, {transformOrigin: '0px 1920px'}); hit('#c0', 12);
+wipe(12, burgundy, 'left'); drift('#ci', 12, 4.8, 1, 1.12, {transformOrigin: '0px 1920px'}); hit('#c0', 12);
 [['#c1', 12.6], ['#c2', 13.8]].forEach(([q, t]) => { slide(q, t, {x: 1080}, 0.45); tl.fromTo(q + 'l', {scaleX: 0}, {scaleX: 1, duration: 0.5, ease: 'expo.inOut'}, t); s(t + 0.1, 'hit', 0.9); shake(t + 0.12, 10, 0.2); });
 slide('#c3', 15, {y: 760}, 0.45); s(15.05, 'hit', 0.8); shake(15.1, 10, 0.2);
 
@@ -100,16 +101,16 @@ glitch(16.8, 0.13, 1); hit('#u0', 16.8, {a: 18}); tl.fromTo('#us', {scale: 1.3, 
 open('#u1', 17.4); hit('#u2', 17.55, {k: 1.2, a: 8}); land('#u3', 18.3, {r: -5, a: 18, k: 2.4}); s(18.3, 'stamp', 1);
 
 /* 19.2 the statement */
-wipe(19.2, INK, 'down'); part('#h2', 19.2, 1.4); drift('#di', 19.2, 2.4, 1, 1.08);
+wipe(19.2, honey, 'down'); part('#h2', 19.2, 1.4); drift('#di', 19.2, 2.4, 1, 1.08);
 tl.fromTo('#pg', {opacity: 1, y: 1500, rotationX: 52, rotationZ: -16, scale: 0.92}, {opacity: 1, y: 0, rotationX: 14, rotationZ: -3.5, scale: 0.98, duration: 0.75, ease: 'expo.out'}, 19.6); tl.to('#pg', {rotationX: 4, rotationZ: -2, scale: 1.05, transformOrigin: '50% 180px', duration: 1.3, ease: 'power1.inOut'}, 20.3); s(19.6, 'paper-slide', 1.6);
 tl.fromTo('#hl', {opacity: 0.62, scaleX: 0}, {opacity: 0.62, scaleX: 1, duration: 0.6, ease: 'power2.inOut'}, 20.4); s(20.4, 'marker', 1.4); slide('#dby', 20.7, {x: 1080}, 0.4);
 /* 21.6 the quote */
-wipe(21.6, PAPER, 'left', 0.2, 0.24); drift('#qi', 21.6, 2.4, 1, 1.12, {transformOrigin: '0px 1920px'}); hit('#q1', 21.6); land('#q2', 22.2, {a: 20}); land('#q3', 22.8); open('#q4', 23.3); s(23.3, 'hit', 0.7);
+wipe(21.6, ivory, 'left', 0.2, 0.24); drift('#qi', 21.6, 2.4, 1, 1.12, {transformOrigin: '0px 1920px'}); hit('#q1', 21.6); land('#q2', 22.2, {a: 20}); land('#q3', 22.8); open('#q4', 23.3); s(23.3, 'hit', 0.7);
 
 /* 24 the return */
-wipe(24, RED, 'up'); part('#h3', 24, 1.5); ['#ei', '#eg'].forEach((q) => tl.fromTo(q, {x: -1240}, {x: -330, duration: 4.8, ease: 'none'}, 24)); flick('#eg', [[24.3, 0.07], [26.4, 0.1], [27, 0.07]]);
+wipe(24, sage, 'up'); part('#h3', 24, 1.5); ['#ei', '#eg'].forEach((q) => tl.fromTo(q, {x: -1240}, {x: -330, duration: 4.8, ease: 'none'}, 24)); flick('#eg', [[24.3, 0.07], [26.4, 0.1], [27, 0.07]]);
 show('#e4', 24); const yr = $('#yr'); hit('#yr', 24.6, {k: 1.2, a: 6});
-P.push((t) => { if (t < 23.9 || t > 26.6) return; const n = clamp(Math.floor((t - 25) / 0.09 + 1.001), 0, 12); yr.textContent = 2014 + n; yr.style.color = n === 12 ? RED : INK; });
+P.push((t) => { if (t < 23.9 || t > 26.6) return; const n = clamp(Math.floor((t - 25) / 0.09 + 1.001), 0, 12); yr.textContent = 2014 + n; yr.style.color = n === 12 ? blushed : night; });
 for (let i = 0; i < 12; i++) s(25 + i * 0.09, 'tick', 0.9); s(26, 'hit', 1.2); shake(26, 18, 0.3); split('#yr', 26, 20, 0.2); off('#yr', 26.36, 0.04);
 hit('#e1', 26.4, {a: 14}); land('#e2', 27, {r: -2}); open('#e3', 27.6); s(27.6, 'hit', 0.7);
 
@@ -121,25 +122,25 @@ P.push((t) => { if (t < 29.9 || t > 31.3) return; let n = 0; while (n < 6 && t >
 s(30.3, 'rewind', 1.5); DAYS.forEach((t) => s(t, 'paper-flick', 1.2)); s(31.02, 'hit', 1); shake(31.02, 16, 0.2);
 
 /* 31.2 the week before */
-wipe(31.2, INK, 'out', 0.14, 0.26); drift('#gi', 31.2, 2.4, 1.02, 1.14); hit('#g0', 31.2, {a: 14}); hit('#g1', 31.35, {k: 1.2, a: 6});
-[45, 46, 47].forEach((n, i) => { slide('#w' + n, 31.65 + i * 0.13, {x: i % 2 ? -1100 : 1100}, 0.4); const t = 32.4 + i * 0.3; tl.to('#x' + n, {scaleX: 1, duration: 0.16, ease: 'power3.in'}, t - 0.1); tl.to('#w' + n, {backgroundColor: '#8F897D', rotation: [-1.6, 1.3, -1][i], duration: 0.14, ease: 'power2.out'}, t + 0.06); s(t, 'slash', 1.1); s(t + 0.05, 'hit', 0.9); shake(t + 0.05, 13, 0.22); });
+wipe(31.2, night, 'out', 0.14, 0.26); drift('#gi', 31.2, 2.4, 1.02, 1.14); hit('#g0', 31.2, {a: 14}); hit('#g1', 31.35, {k: 1.2, a: 6});
+[45, 46, 47].forEach((n, i) => { slide('#w' + n, 31.65 + i * 0.13, {x: i % 2 ? -1100 : 1100}, 0.4); const t = 32.4 + i * 0.3; tl.to('#x' + n, {scaleX: 1, duration: 0.16, ease: 'power3.in'}, t - 0.1); tl.to('#w' + n, {backgroundColor: feathers, rotation: [-1.6, 1.3, -1][i], duration: 0.14, ease: 'power2.out'}, t + 0.06); s(t, 'slash', 1.1); s(t + 0.05, 'hit', 0.9); shake(t + 0.05, 13, 0.22); });
 /* 33.6 Iraqi forces take over */
 glitch(33.6, 0.13, 1); ['#ti', '#tg'].forEach((q) => tl.fromTo(q, {x: -1120}, {x: -760, duration: 2.4, ease: 'none'}, 33.6)); flick('#tg', [[33.6, 0.13], [34.8, 0.07]]); hit('#t0', 33.6); hit('#t1', 33.75, {k: 1.2, a: 6}); show('#t3', 33.6);
 tl.fromTo('#tk', {opacity: 1, x: -1350}, {opacity: 1, x: 0, duration: 1.1, ease: 'power3.out'}, 33.8); tl.to('#tk', {x: 70, duration: 1.1, ease: 'none'}, 34.9); s(33.7, 'rumble', 2); land('#t2', 34.8, {r: -2, a: 20});
 const tk = $('#tk'); P.push((t) => { if (t < 33.7 || t > 36) return; const f = Math.floor(t * 15); tk.style.translate = `0 ${((rnd(f, 3) - 0.5) * 7).toFixed(1)}px`; });
 /* 36 the visit */
-wipe(36, INK, 'right'); drift('#vi', 36, 2.4, 1, 1.1, {transformOrigin: '1080px 1920px'}); hit('#v1', 36.05, {k: 1.2}); hit('#v2', 36.6, {k: 1.1}); show('#v3', 36);
+wipe(36, olive, 'right'); drift('#vi', 36, 2.4, 1, 1.1, {transformOrigin: '1080px 1920px'}); hit('#v1', 36.05, {k: 1.2}); hit('#v2', 36.6, {k: 1.1}); show('#v3', 36);
 slide('#vp', 36.1, {y: 900}, 0.6); tl.to('#vp', {scale: 1.045, transformOrigin: '50% 100%', duration: 1.7, ease: 'none'}, 36.7);
 
 /* 38.4 the day after */
 const pulse = (q, t0, t1) => { const el = $(q); P.push((t) => { if (t < t0 || t > t1) return; el.style.scale = (1 + 0.28 * Math.exp(-((t - t0) % 0.6) / 0.16)).toFixed(3); }); };
-wipe(38.4, RED, 'up'); hit('#r0', 38.4); tl.fromTo('#ir', {scale: 1.25, opacity: 1}, {opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out'}, 38.4); tl.to('#ir', {scale: 1.05, transformOrigin: '458px 345px', duration: 1.8, ease: 'none'}, 39); show('#irp', 38.6); open('#irn', 38.65, 0.25); pulse('#irp', 38.4, 40.8); s(38.6, 'pop', 1);
+wipe(38.4, burgundy, 'up'); hit('#r0', 38.4); tl.fromTo('#ir', {scale: 1.25, opacity: 1}, {opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out'}, 38.4); tl.to('#ir', {scale: 1.05, transformOrigin: '458px 345px', duration: 1.8, ease: 'none'}, 39); show('#irp', 38.6); open('#irn', 38.65, 0.25); pulse('#irp', 38.4, 40.8); s(38.6, 'pop', 1);
 land('#r1', 39.3, {r: -2, a: 22}); open('#r2', 39.9);
 glitch(40.8, 0.1, 0.8); show('#j0', 40.8); tl.fromTo('#iq', {scale: 1.25, opacity: 1}, {opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out'}, 40.8); tl.to('#iq', {scale: 1.05, transformOrigin: '645px 538px', duration: 1.8, ease: 'none'}, 41.4); show('#iqp', 41); open('#iqn', 41.05, 0.25); pulse('#iqp', 40.8, 43.2); s(40.8, 'hit', 0.9); s(41, 'pop', 1); s(41.4, 'hit', 0.9);
 off(['#iqp', '#iqn'], 41.32, 0.06); open('#j1', 41.4); open('#j2', 41.7); shake(41.4, 12, 0.25); open('#j3', 42.3);
 
 /* 43.2 the question */
-wipe(43.2, INK, 'out'); play('#zf', 43.2, 50, 6, 4, 24, 12); drift('#zf', 43.2, 6.8, 1.02, 1.2, {transformOrigin: '540px 500px'});
+wipe(43.2, night, 'out'); play('#zf', 43.2, 50, 6, 4, 24, 12); drift('#zf', 43.2, 6.8, 1.02, 1.2, {transformOrigin: '540px 500px'});
 hit('#z1', 43.2, {a: 20}); s(43.2, 'boom', 0.9); land('#z2', 44.4, {r: -3, a: 26}); s(44.4, 'boom', 1); glitch(44.4, 0.1, 0.8);
 off(['#z1', '#z2'], 45.55, 0.05); ['#z3a', '#z3b', '#z3c'].forEach((q, i) => { const t = 45.6 + i * 0.2; tl.fromTo(q, {opacity: 1, scale: 0.3, y: 60}, {opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'back.out(2)'}, t); s(t, 'pop', 1.2); s(t, 'paper-tap', 1); }); land('#z4', 46.5, {r: -2, a: 20}); s(46.5, 'boom', 0.8);
 off(['#z3a', '#z3b', '#z3c', '#z4'], 47.35, 0.05); hit('#z5', 47.4); land('#z6', 48, {r: -2}); open('#z8', 48.6); show('#z7', 48.2); s(48.2, 'pop', 1);
