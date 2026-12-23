@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقديم ما حقّه التأخير</title>
+<meta name="claude:search" content="درس نحو عربي تفاعلي عن تقديم الخبر على المبتدأ وجوبًا وجوازًا. يضغط الطالب قاعدة فتصلها خطوط بما يقابلها وبأمثلتها، ويركّب جملة فيرى حكمها وسببه، ثم يختبر نفسه بستة أمثلة. شجرة وجداول ملوّنة بالكحلي والأخضر والبرتقالي والأزرق. Interactive Arabic grammar lesson: nahw rule map, khabar and mubtada, sentence builder and quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--paper:#faf9f4;--card:#fff;--zebra:#e8f0f8;--ink:#1f2937;--soft:#46546a;--rule:#b9c7d9;--line:#33415c;--rest:#c5cdd9;--must:#0f766e;--may:#b45309;--ex:#1d4ed8;--obj:#7c3aed;--key:#b91c1c;--mark:#ffe3a3;--navy:#33415c;--gold:#f4bb4a;--side:26px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#131a28;--card:#1c2538;--zebra:#232e46;--ink:#eaeef6;--soft:#b4c0d5;--rule:#3b4965;--line:#93a5c6;--rest:#43516e;--must:#35b5a8;--may:#ee9a4d;--ex:#86a8ff;--obj:#b79bff;--key:#ffaea8;--mark:#5e430c;--navy:#2b3750}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#131a28;--card:#1c2538;--zebra:#232e46;--ink:#eaeef6;--soft:#b4c0d5;--rule:#3b4965;--line:#93a5c6;--rest:#43516e;--must:#35b5a8;--may:#ee9a4d;--ex:#86a8ff;--obj:#b79bff;--key:#ffaea8;--mark:#5e430c;--navy:#2b3750}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Cairo,'Segoe UI',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.verdict b,.score{font-family:Ammon,Cairo,'Segoe UI',Tahoma,sans-serif;font-weight:700}
+p,h1,h2,fieldset{margin:0;padding:0;border:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ex);outline-offset:3px;border-radius:8px}
+
+/* العنوان */
+header{background:var(--navy);color:#fff;text-align:center;padding:26px max(var(--side),calc(50% - 630px + var(--side))) 24px;border-radius:0 0 26px 26px;display:grid;gap:6px;justify-items:center}
+h1{font-size:clamp(39px,10.4vw,80px);line-height:1.2}
+.by{font:700 clamp(25px,6.4vw,36px)/1.5 Ruqaa,Cairo,serif;color:var(--gold)}
+.page,.how{font-size:16px;color:#dbe3f0}
+.page{white-space:nowrap}
+.page i{font:400 34px/1 Vibes,cursive;color:var(--gold);padding-inline:3px;vertical-align:-3px}
+.how{color:#fff;font-weight:600}
+
+/* الشجرة والخطوط */
+main{position:relative;max-width:1260px;margin:auto;padding:28px var(--side) 48px;display:grid;grid-template-columns:minmax(0,1fr);row-gap:34px}
+main>:not(svg){position:relative;z-index:1}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wires path{fill:none;stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+.wires .rest{stroke:var(--rest);stroke-width:2.5}
+.wires .hot{stroke:var(--c);stroke-width:5;animation:run .55s cubic-bezier(.5,0,.2,1) backwards;animation-delay:calc(var(--n)*110ms)}
+.wires .flip{stroke:url(#flip)}
+.wires circle{fill:var(--c);animation:pop .3s both;animation-delay:calc(var(--n)*110ms + 120ms)}
+@keyframes run{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes pop{from{r:0}}
+.node{display:block;width:100%;background:var(--card);border:3px solid var(--line);border-radius:14px;text-align:center;padding:10px 12px;line-height:1.5}
+.node small{display:block;font-size:14px;color:var(--soft)}
+.node,td,.verdict p,.opts button,.how,footer{text-wrap:balance}
+@media(max-width:480px){.types .node{font-size:16px;padding-inline:4px}.types small{font-size:13px}}
+.root{width:min(100%,620px);margin-inline:auto;font-weight:800;padding-block:13px}
+.types{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:38px}
+.node b{font-weight:800}
+#type-1{border-color:var(--must);--c:var(--must)}#type-2{border-color:var(--obj);--c:var(--obj)}
+.node.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent)}
+
+/* الجداول */
+.group{display:flex;flex-direction:column;gap:10px;container-type:inline-size}
+.must{--c:var(--must)}.may{--c:var(--may)}.ex{--c:var(--ex)}
+h2{color:#fff;font-size:clamp(23px,6.2vw,30px);line-height:1.35;padding:11px 18px 8px;border-radius:12px}
+#must h2{background:#0f766e}#may h2{background:#b45309}#ex h2{background:#1d4ed8}
+table,tbody{display:flex;flex-direction:column;flex:1}
+table{border:1px solid var(--rule);background:var(--card)}
+tr{display:grid;grid-template-columns:46px minmax(0,1fr)}
+tbody tr{flex:1 0 auto;border-top:1px solid var(--rule);cursor:pointer;transition:background .2s;scroll-margin:90px}
+tbody tr:nth-child(even){background:var(--zebra)}
+th{background:#2f6fb0;color:#fff;font-weight:700;padding:8px 10px;text-align:center}
+td{display:grid;place-content:center;justify-items:center;text-align:center;padding:10px 12px}
+tr.on,tr.tied{position:relative;z-index:1;box-shadow:0 0 0 2px var(--c)}
+tr.on{box-shadow:0 0 0 4px var(--c);z-index:2}
+#must td button,#may td button{font-weight:inherit}
+#must td:nth-child(2){color:var(--key);font-weight:700}
+#must th:nth-child(3){display:none}
+#must td:nth-child(3){grid-column:2;padding-top:0;margin-top:-4px}
+#must .nil{display:none}
+#must tbody tr{grid-template-rows:auto 1fr auto}#may tbody tr{grid-template-rows:1fr auto}
+#must td:first-child,#may td:first-child{grid-row:1/-1;border-inline-end:1px solid var(--rule)}
+em,.k{font-style:normal;padding-inline:3px;margin-inline:-1px;border-radius:5px;background:linear-gradient(var(--mark),var(--mark)) no-repeat 100% 0/0 100%;transition:background-size .5s .15s}
+em{color:var(--key);font-weight:800}
+.on em,.tied em,.on .k{background-size:100% 100%}
+.more{grid-column:2;grid-template-rows:0fr;place-content:initial;justify-items:stretch;padding:0;visibility:hidden}
+.on .more{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s}
+.more>div{overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 7px;font-size:15px;font-weight:500;color:var(--soft)}
+.more p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:2px 8px 12px}
+.go{border:2px solid var(--c);color:var(--ink);background:var(--card);border-radius:22px;min-height:44px;padding:3px 14px;font-weight:700;line-height:1.35}
+.go.eg{font:700 23px/1.4 Ruqaa,Cairo,serif;padding-bottom:6px}
+#ex tr{grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.7fr)}
+#ex td:first-child{padding-inline:4px}
+#ex td+td{border-inline-start:1px solid var(--rule)}
+#ex td:first-child button{font:700 clamp(24px,6.6vw,31px)/1.5 Ruqaa,Cairo,serif;white-space:nowrap}
+#ex td:last-child{font-weight:800;font-size:19px;color:var(--c)}
+#ex tr[data-rule^=must]{--c:var(--must)}#ex tr[data-rule^=may]{--c:var(--may)}
+.quiz #ex tr:not(.on){--c:var(--ex)}
+[data-r]::after{content:attr(data-r);font-size:14px;font-weight:600;line-height:1.3;color:var(--soft)}
+
+/* منصة الجملة */
+#stage{position:relative;background:var(--navy);color:#fff;border-radius:18px;padding:14px;container-type:inline-size;display:flex;flex-direction:column;scroll-margin:12px;min-height:572px}
+#stage>:not(svg){position:relative}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0000003d;border-radius:13px;padding:4px}
+.tabs button{min-height:44px;border-radius:10px;font-weight:700}
+.tabs [aria-pressed=true]{background:#fff;color:#33415c}
+#stage :focus-visible{outline-color:var(--gold)}
+.say{font:700 clamp(44px,14vw,80px)/1.62 Ruqaa,Cairo,serif;font-size:clamp(44px,18cqw,92px);text-align:center;white-space:nowrap;margin-top:6px}
+.say .key{color:var(--gold)}
+.roles{display:flex;justify-content:center;gap:7px;margin-top:30px}
+.roles span{border:2px solid #ffffff80;border-radius:12px;padding:4px 8px 5px;text-align:center;font-size:14px;line-height:1.35}
+.roles .plus{position:relative;margin-inline-start:13px}
+.roles .plus::before{content:'+';position:absolute;inset-inline-end:100%;top:0;bottom:0;display:grid;place-content:center;width:22px;color:#fff;font-size:20px;font-weight:600}
+.roles b{display:block;font-size:15px;white-space:nowrap}
+.roles .key{background:var(--gold);border-color:var(--gold);color:#1f2937}
+#stage .wires path{stroke:#ffffff80;stroke-width:2.5;animation:run .4s backwards}
+#stage .wires .key{stroke:var(--gold);stroke-width:4;animation-delay:calc(var(--n)*160ms)}
+.verdict{margin-bottom:14px;min-height:156px;align-content:start;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px 14px;margin-top:32px}
+.verdict b{font-size:44px;font-size:clamp(40px,12cqw,58px);line-height:1.2;border-radius:16px;padding:12px 22px 10px;background:#0f766e;grid-row:1}
+.verdict.may b{background:#b45309}
+.verdict p{line-height:1.6}
+.verdict small{display:block;font-size:14px;color:#c9d4e6}
+.verdict div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.verdict .go{--c:#ffffff80;background:none;color:#fff}
+.tools{margin-top:auto;padding-top:18px;display:grid;gap:10px}
+legend{padding:0 0 5px;font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pick.four{grid-template-columns:repeat(2,1fr)}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:grid;place-content:center;justify-items:center;height:100%;min-height:60px;border:2px solid #ffffff59;border-radius:12px;padding:2px 4px 6px;font-size:14px;line-height:1.3;text-align:center;transition:background .15s}
+.pick b{font:700 25px/1.45 Ruqaa,Cairo,serif}
+.pick input:checked+span,.pick label:hover input:checked+span{background:#fff;border-color:#fff;color:#26324a}
+.pick input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.quiz-top{text-align:center;color:#dbe3f0;padding-top:12px}
+.quiz-top b{color:#fff;font-size:19px}
+#quiz{flex:1;display:flex;flex-direction:column}
+.opts{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.opts button{border:2px solid #ffffff80;border-radius:14px;min-height:92px;padding:6px 10px 10px;font-size:15px;line-height:1.4}
+.opts b{display:block;font:700 27px/1.4 Ammon,Cairo,sans-serif}
+.main{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--gold);color:#1f2937;font-weight:800;margin-top:auto}
+.score{font-size:72px;font-size:clamp(64px,24cqw,120px);line-height:1.3;text-align:center;color:var(--gold);margin-top:auto}
+.score+p{text-align:center}
+.missed{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 18px}
+.missed .go{--c:#ffffff80;background:none;color:#fff}
+[hidden]{display:none!important}
+.quiz .cases{display:none}
+.quiz #ex tbody tr{cursor:default}
+
+@media(hover:hover){
+  tbody tr:hover{background:color-mix(in srgb,var(--c) 9%,var(--card))}
+  .go:hover{background:color-mix(in srgb,var(--c) 14%,var(--card))}
+  .verdict .go:hover,.missed .go:hover{background:#ffffff1f}
+  .pick label:hover span{background:#ffffff1a}
+  .opts button:hover{background:#ffffff1f}
+  .main:hover{background:#ffcf6e}
+}
+
+footer{max-width:1260px;margin:auto;padding:0 var(--side) 40px;color:var(--soft);font-size:15px;text-align:center}
+
+@container (max-width:400px){
+  .roles.four{gap:5px}.roles.four span{padding-inline:4px;font-size:13px}.roles.four b{font-size:clamp(13px,4.5cqw,15px)}
+  .roles.four .plus{margin-inline-start:9px}.roles.four .plus::before{width:15px;font-size:17px}
+}
+@container (min-width:470px){
+  #must tr{grid-template-columns:50px minmax(0,1.05fr) minmax(0,1fr)}
+  #must th:nth-child(3){display:block}
+  #must tbody tr{grid-template-rows:1fr auto}
+  #must td:nth-child(3){display:grid;grid-column:3;padding-top:10px;margin-top:0;border-inline-start:1px solid var(--rule)}
+  #must .more{grid-column:2/4}
+  .pick.four{grid-template-columns:repeat(4,1fr)}
+  .roles{gap:12px}.roles span{padding-inline:16px}.roles .plus::before{width:27px}
+  .verdict{min-height:129px}.verdict b{grid-row:1/3}.verdict div{grid-column:2}
+  .opts button{min-height:84px}
+}
+@media(min-width:600px){
+  header{grid-template-columns:1fr auto;align-items:end;padding-block:18px 20px}
+  header>div{grid-column:1/-1}
+  .how{grid-area:2/1;justify-self:start;text-align:start;padding-bottom:5px}
+  .page{grid-area:2/2}
+}
+@media(min-width:1000px){
+  header{grid-template-columns:1fr auto 1fr;padding-bottom:24px;column-gap:24px}
+  h1{font-size:clamp(64px,6vw,80px)}
+  header>div{grid-area:1/2}
+  .how{grid-area:1/1;padding-bottom:9px}
+  .page{grid-area:1/3;justify-self:end;padding-bottom:4px}
+}
+@media(min-width:900px) and (max-width:1060px){#ex td:first-child button{font-size:27px}}
+@media(min-width:900px){
+  :root{--side:48px}
+  main{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(88px,9.5vw,128px);row-gap:38px;padding-block:24px 56px}
+  .tree,#ex{grid-column:1/-1}
+  .types{column-gap:clamp(88px,9.5vw,128px)}
+  .tree{margin-bottom:14px}
+  #ex{display:grid;grid-template-columns:subgrid;gap:14px normal;container-type:normal}
+  #ex h2{grid-column:1/-1}
+  #stage{min-height:600px;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>تقديم ما حقّه التأخير</h1>
+    <p class="by">إعداد: الأستاذ ليث العباسي</p>
+  </div>
+  <p class="page">عن النسخة الأصلية — <i>1</i> من <i>5</i></p>
+  <p class="how">اضغط أي قاعدة أو مثال لترى ما يرتبط به.</p>
+</header>
+
+<main>
+  <svg class="wires" aria-hidden="true"><defs><linearGradient id="flip" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--must)"/><stop offset="1" style="stop-color:var(--may)"/></linearGradient></defs><g></g><g></g></svg>
+
+  <div class="tree">
+    <p class="node root" id="root">تقديم ما حقّه التأخير على نوعين</p>
+    <div class="types">
+      <button class="node" id="type-1">١- تقديم <b>الخبر</b> على المبتدأ<small>وجوبًا أو جوازًا</small></button>
+      <button class="node" id="type-2">٢- تقديم <b>المفعول به</b> على فعله<small>تفصيله ليس في هذه الورقة</small></button>
+    </div>
+  </div>
+
+  <!-- data-tie: القاعدة المقابلة في الجدول الآخر -->
+  <section class="group must" id="must">
+    <h2>تقديم الخبر على المبتدأ وجوبًا</h2>
+    <table>
+      <thead><tr><th>ت</th><th>القاعدة</th><th>التفصيل</th></tr></thead>
+      <tbody>
+        <tr id="must-1"><td>١</td><td><button>الخبر من الألفاظ التي لها الصدارة</button></td><td>كيف، متى، أين، أيّان، أنّى</td></tr>
+        <tr id="must-2"><td>٢</td><td><button>الخبر مقصور على المبتدأ</button></td><td><span>الغرض: الاختصاص</span> <span>القصر بنوعين: القصر بـ(إنّما)، والقصر بالنفي والاستثناء</span></td></tr>
+        <tr id="must-3" data-tie="may-1"><td>٣</td><td><button>اتصل بالمبتدأ ضمير غائب <em>يعود</em> على بعض الخبر</button></td><td class="nil">—</td></tr>
+        <tr id="must-4" data-tie="may-2 may-3 may-4"><td>٤</td><td><button>الخبر شبه جملة والمبتدأ <em>نكرة غير مخصصة</em></button></td><td><span><span class="k">غير معتمد على نفي أو استفهام</span></span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="group may" id="may">
+    <h2>تقديم الخبر جوازًا</h2>
+    <table>
+      <thead><tr><th>ت</th><th>الموضع</th></tr></thead>
+      <tbody>
+        <tr id="may-1" data-tie="must-3"><td>١</td><td><button>اتصل بالمبتدأ ضمير غائب <em>لا يعود</em> على بعض الخبر</button></td></tr>
+        <tr id="may-2" data-tie="must-4"><td>٢</td><td><button>الخبر شبه جملة والمبتدأ <em>نكرة مخصصة</em></button></td></tr>
+        <tr id="may-3" data-tie="must-4"><td>٣</td><td><button>الخبر شبه جملة والمبتدأ <em>معرفة</em></button></td></tr>
+        <tr id="may-4" data-tie="must-4"><td>٤</td><td><button>الخبر شبه جملة <em>معتمد على نفي أو استفهام</em></button></td></tr>
+        <tr id="may-5"><td>٥</td><td><button>المبتدأ <em>معرفة</em></button></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="group ex" id="ex">
+    <h2>أمثلة على الحكم</h2>
+    <div id="stage">
+      <svg class="wires" aria-hidden="true"><g></g></svg>
+      <div class="tabs" role="group" aria-label="طريقة العمل">
+        <button id="tab-build">ركّب الجملة</button>
+        <button id="tab-quiz">اختبر نفسك</button>
+      </div>
+      <p class="quiz-top" id="count" hidden></p>
+      <p class="say" id="say"></p>
+      <div id="answer" aria-live="polite">
+        <div class="roles" id="roles"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div class="tools" id="tools">
+        <fieldset><legend>قبل الخبر</legend><div class="pick">
+          <label><input type="radio" name="pre" id="pre-none" value=""><span>بلا نفي ولا استفهام</span></label>
+          <label><input type="radio" name="pre" id="pre-a" value="a"><span><b>أَ</b>استفهام</span></label>
+          <label><input type="radio" name="pre" id="pre-ma" value="ma"><span><b>ما</b>نفي</span></label>
+        </div></fieldset>
+        <fieldset><legend>المبتدأ المؤخر</legend><div class="pick four">
+          <label><input type="radio" name="sub" id="sub-plain" value="plain"><span><b>رَجُلٌ</b>غير مخصصة</span></label>
+          <label><input type="radio" name="sub" id="sub-idafa" value="idafa"><span><b>رَجُلُ عِلْمٍ</b>مخصصة بالإضافة</span></label>
+          <label><input type="radio" name="sub" id="sub-wasf" value="wasf"><span><b>رَجُلٌ عالِمٌ</b>مخصصة بالوصف</span></label>
+          <label><input type="radio" name="sub" id="sub-def" value="def"><span><b>الرَّجُلُ</b>معرفة</span></label>
+        </div></fieldset>
+      </div>
+      <div id="quiz" hidden></div>
+    </div>
+    <!-- data-rule: القاعدة التي يتبعها المثال، data-pre وdata-sub: كيف يُركّب في المنصة -->
+    <table>
+      <thead><tr><th>المثال</th><th>نوع المبتدأ</th><th>الحكم</th></tr></thead>
+      <tbody>
+        <tr id="ex-1" data-rule="must-4" data-pre="" data-sub="plain"><td><button>عِنْدَنا رَجُلٌ</button></td><td>نكرة غير مخصصة</td><td class="must">واجب</td></tr>
+        <tr id="ex-2" data-rule="may-2" data-pre="" data-sub="idafa"><td><button>عِنْدَنا رَجُلُ عِلْمٍ</button></td><td>نكرة مخصصة بالإضافة</td><td class="may">جائز</td></tr>
+        <tr id="ex-3" data-rule="may-2" data-pre="" data-sub="wasf"><td><button>عِنْدَنا رَجُلٌ عالِمٌ</button></td><td>نكرة مخصصة بالوصف</td><td class="may">جائز</td></tr>
+        <tr id="ex-4" data-rule="may-3" data-pre="" data-sub="def"><td><button>عِنْدَنا الرَّجُلُ</button></td><td>معرفة</td><td class="may">جائز</td></tr>
+        <tr id="ex-5" data-rule="may-4" data-pre="a" data-sub="plain"><td><button>أَعِنْدَنا رَجُلٌ</button></td><td>الخبر معتمد على استفهام</td><td class="may">جائز</td></tr>
+        <tr id="ex-6" data-rule="may-4" data-pre="ma" data-sub="plain"><td><button>ما عِنْدَنا رَجُلٌ</button></td><td>الخبر معتمد على نفي</td><td class="may">جائز</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer>القواعد والأمثلة الستة من ورقة الأستاذ ليث العباسي. أُضيف في هذه النسخة: الربط بين القواعد وأمثلتها، وتركيب جمل أخرى، والاختبار.</footer>
+
+<script>
+{
+const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
+const digits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const main = $('main'), stage = $('#stage'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const rules = all('#must tbody tr, #may tbody tr'), cases = all('#ex tbody tr');
+const ties = id => ($('#' + id).dataset.tie || '').split(' ').filter(Boolean);
+const casesOf = id => cases.filter(r => r.dataset.rule === id);
+const side = id => id.split('-')[0], num = id => digits(id.split('-')[1]);
+const table = {must: 'الوجوب', may: 'الجواز'};
+
+/* الجملة: كل كلمة ودورها. key = الكلمة التي حسمت الحكم */
+const before = {a: ['أَ', 'استفهام', 'قبل الخبر'], ma: ['ما', 'نفي', 'قبل الخبر']};
+const subject = {
+  plain: {words: [['رَجُلٌ', 'مبتدأ مؤخر', 'نكرة غير مخصصة']]},
+  idafa: {words: [['رَجُلُ', 'مبتدأ مؤخر', 'نكرة'], ['عِلْمٍ', 'مخصِّص', 'بالإضافة']], rule: 'may-2', why: 'المبتدأ نكرة مخصصة بالإضافة'},
+  wasf: {words: [['رَجُلٌ', 'مبتدأ مؤخر', 'نكرة'], ['عالِمٌ', 'مخصِّص', 'بالوصف']], rule: 'may-2', why: 'المبتدأ نكرة مخصصة بالوصف'},
+  def: {words: [['الرَّجُلُ', 'مبتدأ مؤخر', 'معرفة']], rule: 'may-3', why: 'المبتدأ معرفة'}
+};
+const choices = [
+  ['must-4', 'واجب', 'المبتدأ نكرة غير مخصصة'], ['may-2', 'جائز', 'المبتدأ نكرة مخصصة'],
+  ['may-3', 'جائز', 'المبتدأ معرفة'], ['may-4', 'جائز', 'الخبر معتمد على نفي أو استفهام']];
+
+function judge({pre, sub}) {
+  const s = subject[sub], found = [], why = [], last = s.words.length - 1;
+  if (pre) { found.push('may-4'); why.push('الخبر معتمد على ' + before[pre][1]); }
+  if (s.rule) { found.push(s.rule); why.push(s.why); }
+  const must = !found.length;
+  const words = [...(pre ? [[...before[pre], true]] : []), ['عِنْدَنا', 'خبر مقدم', 'شبه جملة', false],
+    ...s.words.map((w, i) => [...w, i === last && (must || !!s.rule)])];
+  return {side: must ? 'must' : 'may', rules: must ? ['must-4'] : found, words, joined: pre === 'a',
+    why: must ? 'المبتدأ نكرة غير مخصصة، والخبر غير معتمد على نفي أو استفهام' : why.join('، و')};
+}
+
+const state = {on: 'must-4', mode: 'build', pre: '', sub: 'plain', order: [], at: 0, picks: {}};
+const question = () => state.mode === 'quiz' && state.at < state.order.length ? $('#' + state.order[state.at]) : null;
+const caseOf = ({pre, sub}) => cases.find(r => r.dataset.pre === pre && r.dataset.sub === sub);
+
+/* ---------- الرسم ---------- */
+const goButton = (id, text, cls = '') => `<button class="go ${cls} ${side(id)}" data-go="${id}">${text}</button>`;
+for (const r of rules) {
+  const other = side(r.id) === 'must' ? 'may' : 'must', t = ties(r.id), c = casesOf(r.id);
+  r.insertAdjacentHTML('beforeend', `<td class="more"><div>
+    <p>${t.length ? `تقابلها في ${table[other]}` + t.map(id => goButton(id, num(id) + ' ' + $(`#${id} em`).textContent)).join('') : `لا مقابل لها في جدول ${table[other]}.`}</p>
+    ${c.length ? `<p class="cases">من أمثلتها${c.map(x => goButton(x.id, x.cells[0].textContent, 'eg')).join('')}</p>` : ''}</div></td>`);
+}
+for (const [q, role] of [['table', 'table'], ['thead,tbody', 'rowgroup'], ['tr', 'row'], ['th', 'columnheader'], ['td', 'cell']]) all(q).forEach(e => e.setAttribute('role', role));
+for (const r of cases) for (const c of [...r.cells].slice(1)) c.dataset.text = c.textContent;
+
+function render() {
+  const quiz = state.mode === 'quiz', q = question(), pick = q && state.picks[q.id], over = quiz && !q;
+  const now = q ? q.dataset : state, j = judge(now), open = !quiz || !!pick;
+  document.body.classList.toggle('quiz', quiz);
+
+  /* الصفوف المرتبطة */
+  const on = state.on, row = !over && open && on === 'stage' ? caseOf(now) : null, tied = new Set();
+  if (on === 'stage') { j.rules.forEach(id => tied.add(id)); if (row) tied.add(row.id); }
+  else if (on && !on.startsWith('type')) { ties(on).forEach(id => tied.add(id)); if (!quiz) casesOf(on).forEach(c => tied.add(c.id)); }
+  for (const r of [...rules, ...cases]) {
+    r.classList.toggle('on', r.id === on || r === row);
+    r.classList.toggle('tied', tied.has(r.id) && r !== row);
+    r.querySelector('button').setAttribute('aria-pressed', r.id === on || r === row);
+  }
+  for (const n of all('.types .node')) { n.classList.toggle('on', n.id === on); n.setAttribute('aria-pressed', n.id === on); }
+
+  /* جدول الأمثلة: تُخفى الأحكام أثناء الاختبار */
+  for (const r of cases) {
+    const p = state.picks[r.id], hide = quiz && !p;
+    for (const c of [...r.cells].slice(1)) c.textContent = hide ? '؟' : c.dataset.text;
+    r.lastElementChild.className = hide ? '' : side(r.dataset.rule);
+    if (quiz && p) r.lastElementChild.dataset.r = p === r.dataset.rule ? 'أصبت' : 'أخطأت'; else delete r.lastElementChild.dataset.r;
+  }
+
+  /* المنصة */
+  $('#tab-build').setAttribute('aria-pressed', !quiz); $('#tab-quiz').setAttribute('aria-pressed', quiz);
+  $('#tools').hidden = quiz; $('#quiz').hidden = !quiz; $('#say').hidden = over; $('#answer').hidden = over || !open; $('#count').hidden = !q;
+  if (!quiz) { $(`[name=pre][value="${state.pre}"]`).checked = true; $(`[name=sub][value="${state.sub}"]`).checked = true; }
+  const mark = (w, more = '') => ` class="${open && w[3] ? 'key' : ''}${more}"`;
+  $('#say').innerHTML = j.words.map((w, i) => `<span${mark(w)}>${w[0]}</span>` + (i === 0 && j.joined ? '' : ' ')).join('');
+  $('#roles').className = j.words.length > 3 ? 'roles four' : 'roles';
+  $('#roles').innerHTML = j.words.map(w => `<span${mark(w, w[1] === 'مبتدأ مؤخر' ? ' plus' : '')}><b>${w[1]}</b>${w[2]}</span>`).join('');
+  const right = q && pick === q.dataset.rule;
+  const said = pick && !right ? 'اخترت: ' + choices.find(c => c[0] === pick).slice(1).join('، ') + '. والصواب:' : pick || caseOf(now) ? '' : 'تركيب إضافي، ليس من أمثلة الورقة.';
+  $('#verdict').className = 'verdict ' + j.side;
+  $('#verdict').innerHTML = `<b>${j.side === 'must' ? 'واجب' : 'جائز'}</b><p>${said ? `<small>${said}</small>` : ''}${j.why}.</p><div>${j.rules.map(id => goButton(id, `قاعدة ${table[side(id)]} ${num(id)}`)).join('')}</div>`;
+  if (q) {
+    $('#count').innerHTML = `السؤال ${digits(state.at + 1)} من ${digits(state.order.length)}. ${pick ? `<b>${right ? 'إجابتك صحيحة' : 'إجابتك غير صحيحة'}</b>` : 'ما حكم تقديم الخبر، ولماذا؟'}`;
+    $('#quiz').innerHTML = pick ? `<button class="main" id="next">${state.at + 1 < state.order.length ? 'السؤال التالي' : 'أظهر النتيجة'}</button>`
+      : `<div class="opts">${choices.map(c => `<button data-pick="${c[0]}"><b>${c[1]}</b>${c[2]}</button>`).join('')}</div>`;
+  }
+  if (over) {
+    const bad = state.order.filter(id => state.picks[id] !== $('#' + id).dataset.rule), n = state.order.length;
+    $('#quiz').innerHTML = `<p class="score">${digits(n - bad.length)} من ${digits(n)}</p><p>${bad.length ? 'راجع هذه الأمثلة، واضغط أيها لترى سببه:' : 'أجبت عن الأمثلة كلها إجابة صحيحة.'}</p>
+      <div class="missed">${bad.map(id => goButton(id, $('#' + id).cells[0].textContent, 'eg')).join('')}</div><button class="main" id="again">أعد الاختبار</button>`;
+  }
+  draw();
+}
+
+/* ---------- الخطوط: تُحسب من مواضع العناصر نفسها ---------- */
+const box = (el, o = main) => { const a = el.getBoundingClientRect(), b = o.getBoundingClientRect(); return {l: a.left - b.left, r: a.right - b.left, t: a.top - b.top, b: a.bottom - b.top, x: (a.left + a.right) / 2 - b.left, y: (a.top + a.bottom) / 2 - b.top}; };
+function bend(points, r = 13) {
+  const p = points.filter((a, i) => !i || Math.hypot(a[0] - points[i - 1][0], a[1] - points[i - 1][1]) > 1);
+  const near = (a, b, d) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n].map(v => +v.toFixed(1)); };
+  return 'M' + p[0] + p.slice(1, -1).map((c, i) => {
+    const a = p[i], b = p[i + 2], d = Math.min(r, Math.hypot(c[0] - a[0], c[1] - a[1]) / 2, Math.hypot(c[0] - b[0], c[1] - b[1]) / 2);
+    return `L${near(c, a, d)}Q${c} ${near(c, b, d)}`;
+  }).join('') + 'L' + p[p.length - 1];
+}
+/* من حافة عنصر إلى حافة آخر عبر مسار عمودي x */
+const hop = (a, b, x, da = 0, db = 0) => {
+  const ya = a.y + da, yb = Math.abs(a.y + da - b.y - db) < 9 ? ya : b.y + db;
+  return [[x < a.l ? a.l : a.r, ya], [x, ya], [x, yb], [x < b.l ? b.l : b.r, yb]];
+};
+function paint(g, list) {
+  const keys = list.map(w => w.key).join();
+  if (g.dataset.keys !== keys) {
+    g.replaceChildren(...list.map(w => {
+      const e = document.createElementNS('http://www.w3.org/2000/svg', w.at ? 'circle' : 'path');
+      if (w.at) e.setAttribute('r', 7); else e.setAttribute('pathLength', 1);
+      e.setAttribute('class', w.cls || ''); e.style.cssText = `--n:${w.n || 0};--c:var(--${w.c || 'line'})`; return e;
+    }));
+    g.dataset.keys = keys;
+  }
+  list.forEach((w, i) => { const e = g.children[i]; if (w.at) { e.setAttribute('cx', w.at[0]); e.setAttribute('cy', w.at[1]); } else e.setAttribute('d', bend(w.p)); });
+}
+function draw() {
+  const at = Object.fromEntries(['root', 'type-1', 'type-2', 'must', 'may', 'stage', ...[...rules, ...cases].map(r => r.id)].map(id => [id, box($('#' + id))]));
+  const head = {must: box($('#must h2')), may: box($('#may h2')), ex: box($('#ex h2'))}, {root, must, may} = at, one = at['type-1'], two = at['type-2'];
+  const wide = head.may.t < must.b, mid = (root.b + one.t) / 2, rail = must.r + 13;
+  const bone = {
+    top: [[root.x, -4], [root.x, root.t]],
+    'type-1': [[root.x, root.b], [root.x, mid], [one.x, mid], [one.x, one.t]],
+    'type-2': [[root.x, root.b], [root.x, mid], [two.x, mid], [two.x, two.t]],
+    must: [[one.x, one.b], [one.x, head.must.t]]
+  };
+  const low = wide ? head.must.t - 30 : (one.b + head.must.t) / 2;
+  if (wide) {
+    bone.may = [[one.x, one.b], [one.x, low], [head.may.x, low], [head.may.x, head.may.t]];
+    bone.exmust = [[must.x, must.b], [must.x, head.ex.t]]; bone.exmay = [[may.x, may.b], [may.x, head.ex.t]];
+  } else for (const k of ['may', 'ex']) bone[k] = [[one.x, one.b], [one.x, low], [rail, low], [rail, head[k].y], [head[k].r, head[k].y]];
+
+  /* مسارات الربط بين الجدولين، ثم من القاعدة إلى المثال */
+  const gap = must.l - may.r, flipLane = id => wide ? (id === 'must-3' ? must.l - gap * .27 : may.r + gap * .27) : must.l - 9;
+  const caseLane = id => wide ? (side(id) === 'may' ? may.l - 22 : must.l - gap * .5) : must.l - 18;
+  const flips = rules.filter(r => side(r.id) === 'must').flatMap(r => ties(r.id).map(t => [r.id, t]));
+  const base = Object.entries(bone).map(([key, p]) => ({key, p}));
+  if (wide) flips.forEach(([a, b]) => base.push({key: a + b, cls: 'rest', p: hop(at[a], at[b], flipLane(a))}));
+
+  const hot = [], on = state.on, quiz = state.mode === 'quiz';
+  const line = (key, p, c, n, cls = '') => hot.push({key: on + key, p, c, n, cls: 'hot ' + cls});
+  const dots = (key, p, a, b, n) => hot.push({key: on + key + 'a', at: p[0], c: a, n}, {key: on + key + 'b', at: p[p.length - 1], c: b, n: n + 2});
+  const trunk = s => { line('top', bone.top, s, 0); line('t1', bone['type-1'], s, 1); line('g', bone[s], s, 2); };
+  if (on === 'type-1') { trunk('must'); line('g2', bone.may, 'may', 2); }
+  else if (on === 'type-2') { line('top', bone.top, 'obj', 0); line('t2', bone['type-2'], 'obj', 1); }
+  else if (on === 'stage') {
+    const q = question(), now = q ? q.dataset : state, j = judge(now), row = caseOf(now);
+    trunk(j.side);
+    for (const id of j.rules) {
+      const to = row ? at[row.id] : at.stage, x = row ? caseLane(id) : wide ? must.l - gap * .5 : caseLane(id), p = hop(at[id], to, x, 0, row ? 0 : wide ? -120 : 0);
+      line(id, p, j.side, 3); dots(id, p, j.side, j.side, 3);
+    }
+    if (row) { const y = at[row.id].y, p = wide ? [[at[row.id].r, y], [at.stage.l, y]] : hop(at[row.id], at.stage, caseLane('may-1'), 0, 0); line('stage', p, j.side, 5); dots('stage', p, j.side, j.side, 5); }
+  } else if (on) {
+    trunk(side(on));
+    flips.filter(f => f.includes(on)).forEach(([a, b]) => { const p = hop(at[a], at[b], flipLane(a)); line(a + b, p, 'must', 3, 'flip'); dots(a + b, p, 'must', 'may', 3); });
+    if (!quiz) for (const c of casesOf(on)) { const p = hop(at[on], at[c.id], caseLane(on), side(on) === 'must' ? 16 : wide ? 0 : 12); line(c.id, p, side(on), 4); dots(c.id, p, side(on), side(on), 4); }
+    const g = $('#flip'), f = flips.filter(x => x.includes(on)), a = f.length && at[f[0][0]], b = f.length && at[f[f.length - 1][1]];
+    if (f.length) for (const [k, v] of Object.entries(wide ? {x1: a.l, x2: b.r, y1: 0, y2: 0} : {x1: 0, x2: 0, y1: a.y, y2: b.y})) g.setAttribute(k, v);
+  }
+  const [g1, g2] = $('main>.wires').querySelectorAll('g');
+  paint(g1, base); paint(g2, hot);
+
+  /* داخل المنصة: من الكلمة إلى دورها، ومن الحاسمة إلى الحكم */
+  const inner = [];
+  if (!$('#answer').hidden) {
+    const say = box($('#say'), stage), v = box($('#verdict b'), stage), words = [...$('#say').children], pills = [...$('#roles').children];
+    const keys = pills.filter(e => e.classList.contains('key')).map(e => box(e, stage).x), land = keys.find(x => Math.abs(x - v.x) < 26) ?? v.x;
+    words.forEach((w, i) => {
+      const b = box(pills[i], stage), wx = box(w, stage).x, x = Math.abs(wx - b.x) < 12 ? b.x : wx, key = w.classList.contains('key'), y = (say.b + b.t) / 2, id = i + w.textContent + words.length;
+      inner.push({key: id, cls: key ? 'key' : '', p: [[x, say.b - 6], [x, y], [b.x, y], [b.x, b.t]], n: 0});
+      if (key) { const h = (b.b + v.t) / 2; inner.push({key: id + 'v', cls: 'key', p: [[b.x, b.b], [b.x, h], [land, h], [land, v.t]], n: 2}); }
+    });
+  }
+  paint(stage.querySelector('.wires g'), inner);
+}
+
+/* ---------- التفاعل ---------- */
+const see = (el, from = el, to = el) => { if (from.getBoundingClientRect().top < 8 || to.getBoundingClientRect().bottom > innerHeight - 8) el.scrollIntoView({block: el.offsetHeight > innerHeight ? 'start' : 'center', behavior: calm.matches ? 'auto' : 'smooth'}); };
+const seeStage = () => see(stage, $('#say'), $('#verdict'));
+const hold = (el, change) => { const y = el.getBoundingClientRect().top; change(); scrollBy({top: el.getBoundingClientRect().top - y, behavior: 'instant'}); };
+const load = r => { state.mode = 'build'; state.pre = r.dataset.pre; state.sub = r.dataset.sub; state.on = 'stage'; };
+const shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+const begin = () => { state.order = shuffle(cases.map(r => r.id)); state.at = 0; state.picks = {}; };
+
+main.addEventListener('click', e => {
+  const b = e.target.closest('button'), id = b?.id, d = b?.dataset || {};
+  if (d.go) {
+    const el = $('#' + d.go);
+    if (side(d.go) === 'ex') { load(el); render(); seeStage(); $('#tab-build').focus({preventScroll: true}); }
+    else { state.on = d.go; render(); see(el); el.querySelector('button').focus({preventScroll: true}); }
+  } else if (d.pick) { state.picks[question().id] = d.pick; state.on = 'stage'; render(); $('#next').focus({preventScroll: true}); }
+  else if (id === 'next') { state.at++; state.on = null; render(); $('#quiz button').focus({preventScroll: true}); }
+  else if (id === 'again') { begin(); state.on = null; render(); $('#quiz button').focus({preventScroll: true}); }
+  else if (id === 'tab-build') { state.mode = 'build'; state.on = 'stage'; render(); }
+  else if (id === 'tab-quiz') { if (!state.order.length) begin(); state.mode = 'quiz'; const q = question(); state.on = q && state.picks[q.id] ? 'stage' : null; render(); }
+  else if (b?.classList.contains('node')) { state.on = state.on === id ? null : id; render(); }
+  else {
+    const r = e.target.closest('tbody tr'); if (!r) return;
+    if (side(r.id) !== 'ex') hold(r, () => { state.on = state.on === r.id ? null : r.id; render(); });
+    else if (state.mode === 'build') { load(r); render(); seeStage(); }
+  }
+});
+stage.addEventListener('change', e => { state[e.target.name] = e.target.value; state.on = 'stage'; render(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && state.on) { state.on = null; render(); } });
+
+new ResizeObserver(draw).observe(main);
+new ResizeObserver(draw).observe(stage);
+document.fonts?.ready.then(draw);
+render();
+const hot = window.claude?.hot, start = d => { Object.assign(state, d); render(); };
+hot?.snapshot?.(() => state);
+if (hot) hot.ready ? hot.ready(start) : start(hot.data ?? {});
+}
+</script>
+</body>
+</html>
