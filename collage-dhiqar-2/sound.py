@@ -1,6 +1,8 @@
 """Soundtrack of the reel. Sound effects only: a low pulse on the beat, air under it, and one sound for every move in sfx.json
-(written by build.mjs). Usage: python3 sound.py out.wav"""
+(written by build.mjs). Usage: python3 sound.py out.wav
+It works on the folder it is run from. An optional sound.json there moves the silence and the ends of the risers."""
 import json
+import os
 import subprocess
 import sys
 import numpy as np
@@ -69,7 +71,8 @@ t = T(.2); slash = band(.2, 1800, 9000, 15) * np.where(t < .1, (t / .1) ** 2, np
 FX = {n: wav(n) for n in ('boom', 'hit', 'paper-flick', 'paper-slide', 'paper-tap', 'pop', 'rewind', 'rumble', 'tick')}
 FX['boom'], FX['hit'] = FX['boom'] + .30 * st(thud(FX['boom'][:, 0])), FX['hit'] + .45 * st(thud(FX['hit'][:, 0]))
 FX |= {'glitch': glitch(), 'whoosh': whoosh(), 'marker': st(marker / np.abs(marker).max()), 'impact': st(impact / np.abs(impact).max()), 'stamp': st(stamp / np.abs(stamp).max()), 'cut': st(cut / np.abs(cut).max()), 'slash': st(slash / np.abs(slash).max())}
-CUTS = (4.8, 7.2)  # where the two risers end
+CFG = {'cuts': [4.8, 7.2], 'quiet': [28.75, 29.95]} | (json.load(open('sound.json')) if os.path.exists('sound.json') else {})
+CUTS, (Q0, Q1) = CFG['cuts'], CFG['quiet']  # where the two risers end; the silence while the reel asks "why now?"
 LEVEL = {'boom': -9, 'hit': -10, 'marker': -20, 'paper-flick': -13, 'paper-slide': -14, 'paper-tap': -15, 'pop': -17, 'rewind': -17, 'riser': -12, 'rumble': -14, 'tick': -15, 'whoosh': -13, 'glitch': -19, 'impact': -6, 'stamp': -9, 'cut': -8, 'slash': -15}
 mix, fx = np.zeros((N, 2)), np.zeros((N, 2))
 
@@ -83,8 +86,8 @@ for at, name, g in json.load(open('sfx.json')):
     early = {'slash': .1}.get(name, 0)  # its edge, not its start, belongs on the cue
     put(fx, at - early, riser(min(c for c in CUTS if c > at) - at) if name == 'riser' else FX[name], db(LEVEL[name]) * g)
 
-# the pulse: every beat, heavier at the head of a bar; silent while the reel asks "why now?"
-quiet = lambda s: 28.75 < s < 29.95
+# the pulse: every beat, heavier at the head of a bar
+quiet = lambda s: Q0 < s < Q1
 t = T(.34); knock = np.sin(2 * np.pi * 175 * t) * np.exp(-t / .03); low = st(np.tanh(1.8 * sweep(.34, 150, 58, .03)) * np.exp(-t / .10) * .8 + .5 * knock); deep = st(np.tanh(2 * sweep(.34, 180, 50, .035)) * np.exp(-t / .13) * .8 + .6 * knock); t = T(.05); air = band(.05, 5000, 12000, 16) * np.exp(-t / .011)
 duck = np.ones(N)
 for b in range(int(DUR / .6 + 1e-6)):
@@ -96,7 +99,7 @@ for b in range(int(DUR / .6 + 1e-6)):
 # air under everything: two low tones a little apart, and wind
 t = np.arange(N) / R; bed = np.sin(2 * np.pi * 55 * t) * .4 + np.sin(2 * np.pi * 82.6 * t + 1) * .25
 wind = np.stack([band(DUR, 160, 900, 17), band(DUR, 160, 900, 18)], 1) * (.6 + .4 * np.sin(2 * np.pi * t / 7.2))[:, None]
-hush = np.interp(t, [0, 28.74, 28.8, 29.95, 30.1, DUR], [1, 1, .12, .12, 1, 1])[:, None]
+hush = np.interp(t, [0, Q0 - .01, Q0 + .05, Q1, Q1 + .15, DUR], [1, 1, .12, .12, 1, 1])[:, None]
 mix += (bed[:, None] * .05 + wind * .13) * duck[:, None] * hush
 mix += fx
 
