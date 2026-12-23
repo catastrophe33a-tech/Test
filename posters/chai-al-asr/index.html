@@ -1,0 +1,39 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>چاي العصر</title>
+<style>
+@font-face{font-family:"Aref Ruqaa";src:url(ArefRuqaa-Bold.woff2);font-weight:700}
+@font-face{font-family:Cairo;src:url(Cairo-Variable.woff2);font-weight:200 1000}
+@page{size:1240px 1754px;margin:0}
+*{margin:0;box-sizing:border-box}
+body{width:1240px;height:1754px;position:relative;overflow:hidden;background:#0b5f66;color:#fff;-webkit-print-color-adjust:exact}
+svg{position:absolute;inset:0}
+h1{position:absolute;top:-10px;right:0;width:1240px;text-align:center;font:700 362px/1.5 "Aref Ruqaa",Cairo,serif;white-space:nowrap}
+p{position:absolute;top:560px;width:1240px;text-align:center;font:600 46px/1.5 Cairo,sans-serif;color:#ffd36b}
+</style>
+<svg viewBox="0 0 1240 1754" id="s">
+<defs>
+<radialGradient id="tea" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#d4480f"/><stop offset=".55" stop-color="#a3260b"/><stop offset="1" stop-color="#5c0f08"/></radialGradient>
+<linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#f3f6f6"/><stop offset=".5" stop-color="#b4c3c5"/><stop offset="1" stop-color="#7f9497"/></linearGradient>
+</defs>
+<ellipse cx="575" cy="1330" rx="570" ry="570" fill="#07444a"/>
+<g transform="translate(620 1270)">
+<circle r="560" fill="#fff"/><circle r="543" fill="none" stroke="#d9a02c" stroke-width="9"/>
+<g id="rim"></g>
+<circle r="372" fill="#e6edec"/><circle r="360" fill="#f8fbfa"/>
+<circle r="352" fill="none" stroke="#d9a02c" stroke-width="5"/>
+<circle cx="-26" cy="34" r="262" fill="#c9d6d5"/>
+<circle r="256" fill="#dfeaea"/><circle r="256" fill="none" stroke="#fff" stroke-width="8"/>
+<circle r="238" fill="none" stroke="#d9a02c" stroke-width="10"/>
+<circle r="226" fill="url(#tea)"/>
+<path d="M-168 -78A186 186 0 0 1 -40 -181" fill="none" stroke="#ffd9a8" stroke-width="15" stroke-linecap="round" opacity=".85"/>
+<path d="M-184 -28A186 186 0 0 1 -181 -43" fill="none" stroke="#ffd9a8" stroke-width="15" stroke-linecap="round" opacity=".85"/>
+<g fill="#7d9a3c" stroke="#50661f" stroke-width="3"><g transform="translate(66 62) rotate(-32)"><path d="M-44 0Q0 -30 44 0Q0 30 -44 0Z"/><path d="M-36 0H36" fill="none"/></g><g transform="translate(-6 112) rotate(24)"><path d="M-38 0Q0 -26 38 0Q0 26 -38 0Z"/><path d="M-30 0H30" fill="none"/></g></g>
+<g transform="rotate(38) translate(338 0)">
+<g transform="translate(-16 12)" fill="#0a3a3f" opacity=".2"><ellipse cy="-150" rx="46" ry="70"/><rect x="-9" y="-90" width="18" height="370" rx="9"/></g>
+<rect x="-9" y="-90" width="18" height="370" rx="9" fill="url(#steel)"/><ellipse cy="-150" rx="46" ry="70" fill="url(#steel)"/><ellipse cx="4" cy="-146" rx="33" ry="55" fill="#9fb1b3"/></g>
+</g></svg>
+<h1>چاي العصر</h1>
+<p>الاستكان حار، والگعدة أحلى بيكم</p>
+<script>
+let h='';for(let i=0;i<24;i++)h+=`<g transform="rotate(${i*15})"><path d="M0 -520C40 -485 40 -445 0 -405C-40 -445 -40 -485 0 -520Z" fill="#c4161c"/><path d="M0 -492C16 -472 16 -452 0 -434C-16 -452 -16 -472 0 -492Z" fill="#fff"/><circle r="9" cy="-505" fill="#0b5f66" transform="rotate(7.5)"/><circle r="6" cy="-415" fill="#d9a02c" transform="rotate(7.5)"/></g>`;
+document.getElementById('rim').innerHTML=h;
+</script></html>
