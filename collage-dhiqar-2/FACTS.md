@@ -54,9 +54,9 @@ node build.mjs                          # index.html, sfx.json, duration
 hyperframes render . -q high --crf 16 -f 30 -w 4 -o renders/raw.mp4
 python3 sound.py renders/sound.wav
 ffmpeg -i renders/raw.mp4 -i renders/sound.wav -map 0:v -map 1:a \
-  -vf "scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p" \
+  -vf "scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p" \
   -c:v libx264 -preset fast -crf 22 -maxrate 8500k -bufsize 17M -g 60 \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart renders/reel.mp4
 ```
 
-The colour step matters: the renderer writes BT.601 values but labels them BT.709, which shifts every shade. It was measured on a plain red frame (#D9352B came out orange).
+The colour step matters: the renderer writes BT.601 values but labels them BT.709, which shifts every shade. It was measured on a plain red frame (#D9352B came out orange). Without the accurate_rnd flags the black gets a green tint.
