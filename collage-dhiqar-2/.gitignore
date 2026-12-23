@@ -1,0 +1,8 @@
+node_modules/
+assets/
+src/
+renders/
+snapshots/
+index.html
+sfx.json
+duration
