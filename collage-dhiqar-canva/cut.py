@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Cuts the rendered picture layer and its sound into one clip per Canva page. A Canva page lasts exactly as long as its clip.
-   python3 cut.py raw.mp4 sound.wav folder     (needs ffmpeg; pages.mjs gives the times)"""
+   python3 cut.py raw.mp4 sound.wav folder [I1,I2,...]     (needs ffmpeg; pages.mjs gives the times; the list picks single pages)"""
 import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-raw, wav, out = sys.argv[1], sys.argv[2], Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
+raw, wav, out, only = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4].split(',') if len(sys.argv) > 4 else None; out.mkdir(parents=True, exist_ok=True)
 pages = json.loads(subprocess.check_output(['node', '-e', "import('./pages.mjs').then(m => console.log(JSON.stringify(m.PAGES.map(p => [p.id, p.t, p.end]))))"], cwd=Path(__file__).parent))
 # the renderer writes its colours with the older matrix; the finished clip must say and be BT.709
 fix = 'scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p'
@@ -25,5 +25,5 @@ def cut(job):
 
 
 with ThreadPoolExecutor(4) as pool:
-    for line in pool.map(cut, enumerate(pages, 1)):
+    for line in pool.map(cut, [(n, p) for n, p in enumerate(pages, 1) if not only or p[0] in only]):
         print(line, flush=True)
