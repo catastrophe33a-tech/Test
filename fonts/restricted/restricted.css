@@ -1,0 +1,48 @@
+/* All rights reserved, no licence supplied. Read the font rules in CLAUDE.md first. */
+@font-face {
+  font-family: "Qatar2022 Arabic";
+  src: url("qatar2022-arabic/Qatar2022Arabic-Thin.woff2") format("woff2");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Qatar2022 Arabic";
+  src: url("qatar2022-arabic/Qatar2022Arabic-Book.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Qatar2022 Arabic";
+  src: url("qatar2022-arabic/Qatar2022Arabic-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Qatar2022 Arabic";
+  src: url("qatar2022-arabic/Qatar2022Arabic-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Qatar2022 Arabic";
+  src: url("qatar2022-arabic/Qatar2022Arabic-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EYEN Ammon";
+  src: url("eyen-ammon/EYENAmmon-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
