@@ -30,7 +30,7 @@ Photos and footage are cropped, enlarged and shown in black and white or in the 
 ```
 npm install
 node textures.mjs                       # the calendar's pages and the mark on the seal, for Blender
-PY=python-with-bpy sh blender/all.sh    # every prop at full size, about an hour on four cores
+PY=python-with-bpy sh blender/all.sh    # every prop at full size, about forty minutes on four cores
 python3 prep.py                         # photos, footage and grounds: assets/img
 node build.mjs                          # index.html, sfx.json, sound.json, duration
 hyperframes render . -q high --crf 16 -f 30 -w 4 -o renders/raw.mp4
