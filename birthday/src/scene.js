@@ -435,14 +435,14 @@ const Scene = (() => {
     }
 
     // -------- time
-    let last = 0, request = 0, seen = true;
+    let last = 0, request = 0, seen = true, moving = false;
     const busy = () => state.day !== state.dayTo || state.bits >= 0 || state.wind > 0 || Math.abs(state.lean) > 0.002 || Math.abs(state.yaw - state.yawTo) + Math.abs(state.pitch - state.pitchTo) > 0.0005
       || candles.some((c) => (c.lit && !state.calm && state.day < 1) || (c.out >= 0 && !state.calm && performance.now() - c.out < 4800));
     function step(now) {
-      request = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      request = 0; const dt = moving ? Math.min(0.25, (now - last) / 1000) : 0.016; last = now; moving = false;    // after a pause, time goes on from where it stopped
       if (state.dead || !W || !colours) return;
-      slow = dt > 0.032 ? slow + 1 : Math.max(0, slow - 1);         // a slow graphics card gets a softer picture, not a slower one
-      if (slow > 45 && sharp > 0.55) { sharp *= 0.8; slow = 0; resize(); }
+      slow = dt > 0.042 ? slow + dt : Math.max(0, slow - dt);       // below 24 frames a second the picture gets softer, because even movement matters more
+      if (slow > 1.2 && sharp > 0.5) { sharp = Math.max(0.5, sharp * (dt > 0.12 ? 0.6 : 0.8)); slow = 0; resize(); }
       const ease = 1 - Math.exp(-dt * 6), goal = state.wind > 0 ? 0.55 + state.wind * 0.65 : 0;
       state.lean += (goal - state.lean) * (1 - Math.exp(-dt * (goal ? 10 : 5))); state.yaw += (state.yawTo - state.yaw) * ease; state.pitch += (state.pitchTo - state.pitch) * ease;
       let changed = false;
@@ -454,7 +454,7 @@ const Scene = (() => {
       if (state.bits >= 0) { state.bits += dt; if (state.bits > 8) state.bits = -1; }
       const eased = state.day; state.day = eased * eased * (3 - 2 * eased); draw(now); state.day = eased; state.dirty = false;
       if (changed) hooks.flames(candles.filter((c) => c.lit).length, candles.length);
-      wake();
+      wake(); moving = !!request;
     }
     const wake = () => { if (!request && seen && !document.hidden && (state.dirty || busy())) request = requestAnimationFrame(step); };
 

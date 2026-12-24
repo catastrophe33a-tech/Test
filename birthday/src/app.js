@@ -229,15 +229,12 @@
   // ------------------------------------------------------------ one cake, two places
   // The opening keeps it while any of the opening is on the screen. Otherwise it sits beside the form.
   const visible = { cake: true, make: false };
-  new IntersectionObserver((list) => {
-    for (const e of list) visible[e.target.id] = e.isIntersecting;
-    if (!visible.cake) quiet();
-    const next = visible.cake || !visible.make ? 'opening' : 'form'; if (next === place || !scene || (next === 'opening' && !visible.cake)) return; place = next;
+  function settle() {                                                          // also when the cake is ready, because a reload can start at the form
+    const next = visible.cake ? 'opening' : visible.make ? 'form' : place; if (!scene || next === place) return; place = next;
     if (place === 'form') scene.mount($('preview'), $('plate'), false); else scene.mount($('cake'), $('stage'), phase === 'night');
-  }).observe($('cake'));
-  const watchForm = new IntersectionObserver((list) => {
-    visible.make = list.at(-1).isIntersecting; if (visible.make && !visible.cake && place !== 'form' && scene) { place = 'form'; scene.mount($('preview'), $('plate'), false); }
-  }, { rootMargin: '200px' }); watchForm.observe($('make'));
+  }
+  new IntersectionObserver((list) => { visible.cake = list.at(-1).isIntersecting; if (!visible.cake) quiet(); settle(); }).observe($('cake'));
+  new IntersectionObserver((list) => { visible.make = list.at(-1).isIntersecting; settle(); }, { rootMargin: '200px' }).observe($('make'));
 
   // ------------------------------------------------------------ the tune
   let played = 0, playing = false;
@@ -340,7 +337,7 @@
   }
 
   function useStill() { scene = Scene.still($('stage'), hooks); $('scene').hidden = $('live').hidden = true; if (place === 'form') scene.mount($('preview'), $('plate'), false); else scene.set(phase === 'night'); ready3d(); }
-  function ready3d() { $('blow').disabled = false; scene.calm(calm.matches); showTitle(); showCake(); }
+  function ready3d() { $('blow').disabled = false; scene.calm(calm.matches); showTitle(); showCake(); settle(); }
 
   async function start(last) {                                                 // last: what this view kept from the version before (see kept)
     const next = last?.card || (hosted && await saved()); if (next) card = Card.clean(next, today); if (last?.lang) { card.lang = last.lang; switched = true; }
