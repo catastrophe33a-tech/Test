@@ -60,8 +60,8 @@ h1 span { display: inline-block; }
 .still img:last-child, .still.day img:first-child { opacity: 0; }
 .still.day img:last-child { opacity: 1; }
 
-/* Laptops, and phones on their side */
-@media (width >= 60rem), (width >= 40rem) and (height < 34rem) {
+/* Laptops, side panels that are wider than tall, and phones on their side */
+@media (width >= 60rem), (width >= 40rem) and (aspect-ratio >= 11/10) {
   .opening { grid-template: auto 1fr / minmax(0, 57fr) minmax(0, 43fr); }
   .stage { grid-area: 1 / 1 / -1 / 2; margin: 1vh -5vw -7vh -6vw; }
   :lang(ar) .stage { margin-inline: -6vw -5vw; }
@@ -160,7 +160,7 @@ input[type=range]::-moz-range-thumb { width: 1.9rem; height: 1.9rem; border: 0; 
 .preview { position: sticky; top: 0; z-index: 2; height: calc(38svh + var(--above)); min-height: calc(13rem + var(--above)); background: var(--wall); overflow: hidden; }
 #plate { position: absolute; inset: calc(3% + var(--above)) 0 1%; pointer-events: none; }
 .preview #scene { z-index: 0; }
-form { padding: 2.75rem var(--pad) 5rem; display: grid; gap: .4rem; }
+form { container-type: inline-size; padding: 2.75rem var(--pad) 5rem; display: grid; gap: .4rem; }
 form > :is(input, textarea, fieldset) { margin-bottom: 1.35rem; }
 form h2 + p { margin: .4rem 0 1.75rem; }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -171,8 +171,11 @@ form :is(input, select, textarea):focus-visible { outline: 3px solid var(--deep)
 form :is(input, select)[aria-invalid=true] { border-color: var(--deep); box-shadow: inset 0 0 0 2px var(--deep); }
 textarea { display: block; resize: vertical; }
 form :is(input, select, textarea) { scroll-margin-top: calc(max(42svh, 14.5rem) + var(--above)); }                 /* not under the cake on a phone */
-.date { display: grid; grid-template-columns: 1fr 1.7fr 1.15fr; gap: .75rem; margin: .4rem 0 .6rem; }
-@media (width < 17rem) { .date { grid-template-columns: 1fr; } }                 /* very large text on a small phone */
+.date { display: grid; grid-template-columns: 1fr 2fr 1.05fr; gap: .75rem; margin: .4rem 0 .6rem; }
+/* A narrow form: less padding, then the year below, then one field per line for very large text */
+@container (width < 21rem) { .date { gap: .5rem; } form .date :is(input, select) { padding-inline: .6rem; } }
+@container (width < 18rem) { .date { grid-template-columns: 1fr 2fr; } .date > :last-child { grid-column: 1 / -1; } }
+@container (width < 11rem) { .date { grid-template-columns: 1fr; } }
 .date label { font-size: 1rem; font-weight: 600; }
 .error { color: var(--deep); font-weight: 700; }
 .error:empty { display: none; }
@@ -189,7 +192,7 @@ form .act { margin-top: .75rem; }
 #status { font-weight: 700; min-height: 1.75rem; }
 form .link { direction: ltr; font-size: 1rem; font-weight: 500; }
 form p { max-width: 46ch; }
-@media (width >= 60rem), (width >= 40rem) and (height < 34rem) {
+@media (width >= 60rem), (width >= 40rem) and (aspect-ratio >= 11/10) {
   .make { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .preview { height: 100svh; }
   form :is(input, select, textarea) { scroll-margin-top: 2rem; }
