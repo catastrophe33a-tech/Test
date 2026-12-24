@@ -33,14 +33,14 @@ const tag = (id, txt, y = 290) => line(id, y, [[txt, 500]], {s: 46, c: '#cfc8bf'
 const GROUND = {paper: PAPER, room: '#0a0a0a', red: '#a81218', none: '#000'};
 let scenes = []; const scene = (id, bg, inner, o = {}) => scenes.push(`<div class="sc" id="s${id}"><div class="ab ext" style="background:${GROUND[bg]};"></div>${bg === 'none' ? '' : img('bg' + id, `img/${bg}.jpg`, {left: 0, top: 0, width: W, height: H})}<div class="cam" id="c${id}" style="transform-origin:${o.origin ?? '50% 48%'};">${inner}</div>${o.over ?? ''}</div>`);
 const frames = (id, dir) => existsSync(here(`./assets/${dir}/`)) ? `<div id="${id}" style="display:none;">${readdirSync(here(`./assets/${dir}/`)).filter((f) => /\d\.(jpg|png)$/.test(f)).sort().map((f) => `<img src="assets/${dir}/${f}" alt=""/>`).join('')}</div>` : '';
-const cal = (id, days, o) => div(id, {width: 1000, height: 1330, ...o}, days.map((d) => img(`${id}${d}`, `3d/cal${d}.png`, {left: 0, top: 0, width: 1000})).join(''));
+const cal = (id, days, o) => div(id, {width: 1000, height: 1330, ...o}, days.map((d) => div(`${id}${d}`, {left: 0, top: 0, width: 1000, height: 1330}, img(`${id}${d}i`, `3d/cal${d}.png`, {left: 0, top: 0, width: 1000}))).join(''));
 
 function build() {
   scenes = []; SEEN = [];
   /* A: the calendar on the thread; its days are torn off down to the 21st */
   scene('A', 'paper', head('a', 'العراق', '21.12.2026') + ghost('ga', '21', 540, 1010, 1150, INK, .05)
-    + div('hang', {left: 0, top: 0, width: W, height: H, 'transform-origin': '540px -700px'}, canvas('thA') + cal('ka', [21, 20, 19, 18], {left: 235, top: 288, 'transform-origin': '0 0', transform: 'scale(.61)'}))
-    + line('a1', 1265, [['كلّه صار', L]], {s: 116, t: -1, gap: .2}) + line('a2', 1470, [['بيوم واحد', X]], {w: 900, t: .9, gap: .3}));
+    + line('a1', 1265, [['كلّه صار', L]], {s: 116, t: -1, gap: .2}) + line('a2', 1470, [['بيوم واحد', X]], {w: 900, t: .9, gap: .3})
+    + div('hang', {left: 0, top: 0, width: W, height: H, 'transform-origin': '540px -700px'}, canvas('thA') + cal('ka', [21, 20, 19, 18], {left: 235, top: 288, 'transform-origin': '0 0', transform: 'scale(.61)'})));
   /* B: three loops of the thread close to three knots */
   scene('B', 'paper', head('b', 'العراق', '21.12.2026') + ghost('gb', '3', 330, 1330, 1300, INK, .05) + canvas('thB')
     + line('b1', 540, [['3', X], ['أحداث', L]], {s: 236, x: 830, side: 'r', t: .18, gap: .2})
@@ -104,7 +104,8 @@ function build() {
 /* ---------- page ---------- */
 const STYLE = `${FACES}*{margin:0;padding:0;box-sizing:border-box;}html,body{width:${W}px;height:${H}px;overflow:hidden;background:#000;}
 .ab,.cam{position:absolute;}.cam{inset:0;}.sc{position:absolute;inset:0;visibility:hidden;}.ext{inset:-420px;}#world{position:absolute;inset:0;}
-.ln{font-family:Cairo,sans-serif;direction:rtl;white-space:nowrap;line-height:1;}.w{display:inline-block;}.glow .w{text-shadow:0 0 34px rgba(255,255,255,.20),0 0 110px rgba(255,255,255,.12);}`;
+.ln{font-family:Cairo,sans-serif;direction:rtl;white-space:nowrap;line-height:1;}.w{display:inline-block;}.glow .w{text-shadow:0 0 34px rgba(255,255,255,.20),0 0 110px rgba(255,255,255,.12);}
+#ka21{filter:drop-shadow(18px 34px 30px rgba(58,30,22,.30));}#kl21{filter:drop-shadow(18px 34px 34px rgba(45,0,0,.50));}`;
 const b = await chromium.launch(), p = await b.newPage({viewport: {width: W, height: H}});
 build(); await p.setContent(`<style>${STYLE}</style>${SEEN.map(([id, words]) => `<div class="ln" style="position:absolute;font-size:100px;" id="m_${id}">${words}</div>`).join('')}`); await p.evaluate(() => document.fonts.ready.then(() => document.fonts.load('900 100px Cairo', 'ض')));
 WIDTH = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.ln')].map((e) => [e.id.slice(2), e.getBoundingClientRect().width])));

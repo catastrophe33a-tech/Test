@@ -2,8 +2,8 @@
 from kit3d import *
 A, B = int(sys.argv[1]) if len(sys.argv) > 1 else 0, int(sys.argv[2]) if len(sys.argv) > 2 else 54
 step = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-s = reset(810, 1440, 40, alpha=True, bounces=5, thr=.03); s.render.fps = 30
-ivory = mat('ivory', (.72, .69, .64), .34, coat=.12, sss=.06); red = mat('red', RED, .2, coat=.6); ink = mat('ink', (.006, .006, .006), .35); white = mat('white', (.8, .78, .74), .4)
+s = reset(810, 1440, 18, alpha=True, bounces=4, thr=.07, quick=True); s.render.fps = 30
+ivory = mat('ivory', (.72, .69, .64), .34, coat=.12); red = mat('red', RED, .2, coat=.6); ink = mat('ink', (.006, .006, .006), .35); white = mat('white', (.8, .78, .74), .4)
 PIPS = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (-1, 1), (1, -1), (1, 1)], 5: [(-1, -1), (-1, 1), (1, -1), (1, 1), (0, 0)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
 FACE = {1: ((0, 0, 1), (1, 0, 0)), 6: ((0, 0, -1), (1, 0, 0)), 2: ((0, -1, 0), (1, 0, 0)), 5: ((0, 1, 0), (1, 0, 0)), 3: ((1, 0, 0), (0, 1, 0)), 4: ((-1, 0, 0), (0, 1, 0))}
 def die(m, pip):

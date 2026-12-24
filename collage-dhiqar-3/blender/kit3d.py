@@ -15,10 +15,12 @@ Q = float(os.environ.get('Q', 1))   # Q=0.3 renders a small, quick proof
 RED, PAPER = (.578, .0080, .0123), (.80, .765, .70)
 
 
-def reset(w=1080, h=1920, spp=64, alpha=False, bounces=6, thr=.02, world=0.0):
+def reset(w=1080, h=1920, spp=64, alpha=False, bounces=6, thr=.02, world=0.0, quick=False):
+    """quick: for the moving props, a lighter clean-up of the noise that saves five seconds a picture"""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     c.device = 'CPU'; c.samples = spp if Q == 1 else max(12, spp // 3); c.use_adaptive_sampling = True; c.adaptive_threshold = thr; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
+    if quick: c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'
     c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 3; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4
     r = s.render; r.film_transparent = alpha; r.resolution_x = round(w * Q); r.resolution_y = round(h * Q); r.resolution_percentage = 100; r.use_persistent_data = True
     r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'
@@ -53,8 +55,9 @@ def spot(loc, target, angle, power, blend=.5, soft=.1, name='spot', color=(1, 1,
     o = link(bpy.data.objects.new(name, l)); o.location = loc; return aim(o, target)
 
 
-def mat(name, color=(.5, .5, .5), rough=.5, metal=0.0, coat=0.0, sheen=0.0, emit=None, power=0.0, bump=None, sss=0.0, image=None, spec=None, vary=0.0):
-    """bump = (scale, distance, kind); vary = how much the colour changes over the surface; image = file laid on by its UVs"""
+def mat(name, color=(.5, .5, .5), rough=.5, metal=0.0, coat=0.0, sheen=0.0, emit=None, power=0.0, bump=None, sss=0.0, image=None, spec=None, vary=0.0, fine=7):
+    """bump = (scale, distance, kind); vary = how much the colour changes over the surface; image = file laid on by its UVs;
+    fine = how deep the pattern goes, 3 is enough where one pixel is half a centimetre and takes a third of the time"""
     m = bpy.data.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']
     s = lambda k, v: k in b.inputs and setattr(b.inputs[k], 'default_value', v)
     s('Base Color', (*color, 1)); s('Roughness', rough); s('Metallic', metal); s('Coat Weight', coat); s('Coat Roughness', .08); s('Sheen Weight', sheen); s('Subsurface Weight', sss)
@@ -64,12 +67,12 @@ def mat(name, color=(.5, .5, .5), rough=.5, metal=0.0, coat=0.0, sheen=0.0, emit
     if image:
         t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(image); l.new(co.outputs['UV'], t.inputs['Vector']); l.new(t.outputs['Color'], b.inputs['Base Color'])
     if vary:
-        t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 3; t.inputs['Detail'].default_value = 8; l.new(co.outputs['Object'], t.inputs['Vector'])
+        t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 3; t.inputs['Detail'].default_value = fine + 1; l.new(co.outputs['Object'], t.inputs['Vector'])
         r = n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7
         r.color_ramp.elements[0].color = (*[c * (1 - vary) for c in color], 1); r.color_ramp.elements[1].color = (*[min(1, c * (1 + vary)) for c in color], 1); l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color'])
     if bump:
         sc, dist, kind = bump; t = n.new({'noise': 'ShaderNodeTexNoise', 'wave': 'ShaderNodeTexWave', 'voronoi': 'ShaderNodeTexVoronoi'}[kind]); t.inputs['Scale'].default_value = sc
-        if kind == 'noise': t.inputs['Detail'].default_value = 7
+        if kind == 'noise': t.inputs['Detail'].default_value = fine
         l.new(co.outputs['Object'], t.inputs['Vector']); p = n.new('ShaderNodeBump'); p.inputs['Distance'].default_value = dist; p.inputs['Strength'].default_value = 1; l.new(t.outputs[0], p.inputs['Height']); l.new(p.outputs[0], b.inputs['Normal'])
     return m
 

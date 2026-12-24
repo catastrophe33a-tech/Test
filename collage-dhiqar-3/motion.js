@@ -8,6 +8,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), part = (t, a, d)
 const out = (q, k = 3) => 1 - (1 - q) ** k, into = (q, k = 3) => q ** k, both = (q) => q < 0.5 ? 8 * q ** 4 : 1 - (2 - 2 * q) ** 4 / 2, back = (q, k = 1.6) => 1 + (k + 1) * (q - 1) ** 3 + k * (q - 1) ** 2;
 const ring = (t, f, k) => t < 0 ? 0 : Math.exp(-k * t) * Math.sin(2 * Math.PI * f * t);   // a string that was struck at 0
 const rnd = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+// inside a scene say 'inherit', never 'visible': a visible child shows even while its scene is hidden
 const css = (e, o) => { const c = e._c ??= {}; for (const k in o) if (c[k] !== o[k]) e.style[k] = c[k] = o[k]; };
 const live = (k, f, pre = 0.35, post = 0.35) => { const e = $('#s' + k); P.push((t) => { if (t >= AT[k] - pre && t < T1[k] + post) f(t - AT[k], t); }); return e; };
 
@@ -80,12 +81,14 @@ const ink = (id) => { const c = $('#' + id), g = c.getContext('2d'); return () =
 const film = (id, box, soft) => { const c = $('#' + id), g = c.getContext('2d'), all = $$(`#${box} img`); return (n) => { if (!all.length) return; const f = all[clamp(Math.floor(n + 1e-3), 0, all.length - 1)]; g.clearRect(0, 0, c.width, c.height); g.drawImage(f, 0, 0, c.width, c.height); if (soft && n > 0) { const h = all[Math.min(Math.floor(n + 1e-3) + 1, all.length - 1)]; g.globalAlpha = clamp(n % 1); g.drawImage(h, 0, 0, c.width, c.height); g.globalAlpha = 1; } }; };
 
 /* ---------- A: the calendar ---------- */
-const PG = 'inset(18.6% 5.2% 3.4% 5.6%)';   // where the paper is in the picture of the calendar
+const PG = 'polygon(7.15% 21.02%,25.00% 20.94%,50.00% 20.71%,75.00% 20.64%,92.95% 20.64%,92.95% 30.08%,93.05% 45.11%,93.25% 60.15%,93.65% 75.19%,94.15% 86.47%,94.55% 93.98%,94.75% 97.56%,75.00% 97.41%,50.00% 97.26%,25.00% 97.18%,6.55% 97.18%,6.55% 93.98%,6.65% 86.47%,6.65% 75.19%,6.75% 60.15%,6.95% 45.11%,7.05% 30.08%)';   // the outline of the paper in the pictures of the calendar
 const tears = [0.3, 0.6, 0.9];
+$$('#ka > div:not(:first-child) img, #kl > div:not(:last-child) img').forEach((e) => { e.style.clipPath = PG; });   // the 21st keeps its whole block
+const lift = (q) => { const k = clamp(q); return k > 0 ? `drop-shadow(${(9 * k).toFixed(1)}px ${(6 + 26 * k).toFixed(1)}px ${(8 + 26 * k).toFixed(1)}px rgba(20,10,8,${(0.5 - 0.12 * k).toFixed(3)}))` : 'none'; };   // the shadow of a loose page
 { const g = ink('thA')(); thread(g, [[540, -40], [540, 336]], 13); knot(g, 540, 330, 15); }
 live('A', (t) => {
   const kick = tears.reduce((v, u) => v + 0.22 * ring(t - u, 2.1, 3.2), 0), a = 1.9 * Math.exp(-0.75 * t) * Math.cos(2 * Math.PI * 0.55 * t + 0.35) + kick; css($('#hang'), {transform: `rotate(${a.toFixed(3)}deg)`});
-  [18, 19, 20].forEach((d, i) => { const q = part(t, tears[i], 0.62), e = $('#ka' + d); css(e, q >= 1 ? {visibility: 'hidden'} : q > 0 ? {visibility: 'visible', clipPath: PG, transformOrigin: i % 2 ? '8% 19%' : '94% 19%', transform: `translate(${((i % 2 ? 1 : -1) * 260 * q).toFixed(1)}px,${(2700 * q * q).toFixed(1)}px) rotate(${((i % 2 ? 1 : -1) * 58 * q ** 1.2).toFixed(2)}deg)`} : {visibility: 'visible', clipPath: PG, transform: 'none'}); });
+  [18, 19, 20].forEach((d, i) => { const q = part(t, tears[i], 0.62), e = $('#ka' + d); css(e, q >= 1 ? {visibility: 'hidden'} : q > 0 ? {visibility: 'inherit', filter: lift(q * 2.2), transformOrigin: i % 2 ? '8% 19%' : '94% 19%', transform: `translate(${((i % 2 ? 1 : -1) * 260 * q).toFixed(1)}px,${(2700 * q * q).toFixed(1)}px) rotate(${((i % 2 ? 1 : -1) * 58 * q ** 1.2).toFixed(2)}deg)`} : {visibility: 'inherit', filter: 'none', transform: 'none'}); });
 }, 0.1);
 s(0, 'boom', 0.8); tears.forEach((t, i) => s(t, 'tear', 0.8 + i * 0.15)); s(0.9, 'hit', 1); s(1.2, 'stamp', 0.9); s(1.2, 'hit', 0.8);
 
@@ -104,7 +107,7 @@ s(AT.B + 0.2, 'hit', 0.7); shut.forEach((u, i) => { s(AT.B + u - 0.3, 'rope', 0.
 live('C', (t) => {
   const run = 430 * t; css($('#rdt'), {transform: `translateY(${(run * 1.0 % 1920).toFixed(1)}px)`}); css($('#rdw'), {transform: `translateY(${(run - 70).toFixed(1)}px)`});
   const sway = 5 * Math.sin(t * 1.7) + 1.2 * Math.sin(t * 23); css($('#car'), {transform: `translateX(${sway.toFixed(2)}px)`}); css($('#lamp'), {transform: `translateX(${sway.toFixed(2)}px)`});
-  const q = part(t, 0.95, 0.95); css($('#drone'), {visibility: q > 0 && q < 1 ? 'visible' : 'hidden', transform: `translate(${mix(60, -150, q).toFixed(1)}px,${mix(2150, -900, q ** 0.9).toFixed(1)}px) rotate(-5deg) scale(1.25)`});
+  const q = part(t, 0.95, 0.95); css($('#drone'), {visibility: q > 0 && q < 1 ? 'inherit' : 'hidden', transform: `translate(${mix(60, -150, q).toFixed(1)}px,${mix(2150, -900, q ** 0.9).toFixed(1)}px) rotate(-5deg) scale(1.25)`});
   css($('#cdim'), {opacity: (0.92 * part(t, 1.35, 0.3)).toFixed(3)}); css($('#cC'), {filter: t > 2.7 ? `brightness(${(1 + 3 * into(part(t, 2.76, 0.24), 3)).toFixed(3)})` : 'none'});
 });
 s(AT.C, 'boom', 0.9); s(AT.C, 'road', 1); s(AT.C + 0.9, 'drone', 1); s(AT.C + 1.5, 'hit', 1); s(AT.C + 1.8, 'hit', 0.6); s(AT.C + 2.1, 'hit', 0.9); s(AT.C + 1.6, 'riser', 0.8);
@@ -118,7 +121,7 @@ s(AT.D, 'strike', 1.2); s(AT.D, 'impact', 1); s(AT.D, 'fire', 1); s(AT.D + 0.3, 
 const lampAt = [['one', 1.2], ['two', 3], ['three', 3.15], ['all', 3.3]], seat = Object.fromEntries(['dark', 'one', 'two', 'three', 'all', 'grey'].map((k) => [k, $('#se_' + k)]));
 live('E', (t) => {
   let n = 'dark'; for (const [k, u] of lampAt) if (t >= u && !(t > u + 0.034 && t < u + 0.075)) n = k; if (t >= 7.06) n = 'dark';
-  for (const k in seat) css(seat[k], {visibility: k === n || (k === 'grey' && t > 5.7 && t < 7.06) ? 'visible' : 'hidden'}); css(seat.grey, {opacity: part(t, 5.75, 0.3).toFixed(3)});
+  for (const k in seat) css(seat[k], {visibility: k === n || (k === 'grey' && t > 5.7 && t < 7.06) ? 'inherit' : 'hidden'}); css(seat.grey, {opacity: part(t, 5.75, 0.3).toFixed(3)});
   css($('#sE'), {filter: t < 0.3 ? `brightness(${part(t, 0, 0.3).toFixed(3)})` : 'none'});
 });
 s(AT.E + 0.3, 'hit', 0.8); lampAt.forEach(([, u], i) => { s(AT.E + u, 'lamp', i ? 0.9 : 1.2); }); s(AT.E + 1.2, 'hit', 1); s(AT.E + 3, 'hit', 1); s(AT.E + 4.8, 'hit', 0.6); s(AT.E + 5.65, 'hit', 1); s(AT.E + 5.75, 'paper-slide', 0.7); s(AT.E + 7.06, 'lamp', 1.2);
@@ -177,7 +180,7 @@ s(AT.K, 'boom', 0.7); s(AT.K + 0.32, 'hit', 1); s(AT.K + 0.7, 'rope', 0.7); YR.f
 const backAt = [21, 20, 19, 18, 17, 16].map((d, i) => [d - 1, 0.95 + i * 0.13]);
 live('L', (t) => {
   const q = part(t, 0.4, 0.42); css($('#kl'), {transform: `translateY(${(1250 * (1 - back(q, 0.8))).toFixed(1)}px) scale(.62) rotate(${(4 * (1 - out(q)) + 0.5 * ring(t - 1.75, 3, 5)).toFixed(2)}deg)`});
-  css($('#kl21'), {zIndex: 1}); backAt.forEach(([d, u], i) => { const e = $('#kl' + d), a = 1 - part(t, u, 0.2), k = i % 2 ? 1 : -1; css(e, {zIndex: 2 + i, clipPath: PG, visibility: t >= u ? 'visible' : 'hidden', transformOrigin: k > 0 ? '8% 19%' : '94% 19%', transform: a > 0 ? `translate(${(k * 300 * a).toFixed(1)}px,${(1500 * a * a).toFixed(1)}px) rotate(${(k * 46 * a).toFixed(2)}deg)` : 'none'}); });
+  css($('#kl21'), {zIndex: 1}); backAt.forEach(([d, u], i) => { const e = $('#kl' + d), a = 1 - part(t, u, 0.2), k = i % 2 ? 1 : -1; css(e, {zIndex: 2 + i, filter: lift(a * 1.4), visibility: t >= u ? 'inherit' : 'hidden', transformOrigin: k > 0 ? '8% 19%' : '94% 19%', transform: a > 0 ? `translate(${(k * 300 * a).toFixed(1)}px,${(1500 * a * a).toFixed(1)}px) rotate(${(k * 46 * a).toFixed(2)}deg)` : 'none'}); });
 });
 s(AT.L, 'boom', 1); s(AT.L + 0.22, 'hit', 1); s(AT.L + 0.45, 'hit', 1); s(AT.L + 0.5, 'whoosh', 0.7); s(AT.L + 0.9, 'rewind', 1); backAt.forEach(([, u]) => s(AT.L + u + 0.18, 'paper-flick', 0.9)); s(AT.L + 1.8, 'stamp', 1.1); s(AT.L + 1.8, 'hit', 0.8);
 

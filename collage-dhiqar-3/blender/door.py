@@ -1,17 +1,20 @@
 """A dark room and a door that opens on the light; a suitcase tied with the red thread waits in front of it."""
 from kit3d import *
+from functools import partial
+mat = partial(mat, fine=3)
 A, B = int(sys.argv[1]) if len(sys.argv) > 1 else 0, int(sys.argv[2]) if len(sys.argv) > 2 else 48
 step = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-s = reset(810, 1440, 26, bounces=5, thr=.04)
+s = reset(810, 1440, 14, bounces=4, thr=.09, quick=True)
 wall = mat('wall', (.16, .16, .16), .9, bump=(14, .004, 'noise'), vary=.35); floor = mat('floor', (.10, .10, .10), .28, bump=(5, .0015, 'noise'), vary=.5); wood = mat('wood', (.20, .20, .20), .45, coat=.15, bump=(11, .002, 'noise')); steel = mat('steel', (.6, .6, .6), .25, metal=1)
-leather = mat('leather', (.10, .10, .10), .46, coat=.2, bump=(34, .004, 'noise'), vary=.4); strap = mat('strap', (.035, .035, .035), .5); yarn = mat('yarn', (.55, .008, .012), .7, sheen=.4, bump=(140, .006, 'wave')); sky = mat('sky', (1, 1, 1), 1, emit=(1, .985, .95), power=5.5)
+leather = mat('leather', (.10, .10, .10), .46, coat=.2, bump=(34, .004, 'noise'), vary=.4); strap = mat('strap', (.035, .035, .035), .5); yarn = mat('yarn', (.55, .008, .012), .7, sheen=.4, bump=(140, .006, 'wave'), emit=(.6, .008, .012), power=.10); sky = mat('sky', (1, 1, 1), 1, emit=(1, .985, .95), power=5.5)
+yarn.cycles.emission_sampling = 'NONE'   # it glows a little so that its red stays visible, but it is no lamp
 D, T, X0 = 1.06, 2.30, -.53                                    # width and height of the opening, its left side
 WALL = []
-for size, loc in (((3.4, .22, 4.6), (X0 - 1.7, 0, 2.3)), ((3.4, .22, 4.6), (X0 + D + 1.7, 0, 2.3)), ((D, .22, 2.3), (X0 + D / 2, 0, T + 1.15))): WALL.append(box(size, loc, wall, 0))
+for size, loc in (((3.4, .22, 4.6), (X0 - 1.7, 0, 2.3)), ((3.4, .22, 4.6), (X0 + D + 1.7, 0, 2.3)), ((D, .22, 2.3), (X0 + D / 2, 0, T + 1.15))): WALL.append(done(box(size, loc, wall, 0), None, False)); WALL[-1].data.shade_flat()
 for o in WALL: o.select_set(True)
 bpy.context.view_layer.objects.active = WALL[0]; bpy.ops.object.join()      # one wall, so its stains run on over the door
 box((12, 9, .1), (0, -4.39, -.05), floor, 0); box((3, 4, .1), (0, 2.1, -.05), floor, 0)
-for x in (X0 - .05, X0 + D + .05): box((.11, .27, T + .11), (x, 0, (T + .11) / 2), wood, .008)
+for x in (X0 - .05, X0 + D + .05): box((.11, .27, T), (x, 0, T / 2), wood, .008)
 box((D + .21, .27, .11), (X0 + D / 2, 0, T + .055), wood, .008)
 bpy.ops.mesh.primitive_plane_add(size=9, location=(0, 3.4, 2), rotation=(math.pi / 2, 0, 0)); done(bpy.context.object, sky, False)
 hinge = link(bpy.data.objects.new('hinge', None)); hinge.location = (X0 + .005, .07, 0)     # it swings away from us, into the light
