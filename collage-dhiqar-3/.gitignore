@@ -1,0 +1,10 @@
+node_modules/
+assets/
+renders/
+preview/
+index.html
+sfx.json
+duration
+__pycache__/
+sound.json
+snapshots/
