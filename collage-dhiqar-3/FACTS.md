@@ -53,3 +53,4 @@ sh instagram.sh                         # films it at 1440x2560 (film.mjs), make
 Words, layout and scene times are in `build.mjs`, everything that moves is in `motion.js`. One beat is 0.6 s. `sound.py` uses the generators of `../collage-dhiqar-2/sound.py`; there is no music. The pictures `film.mjs` takes are JPEG files with BT.601 values, so `instagram.sh` turns them into BT.709 before it labels them so.
 
 Cover: `node cover.mjs renders/cover.jpg` after the build.
+The cover is set in Omar Arabic (`fonts/restricted/omar-arabic/`), supplied by the owner for it. The font says "Copyright 2026 Omar Saeed. All rights reserved."; it has no English letters, so the account name is in Cairo.
