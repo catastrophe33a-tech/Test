@@ -1,7 +1,7 @@
 /* Everything that moves. Painters draw each frame from the time alone, so any frame can be rendered on its own.
    100 beats a minute, one beat is 0.6 s. In Arabic the story runs to the left, so pages pass to the right. */
 window.__timelines = window.__timelines || {};
-const DUR = __DUR__, AT = __AT__, MAP = __MAP__, W = 1080, H = 1920, P = [], SFX = window.__sfx = [];
+const DUR = __DUR__, AT = __AT__, MAP = __MAP__, W = 1080, H = 1920, P = [], SFX = window.__sfx = [], RES = window.devicePixelRatio || 1;   // RES: how many picture points one unit of the page gets
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], ids = Object.keys(AT), T1 = Object.fromEntries(ids.map((k, i) => [k, AT[ids[i + 1]] ?? DUR]));
 const s = (t, name, g = 1) => SFX.push([+t.toFixed(3), name, g]);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), part = (t, a, d) => clamp((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
@@ -40,7 +40,8 @@ for (const k in TR) s(AT[k] - 0.24, 'whoosh', TR[k][0] === 'right' ? 0.9 : 1.1);
 // colours that fill the screen for a moment: [from, full at, gone at, colour]
 const FL = [[AT.C - 0.12, AT.C, AT.C + 0.22, '#C8161D'], [AT.D - 0.16, AT.D, AT.D + 0.55, '#fff6ea'], [AT.K - 0.2, AT.K, AT.K + 0.4, '#f7f2ea'], [AT.V - 0.14, AT.V, AT.V + 0.2, '#C8161D']], flash = $('#flash');
 P.push((t) => { const f = FL.find((f) => t > f[0] && t < f[2]); css(flash, f ? {background: f[3], opacity: (t < f[1] ? into(part(t, f[0], f[1] - f[0]), 2) : 1 - out(part(t, f[1], f[2] - f[1]), 2)).toFixed(3)} : {opacity: '0'}); });
-const grains = $$('.gr'); P.push((t) => { const n = Math.floor(t * 15 + 1e-3) % 4; grains.forEach((e, i) => css(e, {visibility: i === n ? 'visible' : 'hidden'})); });
+// a faint, still grain over the dark scenes only: it keeps a smooth dark from breaking into bands. Moving grain cost four times the data and turned into blotches after an upload
+const DARK = 'CDEFGJMQSU', grain = $('#grain'); P.push((t) => { let n = ids[0]; for (const k of ids) if (t >= AT[k] - 1e-4) n = k; css(grain, {visibility: DARK.includes(n) ? 'visible' : 'hidden'}); });
 
 /* ---------- words: one after the other, from blurred to sharp ---------- */
 const words = $$('.ln:not(.gh) .w').map((e) => { const ln = e.closest('.ln'), k = e.closest('.sc').id.slice(1); return {e, k, t: AT[k] + +e.dataset.t, end: ln.dataset.out ? AT[k] + +ln.dataset.out : 1e9}; });
@@ -62,7 +63,7 @@ const trace = (g, o) => { g.beginPath(); o.forEach((p, i) => i ? g.lineTo(p[0], 
 function thread(g, pts, w = 13, {dark = false, tone = 'red', shift = 0, seed = 1, hair = true, sh = 1, cap = 'round'} = {}) {
   const step = Math.max(1.6, w * 0.16), o = even(pts, step), [edge, body, hi, lo, mid, shine] = TONE[tone]; if (o.length < 2) return;
   g.lineCap = cap; g.lineJoin = 'round';
-  if (sh) { g.save(); g.translate(w * 0.35 * sh, w * 0.95 * sh); g.filter = `blur(${(w * 0.42).toFixed(1)}px)`; g.strokeStyle = dark ? 'rgba(0,0,0,.75)' : 'rgba(58,30,22,.38)'; g.lineWidth = w; trace(g, o); g.stroke(); g.restore(); }
+  if (sh) { g.save(); g.translate(w * 0.35 * sh, w * 0.95 * sh); g.filter = `blur(${(w * 0.42 * RES).toFixed(1)}px)`; g.strokeStyle = dark ? 'rgba(0,0,0,.75)' : 'rgba(58,30,22,.38)'; g.lineWidth = w; trace(g, o); g.stroke(); g.restore(); }
   g.strokeStyle = edge; g.lineWidth = w; trace(g, o); g.stroke(); g.strokeStyle = body; g.lineWidth = Math.max(w * 0.84, w - 14); g.stroke();
   if (w > 150) return;
   const every = 4, reach = 5;   // the twist: slanted fibres that run across the body
@@ -77,8 +78,9 @@ function knot(g, x, y, r, o = {}) {   // three wraps over each other
 }
 const pathPts = (d, n) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); const l = e.getTotalLength(); return Array.from({length: n + 1}, (_, i) => { const p = e.getPointAtLength(l * i / n); return [p.x, p.y]; }); };
 const upTo = (pts, q) => { const n = q * (pts.length - 1), i = Math.floor(n), o = pts.slice(0, i + 1); if (i < pts.length - 1) o.push([mix(pts[i][0], pts[i + 1][0], n - i), mix(pts[i][1], pts[i + 1][1], n - i)]); return o; };
-const ink = (id) => { const c = $('#' + id), g = c.getContext('2d'); return () => { g.clearRect(0, 0, c.width, c.height); return g; }; };
-const film = (id, box, soft) => { const c = $('#' + id), g = c.getContext('2d'), all = $$(`#${box} img`); return (n) => { if (!all.length) return; const f = all[clamp(Math.floor(n + 1e-3), 0, all.length - 1)]; g.clearRect(0, 0, c.width, c.height); g.drawImage(f, 0, 0, c.width, c.height); if (soft && n > 0) { const h = all[Math.min(Math.floor(n + 1e-3) + 1, all.length - 1)]; g.globalAlpha = clamp(n % 1); g.drawImage(h, 0, 0, c.width, c.height); g.globalAlpha = 1; } }; };
+$$('canvas').forEach((c) => { c.width = Math.round(c.width * RES); c.height = Math.round(c.height * RES); });   // the blur of a canvas counts in its own points, so every blur below is multiplied by RES
+const ink = (id) => { const c = $('#' + id), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(RES, 0, 0, RES, 0, 0); return g; }; };
+const film = (id, box, soft) => { const c = $('#' + id), g = c.getContext('2d'), all = $$(`#${box} img`); g.imageSmoothingQuality = 'high'; return (n) => { if (!all.length) return; const f = all[clamp(Math.floor(n + 1e-3), 0, all.length - 1)]; g.clearRect(0, 0, c.width, c.height); g.drawImage(f, 0, 0, c.width, c.height); if (soft && n > 0) { const h = all[Math.min(Math.floor(n + 1e-3) + 1, all.length - 1)]; g.globalAlpha = clamp(n % 1); g.drawImage(h, 0, 0, c.width, c.height); g.globalAlpha = 1; } }; };
 
 /* ---------- A: the calendar ---------- */
 const PG = 'polygon(7.15% 21.02%,25.00% 20.94%,50.00% 20.71%,75.00% 20.64%,92.95% 20.64%,92.95% 30.08%,93.05% 45.11%,93.25% 60.15%,93.65% 75.19%,94.15% 86.47%,94.55% 93.98%,94.75% 97.56%,75.00% 97.41%,50.00% 97.26%,25.00% 97.18%,6.55% 97.18%,6.55% 93.98%,6.65% 86.47%,6.65% 75.19%,6.75% 60.15%,6.95% 45.11%,7.05% 30.08%)';   // the outline of the paper in the pictures of the calendar
@@ -95,8 +97,8 @@ s(0, 'boom', 0.8); tears.forEach((t, i) => s(t, 'tear', 0.8 + i * 0.15)); s(0.9,
 /* ---------- B: three knots ---------- */
 const KX = 905, KY = [770, 1040, 1310], shut = KY.map((_, i) => 0.95 + i * 0.45), drawB = ink('thB');
 live('B', (t) => {
-  const g = drawB(), wob = (y) => shut.reduce((v, u) => v + 9 * ring(t - u, 7, 6), 0) * Math.sin(Math.PI * clamp((y - 330) / 1600)), seg = [[]]; let y0 = 330;
-  for (let i = 0; i <= 30; i++) { const q = i / 30, e = q * q * (3 - 2 * q); seg[0].push([mix(540, KX, e), mix(-60, 330, q)]); }
+  const g = drawB(), wob = (y) => shut.reduce((v, u) => v + 9 * ring(t - u, 7, 6), 0) * Math.sin(Math.PI * clamp((y - 330) / 1600)), seg = [[]]; let y0 = 440;
+  for (let y = -60; y < y0; y += 12) { const q = part(y, 100, 340); seg[0].push([mix(540, KX, q * q * (3 - 2 * q)) + wob(y), y]); }   // it bends below the header
   KY.forEach((cy, i) => { const e = both(part(t, shut[i] - 0.36, 0.42)), r = mix(66 + 5 * Math.sin(t * 2.4 + i), 5, e), d = r * 0.4; for (let y = y0; y < cy - d; y += 12) seg.at(-1).push([KX + wob(y), y]); const loop = (a, b) => Array.from({length: 25}, (_, k) => { const h = a + (b - a) * k / 24; return [KX + wob(cy) + r * (1 - Math.cos(h)), cy + r * Math.sin(h) + d * (h / Math.PI - 1)]; }); seg.at(-1).push(...loop(0, Math.PI)); seg.push(loop(Math.PI, 2 * Math.PI)); y0 = cy + d; });
   for (let y = y0; y < 1990; y += 12) seg.at(-1).push([KX + wob(y), y]);
   seg.forEach((p, i) => thread(g, p, 13, {seed: i + 1})); KY.forEach((cy, i) => { const q = part(t, shut[i] - 0.02, 0.14); if (q > 0) knot(g, KX + wob(cy), cy, 21 * back(q, 2.4)); });
@@ -112,10 +114,20 @@ live('C', (t) => {
 });
 s(AT.C, 'boom', 0.9); s(AT.C, 'road', 1); s(AT.C + 0.9, 'drone', 1); s(AT.C + 1.5, 'hit', 1); s(AT.C + 1.8, 'hit', 0.6); s(AT.C + 2.1, 'hit', 0.9); s(AT.C + 1.6, 'riser', 0.8);
 
-/* ---------- D: the footage ---------- */
-const fireF = film('fr', 'Ffire', true);   // at about half speed, each picture melts into the next
-live('D', (t) => { fireF(t * 8); css($('#dout'), {opacity: part(t, 2.12, 0.14).toFixed(3)}); const j = 16 * Math.exp(-t * 5); css($('#fire'), {transform: `translate(${(j * Math.sin(t * 91)).toFixed(1)}px,${(j * Math.cos(t * 77)).toFixed(1)}px)`}); });
-s(AT.D, 'strike', 1.2); s(AT.D, 'impact', 1); s(AT.D, 'fire', 1); s(AT.D + 0.3, 'hit', 0.8); s(AT.D + 0.75, 'hit', 1); s(AT.D + 2.1, 'out', 1);
+/* ---------- D: the strike. Four lamps on the thread, pushed by the blast; they go out one by one ---------- */
+const bulb = $$('#Fbulb img'), drawD = ink('lamps'), LAMP = [[888, 342], [655, 236], [424, 370], [192, 288]], goes = [0.3, 0.6, 0.9, 1.2], BZ = 0.64;   // where each cable ends (from the right to the left), and when its light goes
+live('D', (t) => {
+  const g = drawD(), on = goes.map((u, i) => t < u ? 1 - 0.55 * (rnd(Math.floor(t * 30) + i * 7) < 0.3 && t < 0.24 ? 1 : 0) : t < u + 0.06 ? 1.7 : 0), all = on.reduce((a, b) => a + Math.min(1, b), 0) / 4;
+  LAMP.forEach(([x, y], i) => {
+    const px = x, py = -240, len = y - py, a = (8.5 * Math.exp(-0.75 * t) * Math.sin(2 * Math.PI * 0.62 * Math.sqrt(560 / len) * (t + 0.16) - i * 0.16)) * Math.PI / 180, ex = px + len * Math.sin(-a), ey = py + len * Math.cos(a), warm = t < goes[i] ? 0 : Math.exp(-(t - goes[i]) / 0.24), seen = 0.30 + 0.70 * Math.max(all, on[i] ? 1 : 0);
+    if (on[i]) { const r = g.createRadialGradient(ex, ey + 330, 0, ex, ey + 330, 560), k = 0.17 * on[i]; for (let j = 0; j <= 8; j++) { const q = j / 8; r.addColorStop(q, `rgba(255,244,230,${(k * (1 - q) ** 2.4).toFixed(4)})`); } g.globalCompositeOperation = 'lighter'; g.fillStyle = r; g.fillRect(0, 0, W, H); }
+    g.save(); g.translate(ex, ey); g.rotate(a); g.globalCompositeOperation = 'lighter'; const put = (im, k) => { for (; k > 0.003; k -= 1) { g.globalAlpha = Math.min(1, k); g.drawImage(im, -360 * BZ, -112 * BZ, 720 * BZ, 1200 * BZ); } };
+    put(bulb[0], seen); put(bulb[1], on[i]); put(bulb[2], warm); g.restore();
+    g.globalAlpha = 0.35 + 0.65 * Math.max(all, 0.25); thread(g, [[px, py], [ex, ey + 6]], 11, {dark: true, seed: 20 + i, sh: 0}); g.globalAlpha = 1;
+  });
+  css($('#dout'), {opacity: part(t, 2.29, 0.1).toFixed(3)});
+});
+s(AT.D, 'strike', 1.2); s(AT.D, 'impact', 1); s(AT.D, 'hum', 1); goes.forEach((u, i) => { s(AT.D + u, 'bulb', 0.9 + 0.1 * i); s(AT.D + u, 'hit', 0.55 + 0.15 * i); }); s(AT.D + 1.24, 'out', 1.1);
 
 /* ---------- E: four seats, one lamp each ---------- */
 const lampAt = [['one', 1.2], ['two', 3], ['three', 3.15], ['all', 3.3]], seat = Object.fromEntries(['dark', 'one', 'two', 'three', 'all', 'grey'].map((k) => [k, $('#se_' + k)]));
@@ -145,7 +157,7 @@ live('H', (t) => { const q = part(t, 0.02, 0.5); css($('#mics'), {transform: `tr
 s(AT.H, 'boom', 1); s(AT.H, 'paper-slide', 1); s(AT.H + 0.06, 'whoosh', 0.7); s(AT.H + 0.42, 'hit', 1.1); s(AT.H + 0.42, 'stamp', 0.8);
 
 /* ---------- I: mediation hangs by a thread, and the thread breaks ---------- */
-const SNAP = 1.8, TY = 685, drawI = ink('thI'), FALL = 0.43, HX = [905, 268];
+const SNAP = 1.8, TY = 685, drawI = ink('thI'), FALL = 0.43, HX = [865, 268];
 live('I', (t) => {
   const g = drawI(), a = t - SNAP, hang = part(t, 0.72, 0.3), word = $('#fall'), pull = 26 * out(hang), fray = part(t, SNAP - 0.5, 0.5);
   if (a < 0) {
@@ -185,17 +197,17 @@ live('L', (t) => {
 s(AT.L, 'boom', 1); s(AT.L + 0.22, 'hit', 1); s(AT.L + 0.45, 'hit', 1); s(AT.L + 0.5, 'whoosh', 0.7); s(AT.L + 0.9, 'rewind', 1); backAt.forEach(([, u]) => s(AT.L + u + 0.18, 'paper-flick', 0.9)); s(AT.L + 1.8, 'stamp', 1.1); s(AT.L + 1.8, 'hit', 0.8);
 
 /* ---------- M: three brigades turn to dust ---------- */
-const dustC = $('#dust'), dg = dustC.getContext('2d'), CELL = 4, NW = 470, NH = 260, goAt = [1.35, 1.75, 2.15];
+const drawM = ink('dust'), CELL = 4, NW = 470, NH = 260, goAt = [1.35, 1.75, 2.15];
 let brig = null; const makeBrig = () => [45, 46, 47].map((n, k) => {
   const c = document.createElement('canvas'); c.width = NW; c.height = NH; const g = c.getContext('2d', {willReadFrequently: true}); g.font = '1000 296px Cairo'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(String(n), NW / 2, 222); const px = g.getImageData(0, 0, NW, NH).data, dots = [];
   for (let y = 0; y < NH; y += CELL) for (let x = 0; x < NW; x += CELL) if (px[((y + 2) * NW + x + 2) * 4 + 3] > 6) { const i = y * 7 + x + k * 999; dots.push([x, y, 0.42 * x / NW + 0.16 * rnd(i) + 0.05 * Math.sin(y / 17), rnd(i + 1), rnd(i + 2), rnd(i + 3)]); }
-  const w = document.createElement('canvas'); w.width = NW; w.height = NH; return {c, dots, w, g: w.getContext('2d')}; });
+  const [full, w] = [0, 1].map(() => { const e = document.createElement('canvas'), h = e.getContext('2d'); e.width = Math.round(NW * RES); e.height = Math.round(NH * RES); h.setTransform(RES, 0, 0, RES, 0, 0); return e; }), f = full.getContext('2d'); f.font = g.font; f.textAlign = 'center'; f.fillStyle = '#fff'; f.fillText(String(n), NW / 2, 222); return {c: full, dots, w, g: w.getContext('2d')}; });
 live('M', (t) => {
-  brig ??= makeBrig(); dg.clearRect(0, 0, W, H);
+  brig ??= makeBrig(); const dg = drawM();
   brig.forEach((b, i) => {
     const inn = out(part(t, 0.78 + i * 0.1, 0.26), 2), a = t - goAt[i], X0 = 195, Y0 = 935 + i * 250 - 222; if (inn <= 0) return;
-    b.g.globalCompositeOperation = 'source-over'; b.g.clearRect(0, 0, NW, NH); b.g.drawImage(b.c, 0, 0); if (a > 0) for (const p of b.dots) if (a > p[2]) b.g.clearRect(p[0] - 2, p[1] - 2, CELL + 4, CELL + 4);
-    if (a < 0.62) { dg.save(); dg.globalAlpha = inn; dg.shadowColor = 'rgba(255,255,255,.28)'; dg.shadowBlur = 34; if (inn < 1) dg.filter = `blur(${((1 - inn) * 26).toFixed(1)}px)`; dg.drawImage(b.w, X0, Y0); dg.restore(); }
+    b.g.globalCompositeOperation = 'source-over'; b.g.clearRect(0, 0, NW, NH); b.g.drawImage(b.c, 0, 0, NW, NH); if (a > 0) for (const p of b.dots) if (a > p[2]) b.g.clearRect(p[0] - 2, p[1] - 2, CELL + 4, CELL + 4);
+    if (a < 0.62) { dg.save(); dg.globalAlpha = inn; dg.shadowColor = 'rgba(255,255,255,.28)'; dg.shadowBlur = 34 * RES; if (inn < 1) dg.filter = `blur(${((1 - inn) * 26 * RES).toFixed(1)}px)`; dg.drawImage(b.w, X0, Y0, NW, NH); dg.restore(); }
     if (a > 0) for (const p of b.dots) { const u = (a - p[2]) / (0.55 + 0.5 * p[3]); if (u <= 0 || u >= 1) continue; const e = 1 - (1 - u) ** 1.7, x = X0 + p[0] + e * (120 + 420 * p[4]) + 14 * Math.sin(u * 7 + p[5] * 6), y = Y0 + p[1] - e * (150 * p[5] - 20) + 60 * u * u, z = CELL * (1.15 - 0.8 * u), hot = clamp(1.25 - u * 1.4); dg.globalAlpha = (1 - u) ** 1.3; dg.fillStyle = u < 0.1 ? '#fff' : hot > 0.4 ? '#e3272e' : '#8f1015'; dg.fillRect(x, y, z, z); }
     dg.globalAlpha = 1; css($('#mb' + i), {opacity: (1 - 0.72 * part(t, goAt[i] + 0.3, 0.4)).toFixed(3)});
   });
@@ -210,11 +222,11 @@ live('N', (t, T) => {
 }, 0.35, 0.05);
 s(AT.N, 'boom', 0.8); s(AT.N + 0.05, 'rumble', 1.2); s(AT.N + 0.42, 'hit', 1); s(AT.N + 0.42, 'stamp', 1); s(AT.N + 0.72, 'hit', 0.6); s(AT.N + PAN - 0.3, 'whoosh', 1.2); s(AT.N + PAN + 0.1, 'hit', 1); s(AT.N + PAN + 0.1, 'stamp', 0.9); s(AT.N + PAN + 0.8, 'hit', 0.6);
 
-/* ---------- Q: "without a response" echoes away ---------- */
+/* ---------- Q: the word "response" echoes away ---------- */
 const drawQ = ink('echo');
 live('Q', (t) => {
   const g = drawQ(), a = part(t, 0.6, 0.26), go = out(part(t, 0.66, 1.1), 4), beat = 0.5 + 0.5 * Math.cos(2 * Math.PI * (t - 0.6) / 0.6); if (a <= 0) return; g.textAlign = 'center';
-  for (let i = 9; i >= 0; i--) { const k = i * go, z = 0.885 ** k, y = 1130 - 104 * (1 - 0.885 ** k) / 0.115 * 0.62, c = i ? [Math.round(150 * 0.72 ** i + 14), Math.round(12 * 0.7 ** i + 3), Math.round(16 * 0.7 ** i + 4)] : [205, 24, 31]; if (i && go <= 0) continue; g.save(); g.globalAlpha = out(a, 2); const bl = (i ? i * 0.55 : 0) + (1 - out(a, 2)) * 40; if (bl > 0.4) g.filter = `blur(${bl.toFixed(1)}px)`; g.translate(540, y); g.scale(z * (1 + (i ? 0 : 0.012 * beat)), z * (1 + (i ? 0 : 0.012 * beat))); g.font = '1000 720px Cairo'; g.fillStyle = `rgb(${c})`; g.fillText('رد', 0, 0); g.restore(); }
+  for (let i = 9; i >= 0; i--) { const k = i * go, z = 0.885 ** k, y = 1130 - 104 * (1 - 0.885 ** k) / 0.115 * 0.62, c = i ? [Math.round(150 * 0.72 ** i + 14), Math.round(12 * 0.7 ** i + 3), Math.round(16 * 0.7 ** i + 4)] : [205, 24, 31]; if (i && go <= 0) continue; g.save(); g.globalAlpha = out(a, 2); const bl = (i ? i * 0.55 : 0) + (1 - out(a, 2)) * 40; if (bl > 0.4) g.filter = `blur(${(bl * RES).toFixed(1)}px)`; g.translate(540, y); g.scale(z * (1 + (i ? 0 : 0.012 * beat)), z * (1 + (i ? 0 : 0.012 * beat))); g.font = '1000 720px Cairo'; g.fillStyle = `rgb(${c})`; g.fillText('رد', 0, 0); g.restore(); }
 });
 s(AT.Q, 'hit', 0.7); s(AT.Q, 'boom', 0.8); s(AT.Q + 0.6, 'impact', 1); s(AT.Q + 0.6, 'hit', 1); [1, 2, 3].forEach((i) => s(AT.Q + 0.6 + i * 0.3, 'hit', 0.6 / i));
 

@@ -25,7 +25,8 @@ t = T(.5); rope = band(.5, 500, 2600, 43) * (.3 + .7 * np.abs(np.sin(2 * np.pi *
 t = T(.35); knotS = .8 * sweep(.35, 320, 120, .03) * np.exp(-t / .05) + .6 * band(.35, 700, 3800, 44) * np.exp(-t / .035) + .25 * band(.35, 500, 2200, 45) * env(t, .05, .08)
 t = T(2.6); road = (band(2.6, 45, 320, 46) + .30 * band(2.6, 700, 3400, 47)) * np.minimum(1, t / .3) * np.minimum(1, (2.6 - t) / .25) * (.85 + .15 * np.sin(2 * np.pi * 3.1 * t))
 t = T(1.5); f = 118 - 26 * np.clip((t - .55) / .35, 0, 1); ph = 2 * np.pi * np.cumsum(f) / R; drone = sum(np.sin(k * ph + k) / k for k in range(1, 9)) * np.exp(-((t - .68) / .34) ** 2) * (.8 + .2 * np.sin(2 * np.pi * 31 * t)) + .35 * band(1.5, 300, 2400, 48) * np.exp(-((t - .7) / .22) ** 2)
-t = T(2.4); fire = (.5 * band(2.4, 90, 700, 49) + .22 * band(2.4, 900, 5200, 50)) * (.6 + .4 * np.sin(2 * np.pi * 1.7 * t + 1)) + 1.1 * grains(2.4, 130, 1200, 8000, .006, lambda q: q, 51); fire *= np.minimum(1, t / .05) * np.minimum(1, (2.4 - t) / .3)
+t = T(2.4); hum = (np.sin(2 * np.pi * 100 * t) + .7 * np.sin(2 * np.pi * 200 * t + 1) + .5 * np.sin(2 * np.pi * 300 * t) + .3 * np.sin(2 * np.pi * 700 * t) + .25 * band(2.4, 900, 4200, 50)) * (1 - .25 * sum(np.clip((t - u) / .012, 0, 1) for u in (.3, .6, .9, 1.2))) * np.minimum(1, t / .02)   # four lamps, one quieter with each that goes
+t = T(.6); bulb = 1.1 * band(.6, 2400, 11000, 49) * np.exp(-t / .0045) + .50 * ping(t, 3170, .045) + .32 * ping(t, 4730, .030) + .20 * ping(t, 6120, .020) + .9 * sweep(.6, 230, 62, .03) * np.exp(-t / .07) + .30 * band(.6, 300, 1900, 51) * np.exp(-t / .05)
 t = T(1.6); strike = np.tanh(2.6 * sweep(1.6, 210, 30, .06) * np.exp(-t / .42)) + .95 * band(1.6, 300, 9000, 52) * np.exp(-t / .05) + .7 * band(1.6, 60, 700, 53) * np.exp(-t / .5)
 t = T(.5); outS = band(.5, 250, 5000, 54) * np.exp(-t / .07) + .7 * sweep(.5, 150, 40, .10) * np.exp(-t / .14)
 t = T(.9); lamp = .9 * band(.9, 500, 6000, 55) * np.exp(-t / .007) + .9 * ping(t, 142, .05) + .45 * ping(t, 1180, .016) + .30 * np.concatenate([np.zeros(int(.052 * R)), (band(.9, 900, 5000, 56) * np.exp(-t / .010))[:len(t) - int(.052 * R)]]) + .10 * (np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t)) * np.exp(-t / .22) + .12 * band(.9, 150, 900, 57) * np.exp(-t / .3)
@@ -38,10 +39,10 @@ t = T(1.8); shine = sum(ping(t, f0, .9) * a for f0, a in ((523.3, .5), (784, .4)
 t = T(1.1); dust = 1.5 * grains(1.1, 900, 1500, 9500, .009, lambda q: q ** 1.4, 64) * np.exp(-t / .5) + .5 * band(1.1, 500, 4200, 65) * env(t, .05, .30)
 t = T(.75); q = t / .75; swell = (band(.75, 60, 700, 66) + .5 * np.sin(2 * np.pi * np.cumsum(45 + 60 * q) / R)) * q ** 2.2
 t = T(.4); rattle = sum(np.concatenate([np.zeros(int(d * R)), (band(.4, 1400, 7000, 67 + i) * np.exp(-t / .006) + .8 * ping(t, 2100 + 260 * i, .010) + .5 * ping(t, 880 + 70 * i, .014))[:len(t) - int(d * R)]]) * g for i, (d, g) in enumerate(((0, 1), (.041, .55), (.093, .7), (.17, .35))))
-FX |= {k: st(norm(v)) for k, v in {'tear': tear, 'rope': rope, 'knot': knotS, 'road': road, 'fire': fire, 'strike': strike, 'out': outS, 'lamp': lamp, 'twang': twang, 'strain': strain, 'snap': snap, 'thud': thudS, 'creak': creak, 'shine': shine, 'dust': dust, 'swell': swell, 'dice': rattle}.items()}
+FX |= {k: st(norm(v)) for k, v in {'tear': tear, 'rope': rope, 'knot': knotS, 'road': road, 'hum': hum, 'bulb': bulb, 'strike': strike, 'out': outS, 'lamp': lamp, 'twang': twang, 'strain': strain, 'snap': snap, 'thud': thudS, 'creak': creak, 'shine': shine, 'dust': dust, 'swell': swell, 'dice': rattle}.items()}
 d = norm(drone); p = np.clip((T(1.5) - .3) / .8, 0, 1); FX['drone'] = np.stack([d * np.sqrt(1 - .7 * p), d * np.sqrt(.3 + .7 * p)], 1)
 LEVEL = {'boom': -9, 'hit': -10, 'paper-flick': -13, 'paper-slide': -14, 'pop': -16, 'rewind': -17, 'riser': -13, 'rumble': -14, 'tick': -15, 'whoosh': -12, 'impact': -8, 'stamp': -10,
-         'tear': -13, 'rope': -19, 'knot': -12, 'road': -17, 'drone': -13, 'fire': -15, 'strike': -6, 'out': -12, 'lamp': -9, 'twang': -14, 'strain': -17, 'snap': -7, 'thud': -8, 'creak': -20, 'shine': -21, 'dust': -14, 'swell': -11, 'dice': -13}
+         'tear': -13, 'rope': -19, 'knot': -12, 'road': -17, 'drone': -13, 'hum': -21, 'bulb': -9, 'strike': -6, 'out': -12, 'lamp': -9, 'twang': -14, 'strain': -17, 'snap': -7, 'thud': -8, 'creak': -20, 'shine': -21, 'dust': -14, 'swell': -11, 'dice': -13}
 cues = json.loads((HERE / 'sfx.json').read_text()); AT = json.loads((HERE / 'sound.json').read_text()); Q0, Q1 = AT['quiet']   # the silence after "no comment"
 mix, fx = np.zeros((N, 2)), np.zeros((N, 2))
 
