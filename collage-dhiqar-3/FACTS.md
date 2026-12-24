@@ -32,12 +32,12 @@ npm install
 node textures.mjs                       # the calendar's pages and the mark on the seal, for Blender
 PY=python-with-bpy sh blender/all.sh    # every prop at full size, about forty minutes on four cores
 python3 prep.py                         # photos, footage and grounds: assets/img
-node build.mjs                          # index.html, sfx.json, sound.json, duration
+node build.mjs                          # index.html, sfx.json, sound.json, duration; lists the pictures it finds, so only after Blender
 hyperframes render . -q high --crf 16 -f 30 -w 4 -o renders/raw.mp4
 python3 sound.py renders/sound.wav      # uses the generators of ../collage-dhiqar-2/sound.py; no music
 ffmpeg -i renders/raw.mp4 -i renders/sound.wav -map 0:v -map 1:a \
   -vf "scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p" \
-  -c:v libx264 -preset fast -crf 22 -maxrate 8500k -bufsize 17M -g 60 \
+  -c:v libx264 -preset fast -crf 22 -maxrate 6500k -bufsize 13M -g 60 \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart renders/reel.mp4
 ```
 
