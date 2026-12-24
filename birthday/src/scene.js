@@ -9,7 +9,7 @@ const Scene = (() => {
   const NAME = { arc: 2.0, low: 0.135, high: 0.635 }; // where the name is piped: radians, bottom, top
 
   const COMMON = `#version 300 es
-  precision highp float;
+  precision highp float; precision highp int;                    // phones refuse a program whose two halves read a value with different precision
   const float TOP = 1.016;
   uniform vec3 uEye; uniform float uDay, uTime; uniform int uCount; uniform vec4 uFlame[${MAX}];
   const vec3 WARM = vec3(1., .47, .15);
@@ -279,11 +279,11 @@ const Scene = (() => {
   let TOPY = 1.016;
 
   // ------------------------------------------------------------ the scene itself
-  // hooks.flames(lit, all) runs when a candle goes out, hooks.lost() if the graphics card gives up.
+  // hooks.flames(lit, all) runs when a candle goes out, hooks.lost() if the graphics card gives up or draws nothing.
   // Resolves to null where the browser cannot show it.
   async function create(canvas, stage, hooks) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
-    if (!gl) return null;
+    if (!gl) return null; canvas.style.visibility = 'hidden';                 // an empty canvas is black, so it waits for its first picture (see step)
     const { head, index, mesh } = unpack(await load());
     TOPY = head.top;
 
@@ -294,7 +294,7 @@ const Scene = (() => {
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s));
         gl.attachShader(p, s);
       }
-      gl.linkProgram(p);
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p));
       const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
       for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), name = a.name.replace('[0]', ''), at = gl.getUniformLocation(p, a.name);
         u[name] = (v) => { const T = gl; switch (a.type) { case T.FLOAT: v.length ? gl.uniform1fv(at, v) : gl.uniform1f(at, v); break; case T.INT: case T.SAMPLER_2D: gl.uniform1i(at, v); break;
@@ -434,6 +434,12 @@ const Scene = (() => {
         bitsP.use({ uBits: state.bits, uAspect: W / HT, uPx: 2 * px / HT, uPaper: colours.paper }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 190); }
     }
 
+    // Some graphics cards accept everything and still draw nothing. No wall is ever pure black, so a black column down the middle means that.
+    function blank() {
+      const dots = new Uint8Array(HT * 4).fill(1); gl.readPixels(W >> 1, 0, 1, HT, gl.RGBA, gl.UNSIGNED_BYTE, dots);
+      let black = 0; for (let i = 0; i < dots.length; i += 4) black += !(dots[i] || dots[i + 1] || dots[i + 2]); return black > HT / 4;
+    }
+
     // -------- time
     let last = 0, request = 0, seen = true, moving = false;
     const busy = () => state.day !== state.dayTo || state.bits >= 0 || state.wind > 0 || Math.abs(state.lean) > 0.002 || Math.abs(state.yaw - state.yawTo) + Math.abs(state.pitch - state.pitchTo) > 0.0005
@@ -453,6 +459,7 @@ const Scene = (() => {
       if (state.day !== state.dayTo) { const d = state.calm ? 1 : dt / (state.dayTo ? 1.15 : 0.5); state.day = state.dayTo ? Math.min(1, state.day + d) : Math.max(0, state.day - d); }
       if (state.bits >= 0) { state.bits += dt; if (state.bits > 8) state.bits = -1; }
       const eased = state.day; state.day = eased * eased * (3 - 2 * eased); draw(now); state.day = eased; state.dirty = false;
+      if (canvas.style.visibility) { if (blank()) { state.dead = true; hooks.lost(); return; } canvas.style.visibility = ''; }
       if (changed) hooks.flames(candles.filter((c) => c.lit).length, candles.length);
       wake(); moving = !!request;
     }
