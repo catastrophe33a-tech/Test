@@ -31,7 +31,7 @@ The first version of this reel (1080x1920) showed the clip of the burning car. T
 | Changed | Because |
 |---|---|
 | Four light bulbs go out one after the other in place of the burning car | "Imagery depicting vehicles that are burning or exploding" is limited to adults: https://transparency.meta.com/policies/community-standards/violent-graphic-content/ |
-| Reported speech with the speaker named in place of two quotations; the pages are headed "Iraq news" | News reporting on such groups is allowed when that intent is clear: https://transparency.meta.com/policies/community-standards/dangerous-individuals-organizations/ . For the same reason the post needs a neutral caption with its sources |
+| Reported speech with the speaker named in place of two quotations; the pages carry the account name (first "Iraq news", changed by the owner) | News reporting on such groups is allowed when that intent is clear: https://transparency.meta.com/policies/community-standards/dangerous-individuals-organizations/ . For the same reason the post needs a neutral caption with its sources |
 | Words cover 14% of the picture on average, 41% at most (measured) | A reel mostly covered by text is shown less: https://help.instagram.com/1525585517644948 |
 | 1440x2560 | "Export at 2K": https://creators.instagram.com/blog/best-camera-settings-instagram-reels . 30 pictures a second, because the props were rendered for 30 |
 | No moving grain; one still, very faint grain over the dark scenes only, against visible steps in the dark | Moving grain made the file about four times larger at the same quality, and after a second compression as strong as Instagram's the picture without it stayed closer to the original |

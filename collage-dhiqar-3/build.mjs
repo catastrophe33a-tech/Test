@@ -28,7 +28,7 @@ function line(id, y, parts, {w, s, x = W / 2, side = 'c', t = 0, gap = .14, end,
 const L = 300, B = 700, X = 1000;   // light, bold, heavy
 const small = (id, y, txt, o = {}) => line(id, y, [[txt, o.wt ?? 500]], {s: 40, c: GREY, gap: 0, t: .45, ...o});
 const ghost = (id, txt, x, y, size, c, alpha, blur = 9) => div(id, {left: x - 2000, top: y - .866 * size, width: 4000, 'font-size': size, 'font-weight': 1000, color: c, opacity: alpha, filter: `blur(${blur}px)`, 'text-align': 'center'}, txt, 'ln gh');
-const head = (id, right, left) => line(id + 'hr', 232, [[right, 700]], {s: 34, x: 1020, side: 'r', t: -9}) + line(id + 'hl', 232, [[left, 500]], {s: 34, x: 60, side: 'l', t: -9, c: GREY}) + div(id + 'hh', {left: 60, top: 258, width: 960, height: 2, background: INK, opacity: .55});
+const head = (id, right, left) => line(id + 'hr', 232, [[right, 700]], {s: 34, x: 1020, side: 'r', t: -9, o: {direction: 'ltr'}}) + line(id + 'hl', 232, [[left, 500]], {s: 34, x: 60, side: 'l', t: -9, c: GREY}) + div(id + 'hh', {left: 60, top: 258, width: 960, height: 2, background: INK, opacity: .55});
 const tag = (id, txt, y = 290) => line(id, y, [[txt, 500]], {s: 46, c: '#cfc8bf', gap: 0, t: .05});
 const GROUND = {paper: PAPER, room: '#0a0a0a', red: '#a81218', none: '#000'};
 let scenes = []; const scene = (id, bg, inner, o = {}) => scenes.push(`<div class="sc" id="s${id}"><div class="ab ext" style="background:${GROUND[bg]};"></div>${bg === 'none' ? '' : img('bg' + id, `img/${bg}.jpg`, {left: 0, top: 0, width: W, height: H})}<div class="cam" id="c${id}" style="transform-origin:${o.origin ?? '50% 48%'};">${inner}</div>${o.over ?? ''}</div>`);
@@ -38,11 +38,11 @@ const cal = (id, days, o) => div(id, {width: 1000, height: 1330, ...o}, days.map
 function build() {
   scenes = []; SEEN = [];
   /* A: the calendar on the thread; its days are torn off down to the 21st */
-  scene('A', 'paper', head('a', 'أخبار العراق', '21.12.2026') + ghost('ga', '21', 540, 1010, 1150, INK, .05)
+  scene('A', 'paper', head('a', '@xtqreports', '21.12.2026') + ghost('ga', '21', 540, 1010, 1150, INK, .05)
     + line('a1', 1265, [['كلّه صار', L]], {s: 116, t: -1, gap: .2}) + line('a2', 1470, [['بيوم واحد', X]], {w: 900, t: .9, gap: .3})
     + div('hang', {left: 0, top: 0, width: W, height: H, 'transform-origin': '540px -700px'}, canvas('thA') + cal('ka', [21, 20, 19, 18], {left: 235, top: 288, 'transform-origin': '0 0', transform: 'scale(.61)'})));
   /* B: three loops of the thread close to three knots */
-  scene('B', 'paper', head('b', 'أخبار العراق', '21.12.2026') + ghost('gb', '3', 330, 1330, 1300, INK, .05) + canvas('thB')
+  scene('B', 'paper', head('b', '@xtqreports', '21.12.2026') + ghost('gb', '3', 330, 1330, 1300, INK, .05) + canvas('thB')
     + line('b1', 540, [['3', X], ['أحداث', L]], {s: 236, x: 830, side: 'r', t: .18, gap: .2})
     + ['ضربة', 'بيان', 'عودة'].map((v, i) => line('bk' + i, 832 + i * 270, [[v, X]], {s: 190, x: 800, side: 'r', t: .95 + i * .45})).join(''), {origin: '905px 770px'});
   /* C: the car from above, on a road that its lamps uncover */
@@ -69,15 +69,15 @@ function build() {
   scene('G', 'none', img('lec1', '3d/lectern_on.jpg', {left: 0, top: 80, width: W, height: H}) + img('lec0', '3d/lectern_off.jpg', {left: 0, top: 80, width: W, height: H, opacity: 0}) + img('cone', 'img/cone.png', {left: 0, top: 0, width: W, height: H, 'mix-blend-mode': 'screen', opacity: .5}),
     {over: line('g1', 380, [['البنتاغون', L]], {s: 150, c: '#fff', glow: true, t: .1}) + line('g2', 560, [['بلا تعليق', X]], {w: 800, c: '#fff', glow: true, t: .45, gap: .2})});
   /* H: the statement */
-  scene('H', 'paper', head('h', 'أخبار العراق', '21.12.2026') + ghost('gh', 'بيان', 540, 1330, 700, INK, .05) + line('h1', 400, [['بنفس اليوم..', L]], {s: 124, t: .06, gap: .14}) + line('h2', 690, [['بيان', X]], {w: 700, t: .42}) + line('h3', 895, [['أبو مجاهد العساف', B]], {s: 62, t: .66, gap: .06}) + line('h4', 962, [['المسؤول الأمني لكتائب حزب الله', L]], {s: 50, t: .82, gap: .05})
+  scene('H', 'paper', head('h', '@xtqreports', '21.12.2026') + ghost('gh', 'بيان', 540, 1330, 700, INK, .05) + line('h1', 400, [['بنفس اليوم..', L]], {s: 124, t: .06, gap: .14}) + line('h2', 690, [['بيان', X]], {w: 700, t: .42}) + line('h3', 895, [['أبو مجاهد العساف', B]], {s: 62, t: .66, gap: .06}) + line('h4', 962, [['المسؤول الأمني لكتائب حزب الله', L]], {s: 50, t: .82, gap: .05})
     + img('mics', '3d/mics.png', {left: -70, top: 930, width: 1220}), {origin: '50% 70%'});
   /* I: mediation hangs by a thread */
-  scene('I', 'paper', head('i', 'أخبار العراق', '21.12.2026') + line('i1', 440, [['البيان يقول:', L]], {s: 122, t: .05, gap: .12}) + line('i2', 586, [['بعد ماكو داعي', B]], {s: 128, t: .34, gap: .1}) + canvas('thI')
+  scene('I', 'paper', head('i', '@xtqreports', '21.12.2026') + line('i1', 440, [['البيان يقول:', L]], {s: 122, t: .05, gap: .12}) + line('i2', 586, [['بعد ماكو داعي', B]], {s: 128, t: .34, gap: .1}) + canvas('thI')
     + div('fall', {left: 0, top: 0, width: W, height: H, 'transform-origin': '540px 890px'}, line('i3', 950, [['للوساطة', X]], {w: 880, t: .72})) + line('i4', 800, [['بهالمرحلة', L]], {s: 130, t: 2.2, gap: .09}) + line('i5', 940, [['مع علي الزيدي', B]], {s: 112, t: 2.48, gap: .08}) + small('i6', 318, 'أبو مجاهد العساف – المسؤول الأمني لكتائب حزب الله', {s: 40, t: .05}));
   /* J: the door */
   scene('J', 'none', canvas('door'), {origin: '540px 1000px', over: line('j1', 325, [['وبنفس اليوم', L]], {s: 108, c: '#fff', glow: true, t: .06, gap: .14, end: 2.46}) + line('j2', 500, [['أول العوائل', L], ['رجعت', X]], {w: 950, c: '#fff', glow: true, t: .55, gap: .16, end: 2.5}) + div('jwhite', {left: 0, top: 0, width: W, height: H, background: '#f7f2ea', opacity: 0})});
   /* K: twelve years */
-  scene('K', 'paper', head('k', 'أخبار العراق', '21.12.2026') + line('k1', 410, [['لجرف الصخر', B], ['بعد', L]], {s: 122, t: .1, gap: .12}) + div('k12', {left: 0, top: 380, width: W, height: 800, 'text-align': 'center', 'font-size': 830, 'font-weight': 1000, 'line-height': '800px', background: 'url(assets/img/camp.jpg) 50% 50%/auto 1000px', '-webkit-background-clip': 'text', 'background-clip': 'text', color: 'transparent'}, '12', 'ln')
+  scene('K', 'paper', head('k', '@xtqreports', '21.12.2026') + line('k1', 410, [['لجرف الصخر', B], ['بعد', L]], {s: 122, t: .1, gap: .12}) + div('k12', {left: 0, top: 380, width: W, height: 800, 'text-align': 'center', 'font-size': 830, 'font-weight': 1000, 'line-height': '800px', background: 'url(assets/img/camp.jpg) 50% 50%/auto 1000px', '-webkit-background-clip': 'text', 'background-clip': 'text', color: 'transparent'}, '12', 'ln')
     + line('k3', 1260, [['سنة', L], ['نزوح', X]], {s: 176, t: .95, gap: .2}) + canvas('thK') + small('k4', 1488, 'أرشيف: مخيم نازحين شمال العراق – 2014', {s: 38, end: 2.45}), {over: img('kred', 'img/red.jpg', {left: 0, top: 0, width: W, height: H, opacity: 0})});
   /* L: why now */
   scene('L', 'red', ghost('gl', 'ليش', 540, 1230, 980, '#3a0508', .38, 16) + line('l1', 430, [['بس', L], ['ليش', X]], {w: 760, c: '#fff', t: .02, gap: .2}) + line('l2', 690, [['هسه؟', X]], {w: 620, c: '#fff', t: .45}) + cal('kl', [15, 16, 17, 18, 19, 20, 21], {left: 230, top: 800, 'transform-origin': '0 0', transform: 'scale(.62)'}));
@@ -85,12 +85,12 @@ function build() {
   scene('M', 'room', tag('m0', '15 ديسمبر') + line('m1', 412, [['أمر بحل', L]], {s: 116, c: '#fff', glow: true, t: .1, gap: .14}) + line('m2', 618, [['3 ألوية', X]], {w: 640, c: '#fff', glow: true, t: .4, gap: .14}) + [45, 46, 47].map((n, i) => line('mb' + i, 935 + i * 250, [['لواء', L]], {s: 130, x: 930, side: 'r', c: '#fff', t: .7 + i * .1})).join('') + canvas('dust'));
   /* N: one long page. The tank, then, more than a screen further on, the visit */
   scene('N', 'none', div('panN', {left: 0, top: 0, width: W, height: H}, `<div class="ab" style="left:-3300px;top:0;width:4380px;height:${H}px;background:url(assets/img/plain.jpg) 0 0/1080px 1920px;"></div>` + div('band', {left: -2640, top: 930, width: 3720, height: 470, background: RED, 'transform-origin': '100% 50%'})
-    + div('pgN', {left: 0, top: 0, width: W, height: H}, head('n', 'أخبار العراق', '18.12.2026') + line('n1', 395, [['القوات العراقية', L]], {s: 112, t: .08, gap: .13}) + line('n2', 625, [['تسلّمت', X]], {w: 760, t: .42}) + line('n3', 775, [['جرف الصخر', B]], {s: 122, t: .72, gap: .12}) + div('tkb', {left: -200, top: 400, width: 1480, height: 1000, overflow: 'hidden'}, img('tank', 'img/tank.png', {left: 210, top: 395, width: 1070})) + small('n4', 1488, 'أرشيف: الجيش العراقي – 2011', {s: 38}))
-    + div('pgO', {left: -2620, top: 0, width: W, height: H}, head('o', 'أخبار العراق', '18.12.2026') + line('o1', 420, [['أول رئيس وزراء', X]], {w: 930, t: 2.5, gap: .12}) + line('o2', 575, [['يدخلها من', L], ['12 سنة', B]], {s: 118, t: 2.95, gap: .11}) + div('vsb', {left: -300, top: 500, width: 1680, height: 900, overflow: 'hidden'}, img('visit', 'img/visit.png', {left: 84, top: 205, width: 1450})) + small('o3', 1488, 'زيارة الزيدي لجرف الصخر – 18 ديسمبر', {s: 38, t: 2.6}))));
+    + div('pgN', {left: 0, top: 0, width: W, height: H}, head('n', '@xtqreports', '18.12.2026') + line('n1', 395, [['القوات العراقية', L]], {s: 112, t: .08, gap: .13}) + line('n2', 625, [['تسلّمت', X]], {w: 760, t: .42}) + line('n3', 775, [['جرف الصخر', B]], {s: 122, t: .72, gap: .12}) + div('tkb', {left: -200, top: 400, width: 1480, height: 1000, overflow: 'hidden'}, img('tank', 'img/tank.png', {left: 210, top: 395, width: 1070})) + small('n4', 1488, 'أرشيف: الجيش العراقي – 2011', {s: 38}))
+    + div('pgO', {left: -2620, top: 0, width: W, height: H}, head('o', '@xtqreports', '18.12.2026') + line('o1', 420, [['أول رئيس وزراء', X]], {w: 930, t: 2.5, gap: .12}) + line('o2', 575, [['يدخلها من', L], ['12 سنة', B]], {s: 118, t: 2.95, gap: .11}) + div('vsb', {left: -300, top: 500, width: 1680, height: 900, overflow: 'hidden'}, img('visit', 'img/visit.png', {left: 84, top: 205, width: 1450})) + small('o3', 1488, 'زيارة الزيدي لجرف الصخر – 18 ديسمبر', {s: 38, t: 2.6}))));
   /* Q: the answer from Tehran */
   scene('Q', 'room', tag('q0', '22 ديسمبر') + line('q1', 470, [['طهران', B], ['توعّدت بـ', L]], {w: 900, c: '#fff', glow: true, t: .1, gap: .14}) + canvas('echo') + line('q2', 1415, [['محمد مخبر', B], ['– مستشار خامنئي', L]], {s: 60, c: '#fff', t: .9, gap: .07}), {origin: '50% 55%'});
   /* R: the answer from Baghdad */
-  scene('R', 'paper', head('r', 'أخبار العراق', '22.12.2026') + line('r0', 372, [['بغداد:', B]], {s: 84, t: .05}) + line('r1', 505, [['«لن تسمح بانتهاك', L]], {s: 118, t: .25, gap: .12}) + line('r2', 685, [['سيادة العراق»', X]], {w: 930, t: .65, gap: .16}) + canvas('thR') + line('r3', 1480, [['حكومة الزيدي..', B], ['وأمرت بالتحقيق', L]], {s: 58, t: 1.25, gap: .08}));
+  scene('R', 'paper', head('r', '@xtqreports', '22.12.2026') + line('r0', 372, [['بغداد:', B]], {s: 84, t: .05}) + line('r1', 505, [['«لن تسمح بانتهاك', L]], {s: 118, t: .25, gap: .12}) + line('r2', 685, [['سيادة العراق»', X]], {w: 930, t: .65, gap: .16}) + canvas('thR') + line('r3', 1480, [['حكومة الزيدي..', B], ['وأمرت بالتحقيق', L]], {s: 58, t: 1.25, gap: .08}));
   /* S: a coincidence? */
   scene('S', 'room', canvas('dice') + line('s1', 1040, [['صدفة؟', X]], {w: 930, c: '#fff', t: .05, o: {'text-shadow': '0 10px 40px rgba(0,0,0,.55)'}}));
   /* U: or a message? */
