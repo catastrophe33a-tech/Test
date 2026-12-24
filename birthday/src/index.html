@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Birthday candles</title>
+<meta name="claude:search" content="A birthday page with a 3D cake and lit candles. Press and hold to blow them out: the room turns to daylight, confetti falls and the birthday tune plays. Below are a message, facts about the birth date, the moon that evening and a form to make the cake for someone. In English and Arabic. Also called a birthday card or greeting card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A birthday cake with candles to blow out, and a card you can make for someone.">
+<meta property="og:title" content="Your birthday cake is here · كعكة عيد ميلادك هنا">
+<meta property="og:description" content="Blow out the candles and read your card.">
+<meta name="theme-color" content="#25040f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23cfe39b' d='M4 17h24v12H4z'/%3E%3Cpath fill='%23a80f2f' d='M3 14h26v5a2 2 0 0 1-4 0 2 2 0 0 0-4 0v3a2 2 0 0 1-4 0v-3a2 2 0 0 0-4 0 2 2 0 0 1-4 0 3 3 0 0 0-6 0z'/%3E%3Cpath fill='%23f0386b' d='M14 7h4v7h-4z'/%3E%3Cpath fill='%23ffb92e' d='M16 0c2 2 2 5 0 6-2-1-2-4 0-6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+  <section class="opening" id="cake" aria-labelledby="wish" tabindex="-1">
+    <canvas id="scene" role="img"></canvas>
+    <div class="stage" id="stage"></div>
+    <nav class="bar">
+      <a href="#make" data-ar="إنشاء بطاقة">Make a card</a>
+      <button type="button" id="sound">Mute sound</button>
+      <button type="button" id="language" lang="ar">العربية</button>
+    </nav>
+    <div class="words">
+      <h1 id="wish">Make a wish</h1>
+      <p id="when" hidden></p>
+      <div class="act" id="before">
+        <button type="button" class="button" id="blow" data-ar="إطفاء الشموع" disabled>Blow out the candles</button>
+        <p class="hint" id="hint" role="status">Lighting the candles…</p>
+        <button type="button" class="quiet" id="mic" data-ar="استعمال الميكروفون" aria-pressed="false" hidden>Use the microphone</button>
+      </div>
+      <div class="act" id="after" hidden>
+        <a class="button" id="read" href="#message" data-ar="قراءة الرسالة">Read the message</a>
+        <button type="button" class="quiet" id="relight" data-ar="إشعال الشموع من جديد">Light them again</button>
+      </div>
+    </div>
+    <p class="notice" id="notice" role="alert" hidden></p>
+  </section>
+
+  <section class="letter" id="message" aria-labelledby="for" tabindex="-1">
+    <h2 id="for">For you</h2>
+    <p class="text" id="text" dir="auto"></p>
+    <p class="signature" id="signature" dir="auto" hidden></p>
+    <p class="sample"><span data-ar="هذه رسالة تجريبية.">This is a sample message.</span> <a href="#make" data-ar="كتابة رسالة أخرى">Write your own</a></p>
+  </section>
+
+  <section class="week facts year">
+    <div>
+      <h2 id="born"></h2>
+      <p id="again"></p>
+      <p class="example"><span></span> <a href="#make" data-ar="تاريخ آخر">Use another date</a></p>
+    </div>
+    <ul id="weekdays"></ul>
+  </section>
+
+  <section class="days facts year">
+    <h2 id="lived"></h2>
+    <p id="sprinkles"></p>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="pick">
+      <label for="day" data-ar="الرجوع إلى أي يوم">Go back to any day</label>
+      <input type="range" id="day" min="0" step="1">
+      <output for="day" id="which" aria-live="off"></output>
+    </div>
+  </section>
+
+  <section class="moon facts year">
+    <canvas id="moon" width="900" height="900" role="img"></canvas>
+    <div>
+      <h2 data-ar="قمر ذلك المساء">The moon that evening</h2>
+      <p id="moondate"></p>
+      <p class="phase"><strong id="phase"></strong> <span id="lit"></span></p>
+      <p id="fullmoons"></p>
+      <p id="hijri"></p>
+      <p class="small" data-ar="القمر عند الساعة ١٨:٠٠ بالتوقيت العالمي، كما يُرى من النصف الشمالي للأرض. التاريخ الهجري بحسب تقويم أم القرى، وقد يختلف يوماً من بلد إلى آخر.">The moon at 18:00 UTC, as seen from the northern half of the world. The Hijri date follows the Umm al-Qura calendar and can differ by a day between countries.</p>
+    </div>
+  </section>
+
+  <section class="next facts">
+    <h2 data-ar="مواعيد قادمة">Dates to look forward to</h2>
+    <ol id="dates"></ol>
+    <p class="small" id="leap" hidden></p>
+  </section>
+
+  <section class="tune">
+    <h2 data-ar="اللحن بين يديك">Play the tune yourself</h2>
+    <p data-ar="في لحن عيد الميلاد ٢٥ نغمة. كل ضغطة تعزف النغمة التالية، بأي سرعة.">The birthday tune has 25 notes. Each tap plays the next one, as fast or slow as you like.</p>
+    <div class="candles" id="candles" aria-hidden="true"></div>
+    <div class="act">
+      <button type="button" class="button" id="note">Play the next note</button>
+      <button type="button" class="quiet" id="whole">Play the whole tune</button>
+    </div>
+  </section>
+
+  <section class="make" id="make" aria-labelledby="maker" tabindex="-1">
+    <div class="preview" id="preview"><div id="plate"></div></div>
+    <form id="form" novalidate autocomplete="off">
+      <h2 id="maker" data-ar="إنشاء بطاقة">Make a card</h2>
+      <p id="live" data-ar="الكعكة تتغير أثناء الكتابة.">The cake changes as you type.</p>
+
+      <label for="name" data-ar="الاسم على الكعكة">Name on the cake</label>
+      <input id="name" maxlength="30" dir="auto">
+
+      <fieldset>
+        <legend data-ar="تاريخ الميلاد">Birth date</legend>
+        <div class="date">
+          <div><label for="d" data-ar="اليوم">Day</label><select id="d" aria-describedby="error"></select></div>
+          <div><label for="m" data-ar="الشهر">Month</label><select id="m" aria-describedby="error"></select></div>
+          <div><label for="y" data-ar="السنة">Year</label><input id="y" inputmode="numeric" maxlength="4" aria-describedby="private error"></div>
+        </div>
+        <p class="help" id="private" data-ar="يمكن ترك السنة فارغة ليبقى العمر خاصاً.">Leave the year empty to keep the age private.</p>
+        <p class="error" id="error" role="alert"></p>
+      </fieldset>
+
+      <label for="body" data-ar="الرسالة">Message</label>
+      <textarea id="body" maxlength="300" rows="4" dir="auto"></textarea>
+
+      <label for="from" data-ar="اسم المرسل">Your name</label>
+      <input id="from" maxlength="40" dir="auto">
+
+      <fieldset>
+        <legend data-ar="نكهة الكعكة">Cake</legend>
+        <div class="choices" id="cakes"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-ar="لغة البطاقة">Language of the card</legend>
+        <div class="choices">
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+          <label><input type="radio" name="lang" value="ar"><span lang="ar">العربية</span></label>
+        </div>
+      </fieldset>
+
+      <div class="act" id="send" hidden>
+        <button type="button" class="button" id="copy" data-ar="نسخ الرابط">Copy link</button>
+        <a class="button plain" id="whatsapp" target="_blank" rel="noopener" data-ar="إرسال عبر واتساب">Send on WhatsApp</a>
+        <a class="quiet" href="#cake" data-ar="معاينة البطاقة">See the card</a>
+      </div>
+      <div class="act" id="keep" hidden>
+        <button type="button" class="button" id="save" data-ar="حفظ في هذه الصفحة">Save to this page</button>
+        <a class="quiet" href="#cake" data-ar="معاينة البطاقة">See the card</a>
+      </div>
+      <p id="status" role="status"></p>
+      <input id="link" class="link" readonly hidden dir="ltr">
+      <p class="help" id="local" hidden data-ar="هذه الصفحة ما زالت ملفاً على هذا الجهاز، فلن يفتح الرابط عند الآخرين. يجب نشر الصفحة على الإنترنت أولاً.">This page is still a file on this computer, so the link will not open for other people. Put the page online first.</p>
+      <p class="help" id="travels" hidden data-ar="البطاقة محفوظة داخل الرابط فقط. كل من لديه الرابط يستطيع قراءتها.">The card is kept only inside the link. Anyone who has the link can read it.</p>
+      <p class="help" id="sharing" hidden data-ar="بعد الحفظ تصل البطاقة إلى الآخرين من زر المشاركة Share في أعلى الصفحة.">After saving, use Share at the top of the page to send it.</p>
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <p data-ar="صُنعت الكعكة وإضاءتها في Blender. حسابات القمر من كتاب Astronomical Algorithms لجان ميوس.">The cake and its light were made in Blender. The moon follows Jean Meeus, Astronomical Algorithms.</p>
+  <p data-ar="الخطوط: Cairo وAref Ruqaa وGreat Vibes، برخصة SIL Open Font License.">Fonts: Cairo, Aref Ruqaa and Great Vibes, under the SIL Open Font License.</p>
+</footer>
+
+<!-- For browsers that cannot show the 3D cake -->
+<template id="still"><img src="night.webp" alt=""><img src="day.webp" alt=""></template>
+
+<!-- The words come first. The 3D cake is the big part, so scene.js fetches it (model.json) after them. -->
+<script src="days.js"></script>
+<script src="card.js"></script>
+<script src="words.js"></script>
+<script src="cakes.js"></script>
+<script src="moon.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+<script src="digits.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
