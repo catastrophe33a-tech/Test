@@ -38,7 +38,7 @@ python3 sound.py renders/sound.wav      # uses the generators of ../collage-dhiq
 ffmpeg -i renders/raw.mp4 -i renders/sound.wav -map 0:v -map 1:a \
   -vf "scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p" \
   -c:v libx264 -preset fast -crf 22 -maxrate 6500k -bufsize 13M -g 60 \
-  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart renders/reel.mp4
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart renders/dhiqar-reel3.mp4
 ```
 
 Words, layout and scene times are in `build.mjs`, everything that moves is in `motion.js`. One beat is 0.6 s. The colour step is needed because the renderer writes BT.601 values and labels them BT.709.
