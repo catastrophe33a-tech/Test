@@ -14,6 +14,13 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding: 80px 0 200px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.65 Cairo, Tahoma, sans-serif; overflow-wrap: anywhere; }
+/* The owner's logo, blended into the page as a faint blue watermark that stays put while the page scrolls.
+   It is a mask, so it takes the theme's blue rather than the logo's own purple, and cards sit over it. */
+body::before { content: ""; position: fixed; z-index: -1; inset-inline-end: -14vmin; bottom: 64px; width: min(78vmin, 560px); aspect-ratio: 1;
+  background: var(--strong); opacity: .07; pointer-events: none;
+  -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
+@media print { body::before { display: none; } }
+@media (forced-colors: active) { body::before { display: none; } }
 h1, h2, h3, h4, p, ul, ol, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }

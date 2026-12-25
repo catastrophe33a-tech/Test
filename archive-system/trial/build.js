@@ -10,7 +10,7 @@ const from = path => new URL(path, root);
 
 await rm(out, { recursive: true, force: true });
 for (const folder of ['public', 'src', 'scripts', 'trial']) await mkdir(to(folder), { recursive: true });
-for (const path of ['public/app.css', 'public/js', 'public/vendor', 'public/fonts', 'scripts/sample.js']) await cp(from(path), to(path), { recursive: true });
+for (const path of ['public/app.css', 'public/js', 'public/vendor', 'public/fonts', 'public/img', 'scripts/sample.js']) await cp(from(path), to(path), { recursive: true });
 for (const name of await readdir(from('src'))) if (name !== 'worker.js') await cp(from(`src/${name}`), to(`src/${name}`));
 for (const name of ['main.js', 'd1.js', 'r2.js', 'store.js', 'viewer.js', 'viewer.css']) await cp(from(`trial/${name}`), to(`trial/${name}`));
 await cp(from('trial/platform.js'), to('public/js/platform.js'));
