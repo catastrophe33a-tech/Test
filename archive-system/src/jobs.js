@@ -8,6 +8,7 @@ import { reminderStatements } from './weeks.js';
 const LOOK_BACK = 3; // days made up for if the hourly run was down
 const DAY = 86400e3;
 const CUT_OFF = 3 * 3600e3; // a job still not done after this long was cut off
+const EVENING = 20; // the hour of the reminder to people whose report for today has not been sent
 
 /**
  * The hourly run. Does the first thing that is due and not done yet, and returns its name.
@@ -52,6 +53,7 @@ export async function runJobs(env, now) {
       if (day >= first && !isFriday(day)) due.push([`daily:${day}`, () => storeReport(ctx, 'daily', day, 'نهاية اليوم')]);
     }
     if (dayIndex(today) === 5 && hour >= 18) due.push([`remind:${weekStart(today)}`, () => remind(ctx, weekStart(today))]);
+    if (!isFriday(today) && hour >= EVENING) due.push([`evening:${today}`, () => remindToday(ctx)]);
   }
   if (isFriday(today)) due.push([`backup:${today}`, () => createBackup(ctx)]);
   const lastMonth = addMonths(today.slice(0, 7), -1);
@@ -69,6 +71,19 @@ async function remind(ctx, week) {
     ...reminderStatements(ctx, week, people),
     ...archivists.map(({ id }) => notifyStatement(ctx, id, `انتهى أسبوع ${showDay(week)}. راجع النواقص ثم أرشف الأسبوع.`, `week-${week}`))
   ]);
+}
+
+// In the evening, a note to each registrar who owes today's report and has not sent it. A draft is not sent.
+async function remindToday(ctx) {
+  const { db, today } = ctx;
+  const { results } = await db.prepare(`SELECT u.id FROM users u JOIN teams t ON t.id = u.team_id
+    WHERE u.role = 'registrar' AND u.active = 1 AND t.active = 1 AND u.start_day <= ?1 AND (u.end_day IS NULL OR u.end_day >= ?1)
+      AND instr(',' || t.expected_days || ',', ',' || ?2 || ',') > 0
+      AND NOT EXISTS (SELECT 1 FROM weeks WHERE start = ?3)
+      AND NOT EXISTS (SELECT 1 FROM entries e WHERE e.user_id = u.id AND e.day = ?1 AND e.status IN ('pending', 'approved'))`)
+    .bind(today, String(dayIndex(today)), weekStart(today)).all();
+  if (!results.length) return;
+  await db.batch(results.map(({ id }) => notifyStatement(ctx, id, 'تقرير اليوم لم يصل بعد. اكتبه وأرسله قبل نهاية اليوم.', `day-${today}`)));
 }
 
 // Files that fell behind their content: a correction whose files failed, or a week archived after its month was stored.

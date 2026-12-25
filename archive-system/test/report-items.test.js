@@ -56,3 +56,23 @@ test('a file hangs on the report, and the month counts files', async () => {
   const found = await (await s.signIn('manager')).get(`/api/archive?q=${encodeURIComponent('تقرير يومي')}`);
   assert.ok(found.data.entries.some(entry => entry.day === DAY), 'the archive finds it by its category');
 });
+
+test('in the evening, whoever has not sent today\'s report gets one reminder', async () => {
+  const { runJobs } = await import('../src/jobs.js');
+  const day = '2026-11-30'; // a Monday of an open week; ali sends, noor keeps a draft, sara sends nothing
+  s.at(`${day}T09:00:00Z`);
+  const [ali, noor] = await Promise.all(['ali', 'noor'].map(name => s.signIn(name)));
+  assert.equal((await ali.put(`/api/my/entries/${day}`, { rev: 0, items: [report('تم')], notes: '', submit: true })).status, 200);
+  assert.equal((await noor.put(`/api/my/entries/${day}`, { rev: 0, items: [report('مسودة')], notes: '', submit: false })).status, 200);
+  const env = s.env;
+  const evening = at => runJobs(env, Date.parse(at));
+  const done = [];
+  for (const hour of ['14:00', '14:20', '14:40', '15:00', '15:20', '15:40', '16:00', '16:20', '16:40']) done.push(...await evening(`${day}T${hour}:00Z`));
+  assert.ok(!done.includes(`evening:${day}`), 'not before 8 in the evening');
+  for (let i = 0; i < 6; i++) done.push(...await evening(`${day}T17:${String(10 + i).padStart(2, '0')}:00Z`));
+  assert.ok(done.includes(`evening:${day}`), JSON.stringify(done));
+  const { results } = await s.db.prepare("SELECT u.username FROM notifications n JOIN users u ON u.id = n.user_id WHERE n.link = ? ORDER BY 1").bind(`day-${day}`).all();
+  assert.deepEqual(results.map(row => row.username), ['noor', 'sara']);
+  for (let i = 0; i < 4; i++) await evening(`${day}T18:${String(10 + i).padStart(2, '0')}:00Z`);
+  assert.equal((await s.db.prepare('SELECT COUNT(*) AS n FROM notifications WHERE link = ?').bind(`day-${day}`).first()).n, 2, 'once a day');
+});

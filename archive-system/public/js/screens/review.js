@@ -5,7 +5,17 @@ import { counted } from '../labels.js';
 import { Button, Empty, EntryContent, EntryHead, Field, Loading, Note, Problem, Title, say, useAction, useLoad } from '../ui.js';
 import { ItemsEditor, toSend } from './items.js';
 
+// How long a report has waited, said the way people say it after «قبل».
+const hours = h => h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? `${h} ساعات` : `${h} ساعة`;
+const days = d => d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? `${d} أيام` : `${d} يوماً`;
+export function waited(since, now = Date.now()) {
+  const h = Math.floor((now - since) / 3600e3);
+  if (h < 1) return 'وصل قبل أقل من ساعة';
+  return h < 24 ? `وصل قبل ${hours(h)}` : `وصل قبل ${days(Math.floor(h / 24))}`;
+}
+
 function Pending({ entry, done }) {
+  const late = entry.submittedAt && Date.now() - entry.submittedAt > 24 * 3600e3;
   const [returning, setReturning] = useState(false);
   const [note, setNote] = useState('');
   const approve = useAction(async () => {
@@ -19,7 +29,9 @@ function Pending({ entry, done }) {
     done();
   });
   return html`<li class="panel">
-    <${EntryHead} entry=${entry} /><${EntryContent} entry=${entry} />
+    <${EntryHead} entry=${entry} />
+    ${entry.submittedAt && html`<p class="waited ${late ? 'late' : ''}">${waited(entry.submittedAt)}</p>`}
+    <${EntryContent} entry=${entry} />
     <${Problem} error=${approve.error ?? sendBack.error} />
     ${returning ? html`<form class="stack" onSubmit=${event => { event.preventDefault(); sendBack.run(); }}>
         <${Field} label="ماذا يعدّل؟"><textarea rows="3" required minlength="3" maxlength="1000" value=${note} onInput=${event => setNote(event.target.value)}></textarea><//>

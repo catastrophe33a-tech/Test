@@ -281,3 +281,5 @@ details article h3 a { padding: 10px 0; }
 @media (forced-colors: active) { .mark { border-color: currentColor; } .track i { background: Highlight; } }
 .report-text { font-size: 16px; line-height: 1.85; }
 .item.report textarea { min-height: 180px; }
+.waited { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: -6px; }
+.waited.late { color: var(--bad-text); }
