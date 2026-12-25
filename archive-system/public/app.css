@@ -264,6 +264,18 @@ details article h3 a { padding: 10px 0; }
 .numbers small { display: block; font-weight: 400; }
 
 /* Signing in */
+/* The intro: the team's name, two lines on what the system does, the logo large and clear, then the way in. */
+.intro { width: min(440px, 100% - 32px); margin: auto; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: max(48px, 9vh) 0 40px;
+  display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
+.intro h1 { font-size: clamp(34px, 9.5vw, 48px); line-height: 1.3; }
+.intro-text { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.9; max-width: 34ch; }
+.intro-mark { position: relative; width: min(66vw, 280px); aspect-ratio: 1; margin: 8px 0 10px; border-radius: 36px;
+  background: linear-gradient(155deg, #4f8df7, var(--strong) 55%, #1d4ed8); box-shadow: 0 24px 48px -18px #1d4ed880, 0 2px 6px #1018281a; }
+.intro-mark::after { content: ""; position: absolute; inset: 15%; background: #fff;
+  -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
+.intro .button { width: 100%; }
+body:has(.intro)::before { display: none; }
+@media (forced-colors: active) { .intro-mark { background: Canvas; border: 2px solid CanvasText; } .intro-mark::after { background: CanvasText; } }
 .login { width: min(440px, 100% - 32px); margin: auto; padding: max(40px, 10vh) 0 56px; display: grid; gap: 18px; }
 .login > h1 { display: grid; justify-items: start; gap: 6px; font-size: clamp(32px, 9vw, 44px); }
 .accounts { display: grid; gap: 10px; }

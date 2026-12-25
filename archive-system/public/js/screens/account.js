@@ -12,7 +12,20 @@ const Password = ({ label, hint, value, onInput, autocomplete, shown }) => html`
 
 const Show = ({ shown, set }) => html`<label class="check"><input type="checkbox" checked=${shown} onChange=${event => set(event.target.checked)} /><span>إظهار ما أكتبه</span></label>`;
 
+// The intro shows once per opening of the app, before the sign-in; signing out goes straight back to the sign-in.
+let introSeen = false;
+
+export function Intro({ go }) {
+  return html`<main class="intro">
+    <h1>نظام الفريق التقني</h1>
+    <p class="intro-text">تقرير يومي من كل عضو، مع ملفاته.<br />يعتمده المدير، ويُحفظ في أرشيف كل أسبوع.</p>
+    <div class="intro-mark" role="img" aria-label="شعار الفريق التقني"></div>
+    <${Button} icon="caret-left" onClick=${go}>الدخول<//>
+  </main>`;
+}
+
 export function Login({ done }) {
+  const [intro, setIntro] = useState(!introSeen);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
@@ -28,6 +41,7 @@ export function Login({ done }) {
       <${Button} type="submit" busy=${signIn.busy}>دخول<//>
       <p class="muted">نسيت كلمة المرور؟ يعطيك المدير التقني واحدة مؤقتة.</p>
     </form>`;
+  if (intro) return html`<${Intro} go=${() => { introSeen = true; setIntro(false); }} />`;
   if (!platform.accounts) return html`<main class="login"><h1>نظام الأرشفة</h1>${form}</main>`;
   return html`<main class="login">
     <h1>نظام الأرشفة</h1>
