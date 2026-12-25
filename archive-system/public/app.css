@@ -273,7 +273,15 @@ details article h3 a { padding: 10px 0; }
   background: linear-gradient(155deg, #4f8df7, var(--strong) 55%, #1d4ed8); box-shadow: 0 24px 48px -18px #1d4ed880, 0 2px 6px #1018281a; }
 .intro-mark::after { content: ""; position: absolute; inset: 15%; background: #fff;
   -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
-.intro .button { width: 100%; }
+.intro-go, .intro .button { width: 100%; }
+.intro .word { display: inline-block; white-space: pre; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro .word { animation: word-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 110ms + 150ms); }
+  .intro-mark { animation: mark-in .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 110ms + 250ms); }
+  .intro-go { animation: word-in .5s ease-out both; animation-delay: calc(var(--i) * 110ms + 250ms); }
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mark-in { from { opacity: 0; transform: scale(.82) rotate(-4deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
 body:has(.intro)::before { display: none; }
 @media (forced-colors: active) { .intro-mark { background: Canvas; border: 2px solid CanvasText; } .intro-mark::after { background: CanvasText; } }
 .login { width: min(440px, 100% - 32px); margin: auto; padding: max(40px, 10vh) 0 56px; display: grid; gap: 18px; }

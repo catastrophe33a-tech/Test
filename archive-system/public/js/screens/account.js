@@ -15,12 +15,20 @@ const Show = ({ shown, set }) => html`<label class="check"><input type="checkbox
 // The intro shows once per opening of the app, before the sign-in; signing out goes straight back to the sign-in.
 let introSeen = false;
 
+// Words come in one by one, then the logo, then the button. Each piece gets its turn as --i, and the CSS waits that many steps.
+const LINES = [['h1', 'نظام الفريق التقني'], ['p', 'تقرير يومي من كل عضو، مع ملفاته.', 'يعتمده المدير، ويُحفظ في أرشيف كل أسبوع.']];
+
 export function Intro({ go }) {
+  let turn = 0;
+  const words = text => text.split(' ').map(word => html`<span class="word" style=${{ '--i': turn++ }}>${word} </span>`);
+  const [[, heading], [, ...lines]] = LINES;
+  const title = words(heading);
+  const text = lines.map((line, index) => html`${index > 0 && html`<br />`}${words(line)}`);
   return html`<main class="intro">
-    <h1>نظام الفريق التقني</h1>
-    <p class="intro-text">تقرير يومي من كل عضو، مع ملفاته.<br />يعتمده المدير، ويُحفظ في أرشيف كل أسبوع.</p>
-    <div class="intro-mark" role="img" aria-label="شعار الفريق التقني"></div>
-    <${Button} icon="caret-left" onClick=${go}>الدخول<//>
+    <h1>${title}</h1>
+    <p class="intro-text">${text}</p>
+    <div class="intro-mark" role="img" aria-label="شعار الفريق التقني" style=${{ '--i': turn++ }}></div>
+    <div class="intro-go" style=${{ '--i': turn + 3 }}><${Button} icon="caret-left" onClick=${go}>الدخول<//></div>
   </main>`;
 }
 
