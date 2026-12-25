@@ -13,14 +13,14 @@ import { EntryScreen, Review } from './screens/review.js';
 const TABS = {
   day: ['اليوم', 'note-pencil'], news: ['الإشعارات', 'bell'], review: ['الاعتماد', 'stamp'], reports: ['التقارير', 'chart-bar'], weeks: ['الأسابيع', 'calendar-dots'],
   archive: ['الأرشيف', 'archive'], users: ['الحسابات', 'users-three'], teams: ['الفرق', 'tree-structure'], log: ['السجل', 'clock-counter-clockwise'],
-  backups: ['النسخ', 'database'], settings: ['الإعدادات', 'gear-six']
+  backups: ['النسخ', 'database'], setup: ['الإعدادات', 'gear-six']
 };
 const NAV = {
   registrar: ['day', 'news'],
   manager: ['review', 'reports', 'weeks', 'archive'],
   archivist: ['weeks', 'reports', 'archive', 'news'],
   founder: ['reports', 'weeks', 'archive'],
-  tech: ['users', 'teams', 'log', 'backups', 'settings']
+  tech: ['users', 'teams', 'log', 'backups', 'setup']
 };
 
 // '#weekly-2026-11-21' → the tab it belongs to and what it shows. The server checks the role again on every request.
@@ -43,7 +43,7 @@ function screenOf(me, hash) {
   const views = {
     review: () => html`<${Review} />`, weeks: () => html`<${Weeks} me=${me} />`, archive: () => html`<${Archive} />`, news: ({ reload }) => html`<${News} me=${me} seen=${reload} />`,
     users: () => html`<${Users} me=${me} />`, teams: () => html`<${Teams} />`, log: () => html`<${Log} me=${me} />`, backups: () => html`<${Backups} me=${me} />`,
-    settings: ({ reload }) => html`<${Settings} changed=${reload} />`
+    setup: ({ reload }) => html`<${Settings} changed=${reload} />`
   };
   const tab = nav.includes(name) ? name : name ? null : nav[0];
   if (!tab) return { tab: '', view: () => html`<${Title}>الصفحة غير موجودة<//><${Empty} title="هذا الرابط لا يفتح شيئاً في حسابك"><a href=${`#${nav[0]}`}>اذهب إلى ${TABS[nav[0]][0]}</a><//>` };
@@ -55,6 +55,7 @@ function Shell({ me, reload, signOut }) {
   useEffect(() => {
     const changed = () => setHash(location.hash.slice(1));
     addEventListener('hashchange', changed);
+    changed(); // the address may have moved before this listener was there
     return () => removeEventListener('hashchange', changed);
   }, []);
   const { tab, view, same } = screenOf(me, hash);

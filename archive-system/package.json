@@ -10,6 +10,7 @@
     "dev": "npm run migrate && wrangler dev",
     "seed": "node scripts/seed-local.js",
     "e2e": "node test/e2e.mjs",
+    "e2e:trial": "npm run trial && node test/trial.e2e.mjs",
     "trial": "node trial/build.js"
   },
   "devDependencies": {

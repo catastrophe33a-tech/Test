@@ -18,21 +18,23 @@ export function Login({ done }) {
     await post('/api/login', secret ?? { username, secret: await stretch(username, password) });
     await done();
   });
-  return html`<main class="login">
-    <h1>نظام الأرشفة</h1>
-    ${platform.accounts && html`<section class="panel"><h2>جرّب بأي حساب</h2>
-      <p class="muted">نسخة تجريبية ببيانات من عندي، وكل ما تغيّره يبقى في هذا الجهاز فقط.</p>
-      <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>
-        <strong>${account.title}</strong><small>${account.about}</small></button>`)}</div>
-      <${Problem} error=${signIn.error} /></section>`}
-    ${!platform.accounts && html`<form class="panel" onSubmit=${event => { event.preventDefault(); signIn.run(); }}>
+  const form = html`<form class=${platform.accounts ? '' : 'panel'} onSubmit=${event => { event.preventDefault(); signIn.run(); }}>
       <${Field} label="اسم المستخدم"><input dir="ltr" required autocomplete="username" autocapitalize="none" spellcheck="false" value=${username} onInput=${event => setUsername(event.target.value)} /><//>
       <${Password} label="كلمة المرور" autocomplete="current-password" value=${password} onInput=${setPassword} shown=${shown} />
       <${Show} shown=${shown} set=${setShown} />
-      <${Problem} error=${signIn.error} />
+      ${!platform.accounts && html`<${Problem} error=${signIn.error} />`}
       <${Button} type="submit" busy=${signIn.busy}>دخول<//>
       <p class="muted">نسيت كلمة المرور؟ يعطيك المدير التقني واحدة مؤقتة.</p>
-    </form>`}
+    </form>`;
+  if (!platform.accounts) return html`<main class="login"><h1>نظام الأرشفة</h1>${form}</main>`;
+  return html`<main class="login">
+    <h1>نظام الأرشفة</h1>
+    <section class="panel"><h2>ادخل بأي حساب</h2>
+      <p class="muted">نسخة تجريبية ببيانات غير حقيقية. ما تكتبه فيها يبقى في هذا المتصفح فقط.</p>
+      <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>
+        <strong>${account.title}</strong><small>${account.about}</small></button>`)}</div></section>
+    <${Problem} error=${signIn.error} />
+    <details class="panel"><summary>دخول بحساب أنشأته أنت</summary>${form}</details>
   </main>`;
 }
 

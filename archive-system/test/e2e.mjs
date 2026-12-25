@@ -194,7 +194,7 @@ async function flows(size) {
   await form.getByRole('button', { name: 'إنشاء الحساب' }).click();
   const temporary = await tech.locator('.secret').innerText();
   await show(tech, 'tech-users');
-  for (const [hash, name] of [['teams', 'الفرق'], ['log', 'سجل العمليات'], ['settings', 'الإعدادات'], ['backups', 'النسخ الاحتياطية']]) {
+  for (const [hash, name] of [['teams', 'الفرق'], ['log', 'سجل العمليات'], ['setup', 'الإعدادات'], ['backups', 'النسخ الاحتياطية']]) {
     await open(tech, hash);
     await heading(tech, name);
     await show(tech, `tech-${hash}`);

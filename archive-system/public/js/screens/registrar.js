@@ -9,7 +9,7 @@ import { ItemsEditor, newItem, toSend } from './items.js';
 export const lastWorkday = today => isFriday(today) ? addDays(today, -1) : today;
 
 // What was typed and has not reached the server. It outlives a failed save, a move to another screen and a new sign-in.
-const unsent = new Map();
+export const unsent = new Map();
 addEventListener('beforeunload', event => { if (unsent.size) event.preventDefault(); });
 
 const toForm = entry => ({

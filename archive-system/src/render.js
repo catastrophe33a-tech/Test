@@ -116,7 +116,7 @@ body{margin:0 auto;max-width:190mm;padding:20px;color:#16202e;background:#fff;fo
 header{border-bottom:2px solid #1f3a68;padding-bottom:10px;margin-bottom:14px}header p{margin:0;color:#4a5a70}
 h1{margin:0;font:700 30px/1.35 "Aref Ruqaa",Cairo,serif}h2{font-size:16px;margin:20px 0 8px}h3{font-size:14px;margin:0 0 4px}h4{font-size:12px;margin:6px 0 0;color:#4a5a70}
 h3 small,td small{font-weight:400;color:#4a5a70;font-size:11px}td small{display:block}
-table{width:100%;border-collapse:collapse}th,td{border:1px solid #c5cedb;padding:5px 7px;text-align:right;vertical-align:top;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #c5cedb;padding:5px 7px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{overflow-wrap:normal}
 th{background:#1f3a68;color:#fff;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid}
 .numbers td:not(:first-child),.mark{text-align:center;font-variant-numeric:tabular-nums}.numbers.wide td:nth-child(2){text-align:right}
 .none,.draft,.returned{color:#a32020;font-weight:700}.approved{color:#176b3a;font-weight:700}.key{color:#4a5a70;font-size:11px;margin:6px 0 0}
@@ -124,6 +124,7 @@ article{border:1px solid #c5cedb;border-radius:6px;padding:9px 12px;margin-botto
 ul{margin:0;padding-inline-start:18px}li{white-space:pre-line}
 dl{display:flex;gap:14px;margin:0}dl div{flex:1;border:1px solid #c5cedb;border-radius:6px;padding:8px 10px;min-height:64px}dt{color:#4a5a70;font-size:11px}dd{margin:0;font-weight:600}.sign{break-inside:avoid}
 button{font:600 15px Cairo,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:9px;background:#1f3a68;color:#fff;cursor:pointer;margin-bottom:18px}
+@media screen and (max-width:600px){table{font-size:11px}th,td{padding:4px 3px}}
 @media print{body{padding:0;max-width:none}button{display:none}}`;
 
 /** A page for printing or saving as PDF. Stored with each archived report. */
