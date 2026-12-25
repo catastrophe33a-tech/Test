@@ -3,7 +3,9 @@ import { post } from '../api.js';
 import { ROLES } from '../labels.js';
 import { MIN_LENGTH, stretch } from '../password.js';
 import { platform } from '../platform.js';
-import { Button, Confirm, Field, Note, Problem, Title, useAction } from '../ui.js';
+import { Button, Confirm, Field, Icon, Note, Problem, Title, useAction } from '../ui.js';
+
+const ROLE_ICONS = { registrar: 'note-pencil', manager: 'stamp', archivist: 'archive', founder: 'chart-bar', tech: 'gear-six' };
 
 const Password = ({ label, hint, value, onInput, autocomplete, shown }) => html`
   <${Field} label=${label} hint=${hint}><input type=${shown ? 'text' : 'password'} dir="ltr" required autocomplete=${autocomplete} value=${value} onInput=${event => onInput(event.target.value)} /><//>`;
@@ -32,7 +34,7 @@ export function Login({ done }) {
     <section class="panel"><h2>ادخل بأي حساب</h2>
       <p class="muted">نسخة تجريبية ببيانات غير حقيقية. ما تكتبه فيها يبقى في هذا المتصفح فقط.</p>
       <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>
-        <strong>${account.title}</strong><small>${account.about}</small></button>`)}</div></section>
+        <${Icon} name=${ROLE_ICONS[account.role] ?? 'users-three'} size=${24} /><strong>${account.title}</strong><small>${account.about}</small></button>`)}</div></section>
     <${Problem} error=${signIn.error} />
     <details class="panel"><summary>دخول بحساب أنشأته أنت</summary>${form}</details>
   </main>`;

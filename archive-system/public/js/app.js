@@ -62,7 +62,7 @@ function Shell({ me, reload, signOut }) {
   useEffect(() => { scrollTo(0, 0); }, [hash]);
   return html`<div class="shell">
     <header class="top"><a class="org" href=${`#${NAV[me.user.role][0]}`}>${me.org}</a>
-      <a class="who" href="#account"><span>${me.user.name}</span><small>${ROLES[me.user.role]}</small></a></header>
+      <a class="who" href="#account"><div><span>${me.user.name}</span><small>${ROLES[me.user.role]}</small></div><b class="avatar" aria-hidden="true">${[...me.user.name.trim()][0] ?? ''}</b></a></header>
     <nav class="tabs" aria-label="أقسام النظام">${NAV[me.user.role].map(name => html`<a key=${name} href=${`#${name}`} class=${name === tab ? 'on' : ''} aria-current=${name === tab ? 'page' : undefined}>
       <${Icon} name=${`${TABS[name][1]}${name === tab ? '/fill' : ''}`} size=${24} /><span>${TABS[name][0]}</span>
       ${name === 'news' && me.unread > 0 && html`<b class="count" aria-label=${`${me.unread} غير مقروء`}>${me.unread}</b>`}</a>`)}</nav>
