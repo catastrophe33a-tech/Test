@@ -1,8 +1,9 @@
 import { HttpError, forbidden, json } from './http.js';
 import { localNow } from './dates.js';
 import { authRoutes, cookieSession, loadContext } from './auth.js';
+import { adminRoutes } from './admin.js';
 
-export const routes = [...authRoutes];
+export const routes = [...authRoutes, ...adminRoutes];
 
 const compile = route => ({
   ...route,
