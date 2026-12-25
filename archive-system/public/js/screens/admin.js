@@ -147,6 +147,8 @@ function Backup({ me, backup, reload }) {
     <${Button} kind="quiet" busy=${check.busy} onClick=${check.run}>فحص<//></li>`;
 }
 
+const LATE = 8 * 86400e3; // one is due every Friday
+
 export function Backups({ me }) {
   const { data, error, reload } = useLoad('/api/admin/backups');
   const make = useAction(async () => {
@@ -157,6 +159,7 @@ export function Backups({ me }) {
   return html`<${Title} sub="تُصنع واحدة تلقائياً كل جمعة">النسخ الاحتياطية<//>
     <${Problem} error=${error} retry=${reload} />${!data && !error && html`<${Loading} />`}
     ${data && html`<${Problem} error=${make.error} /><${Button} icon="database" busy=${make.busy} onClick=${make.run}>نسخة جديدة الآن<//>
+      ${data.backups[0]?.at < Date.now() - LATE && html`<${Note} tone="warn" icon="warning-circle"><p>آخر نسخة مضى عليها أكثر من أسبوع. النسخة التلقائية لم تُصنع، فاصنع واحدة الآن.</p><//>`}
       ${data.backups.length ? html`<ul class="records">${data.backups.map(backup => html`<${Backup} key=${backup.id} me=${me} backup=${backup} reload=${reload} />`)}</ul>` : html`<${Empty} title="لا نسخ بعد">اصنع الأولى الآن، أو انتظر الجمعة.<//>`}`}`;
 }
 

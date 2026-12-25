@@ -26,11 +26,18 @@ function checkRole(role) {
   return role;
 }
 
+export function checkUsername(value) {
+  const username = cleanUsername(typeof value === 'string' ? value : '');
+  if (!/^[a-z0-9._-]{3,32}$/.test(username)) throw bad('اسم المستخدم: من 3 إلى 32 حرفاً إنجليزياً أو رقماً، بلا مسافات.');
+  return username;
+}
+
+export const checkName = value => text(value, 'الاسم', { min: 1, max: 80 });
+
 async function createUser(ctx) {
   const body = await readJson(ctx.request);
-  const username = cleanUsername(typeof body.username === 'string' ? body.username : '');
-  if (!/^[a-z0-9._-]{3,32}$/.test(username)) throw bad('اسم المستخدم: من 3 إلى 32 حرفاً إنجليزياً أو رقماً، بلا مسافات.');
-  const name = text(body.name, 'الاسم', { min: 1, max: 80 });
+  const username = checkUsername(body.username);
+  const name = checkName(body.name);
   const role = checkRole(body.role);
   const teamId = await checkTeam(ctx, role, body.teamId);
   const startDay = body.startDay ?? ctx.today;
@@ -59,7 +66,7 @@ async function updateUser(ctx) {
   const user = await findUser(ctx);
   const body = await readJson(ctx.request);
   const next = {
-    name: body.name === undefined ? user.name : text(body.name, 'الاسم', { min: 1, max: 80 }),
+    name: body.name === undefined ? user.name : checkName(body.name),
     role: body.role === undefined ? user.role : checkRole(body.role),
     active: body.active === undefined ? user.active : Number(Boolean(body.active)),
     startDay: user.start_day,

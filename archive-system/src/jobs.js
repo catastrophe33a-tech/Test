@@ -7,6 +7,7 @@ import { reminderStatements } from './weeks.js';
 
 const LOOK_BACK = 3; // days made up for if the hourly run was down
 const DAY = 86400e3;
+const CUT_OFF = 3 * 3600e3; // a job still not done after this long was cut off
 
 /**
  * The hourly run. Does the first thing that is due and not done yet, and returns its name.
@@ -19,11 +20,14 @@ export async function runJobs(env, now) {
   const ctx = { env, db, settings, now, today, user: null };
 
   // The name is written first, so two runs at once cannot both do the job. A failure takes it back.
+  // The host can also stop a run without a word. The hours before the next try leave room for the other jobs.
   async function once(key, job) {
-    const claimed = await db.prepare('INSERT INTO job_runs (key, at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(key, now).run();
+    const claimed = await db.prepare(`INSERT INTO job_runs (key, at, done) VALUES (?1, ?2, 0)
+      ON CONFLICT (key) DO UPDATE SET at = ?2 WHERE done = 0 AND at <= ?3`).bind(key, now, now - CUT_OFF).run();
     if (!claimed.meta.changes) return false;
     try {
       await job();
+      await db.prepare('UPDATE job_runs SET done = 1 WHERE key = ?').bind(key).run();
       return true;
     } catch (error) {
       console.error(key, error);

@@ -2,6 +2,7 @@ import test, { after, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { PASSWORD, secretFor, startServer, THURSDAY } from './helpers.js';
 import { stretch, temporaryPassword } from '../public/js/password.js';
+import { firstAccount } from '../scripts/first-account.js';
 
 let s;
 before(async () => { s = await startServer(); });
@@ -117,4 +118,16 @@ test('the audit log records logins and cannot be changed', async () => {
   assert.ok(results.some(row => row.action === 'locked' && row.target === 'noor'));
   await assert.rejects(s.db.prepare("UPDATE audit_log SET action = 'x'").run(), /audit_log/);
   await assert.rejects(s.db.prepare('DELETE FROM audit_log').run(), /audit_log/);
+});
+
+test('the first technical manager is made once, and only when there is none', async () => {
+  const { sql, password } = await firstAccount({ username: ' Boss ', name: "مدير 'التقنية'", now: THURSDAY });
+  assert.ok(!sql.includes(password), 'the password is not in what is sent');
+  assert.equal((await s.db.prepare(sql).run()).meta.changes, 0, 'there is one already');
+  await s.db.prepare("UPDATE users SET role = 'founder' WHERE username = 'tech'").run();
+  assert.equal((await s.db.prepare(sql).run()).meta.changes, 1);
+  const boss = await s.signIn('boss', password);
+  const { user } = (await boss.get('/api/me')).data;
+  assert.deepEqual([user.name, user.role, user.mustChange], ["مدير 'التقنية'", 'tech', true]);
+  await assert.rejects(firstAccount({ username: 'لا يصلح', name: 'x', now: THURSDAY }));
 });

@@ -41,6 +41,17 @@ test('Friday makes a backup and no daily report of Friday', async () => {
   assert.deepEqual(await run('2026-11-28T02:00:00Z'), []);
 });
 
+test('a job that was cut off half way is tried again after three hours', async () => {
+  const cutOff = Date.parse('2026-11-27T05:00:00Z');
+  await s.db.batch([
+    s.db.prepare("DELETE FROM job_runs WHERE key = 'backup:2026-11-27'"),
+    s.db.prepare("INSERT INTO job_runs (key, at, done) VALUES ('backup:2026-11-27', ?, 0)").bind(cutOff)
+  ]);
+  assert.deepEqual(await run('2026-11-27T07:00:00Z'), [], 'it may still be running');
+  assert.deepEqual(await run('2026-11-27T08:00:00Z'), ['backup:2026-11-27']);
+  assert.deepEqual(await run('2026-11-27T12:00:00Z'), [], 'done once is enough');
+});
+
 test('the monthly report is stored after the month ends and again when a week is archived late', async () => {
   s.at('2026-12-01T09:00:00Z');
   const seen = [];
@@ -76,7 +87,7 @@ test('a restored backup equals the original, table by table', async () => {
 
 test('the check passes for a sound backup and fails for a changed one', async () => {
   const { backups } = (await tech.get('/api/admin/backups')).data;
-  assert.equal(backups.length, 2);
+  assert.equal(backups.length, 3);
   assert.equal(JSON.stringify(backups).includes('r2_key'), false);
   assert.equal((await tech.post(`/api/admin/backups/${backups[0].id}/verify`, {})).data.ok, true);
   const { r2_key: key } = await s.db.prepare('SELECT r2_key FROM backups WHERE id = ?').bind(backups[0].id).first();

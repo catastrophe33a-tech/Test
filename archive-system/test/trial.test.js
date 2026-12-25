@@ -2,17 +2,16 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
 import { sha256Hex } from '../public/js/password.js';
+import { migrations } from '../scripts/migrations.js';
 import { ACCOUNTS, PEOPLE, seedSample } from '../scripts/sample.js';
 import { createApp } from '../src/app.js';
 import { runJobs } from '../src/jobs.js';
-import { createD1 } from '../trial/d1.js';
+import { createD1, migrate } from '../trial/d1.js';
 import { createR2 } from '../trial/r2.js';
 
 const NOW = Date.parse('2026-12-25T09:00:00Z'); // a Friday, so the week that ended yesterday waits for the archivist
 const WEEK = '2026-12-19';
-const schema = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 const session = { read: request => request.headers.get('x-session'), headers: token => ({ 'x-session': token }) };
 const app = createApp({ clock: () => NOW, session });
 let SQL, env, secrets;
@@ -20,7 +19,7 @@ let SQL, env, secrets;
 before(async () => {
   SQL = await createRequire(import.meta.url)('sql.js/dist/sql-asm.js')();
   const db = createD1(SQL);
-  db.script(schema);
+  migrate(db, migrations, 0);
   env = { DB: db, FILES: createR2(new Map()) };
   secrets = Object.fromEntries(await Promise.all(PEOPLE.map(async ({ username }) => [username, await sha256Hex(new TextEncoder().encode(`trial:${username}`))])));
   const started = performance.now();
@@ -115,4 +114,13 @@ test('the hourly run finishes its work, and a copy of the database opens again',
   const copy = createD1(SQL, env.DB.bytes());
   const count = async db => (await db.prepare('SELECT COUNT(*) AS n FROM audit_log').first()).n;
   assert.equal(await count(copy), await count(env.DB));
+});
+
+test('data kept by an older version of the page is brought up to date', async () => {
+  const db = createD1(SQL);
+  migrate(db, migrations.slice(0, 1), 0);
+  await db.prepare("INSERT INTO job_runs (key, at) VALUES ('backup:2026-12-25', ?)").bind(NOW - 5 * 3600e3).run();
+  migrate(db, migrations, 1);
+  await runJobs({ DB: db, FILES: createR2(new Map()) }, NOW);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM backups').first()).n, 0, 'what was done before is not done again');
 });

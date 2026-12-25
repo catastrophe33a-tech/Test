@@ -68,7 +68,7 @@ The archive search covers approved entries by title, reference number, person, t
 
 ## Scheduled work
 
-One hourly run reads the time zone from settings (default Asia/Baghdad) and does what is due, each job once: yesterday's daily report stored after midnight, a note to registrars with missing days on Thursday at 18:00, a backup on Friday, and the monthly report stored on the first day of the next month. Reminders are notices inside the system.
+One hourly run reads the time zone from settings (default Asia/Baghdad) and does what is due, each job once (a job that was cut off is tried again after three hours): yesterday's daily report stored after midnight, a note to registrars with missing days on Thursday at 18:00, a backup on Friday, and the monthly report stored on the first day of the next month. Reminders are notices inside the system.
 
 A backup is a compressed copy of every table except sessions and login attempts, stored in R2. Checking it reads it back, compares its SHA-256, and compares the row count of each table. A test restores a backup into an empty database and compares the contents.
 
