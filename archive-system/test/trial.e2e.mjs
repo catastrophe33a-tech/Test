@@ -48,7 +48,7 @@ async function open(host, { width = 390, height = 844, downloads = true } = {}, 
   assert.ok(await frame.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the intro is too wide');
   if (pictures) await page.screenshot({ path: join(pictures, `trial-intro-${host}.png`) });
   await frame.getByRole('button', { name: 'الدخول' }).click();
-  await frame.getByRole('heading', { name: 'نظام الأرشفة' }).waitFor();
+  await frame.locator('.accounts').waitFor();
   return { page, frame, context, took: Date.now() - began };
 }
 const show = async (page, frame, name) => {

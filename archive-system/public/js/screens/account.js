@@ -50,9 +50,9 @@ export function Login({ done }) {
       <p class="muted">نسيت كلمة المرور؟ يعطيك المدير التقني واحدة مؤقتة.</p>
     </form>`;
   if (intro) return html`<${Intro} go=${() => { introSeen = true; setIntro(false); }} />`;
-  if (!platform.accounts) return html`<main class="login"><h1>نظام الأرشفة</h1>${form}</main>`;
+  if (!platform.accounts) return html`<main class="login"><h1>نظام الفريق التنظيمي</h1>${form}</main>`;
   return html`<main class="login">
-    <h1>نظام الأرشفة</h1>
+    <h1>نظام الفريق التنظيمي</h1>
     <section class="panel"><h2>ادخل بأي حساب</h2>
       <p class="muted">نسخة تجريبية ببيانات غير حقيقية. ما تكتبه فيها يبقى في هذا المتصفح فقط.</p>
       <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>

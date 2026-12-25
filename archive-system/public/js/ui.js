@@ -92,7 +92,7 @@ export function Title({ children, side, sub }) {
   const heading = useRef();
   const text = [children].flat().join('');
   useEffect(() => {
-    document.title = `${text} | نظام الأرشفة`;
+    document.title = `${text} | نظام الفريق التنظيمي`;
   }, [text]);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
