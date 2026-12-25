@@ -16,7 +16,7 @@ const Show = ({ shown, set }) => html`<label class="check"><input type="checkbox
 let introSeen = false;
 
 // Words come in one by one, then the logo, then the button. Each piece gets its turn as --i, and the CSS waits that many steps.
-const LINES = [['h1', 'نظام الفريق التقني'], ['p', 'تقرير يومي من كل عضو، مع ملفاته.', 'يعتمده المدير، ويُحفظ في أرشيف كل أسبوع.']];
+const LINES = [['h1', 'نظام الفريق التنظيمي'], ['p', 'تقرير يومي من كل عضو، مع ملفاته.', 'يعتمده المدير، ويُحفظ في أرشيف كل أسبوع.']];
 
 export function Intro({ go }) {
   let turn = 0;
@@ -27,7 +27,7 @@ export function Intro({ go }) {
   return html`<main class="intro">
     <h1>${title}</h1>
     <p class="intro-text">${text}</p>
-    <div class="intro-mark" role="img" aria-label="شعار الفريق التقني" style=${{ '--i': turn++ }}></div>
+    <div class="intro-mark" role="img" aria-label="شعار الفريق التنظيمي" style=${{ '--i': turn++ }}></div>
     <div class="intro-go" style=${{ '--i': turn + 3 }}><${Button} icon="caret-left" onClick=${go}>الدخول<//></div>
   </main>`;
 }

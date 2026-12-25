@@ -50,7 +50,7 @@ async function flows(size) {
     page.on('pageerror', error => problems.push(`${username}: ${error.message}`));
     page.on('console', message => { if (message.type() === 'error' && !/status of (401|400|409)|ERR_FAILED|ERR_INTERNET/.test(message.text())) problems.push(`${username}: ${message.text()}`); });
     await page.goto(url);
-    await page.getByRole('heading', { name: 'نظام الفريق التقني' }).waitFor();
+    await page.getByRole('heading', { name: 'نظام الفريق التنظيمي' }).waitFor();
     await page.getByRole('button', { name: 'الدخول', exact: true }).click();
     await page.getByLabel('اسم المستخدم').fill(username);
     await page.getByLabel('كلمة المرور').fill(password);

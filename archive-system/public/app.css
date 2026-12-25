@@ -8,13 +8,15 @@
   --text: #1e1621; --label: #3d3140; --muted: #685b6b; --accent: #5a3f5d; --strong: #5a3f5d; --action: #5a3f5d; --on-strong: #fff;
   --pressed: #47314a; --tint: #efe7ef; --on-tint: #5a3f5d;
   --good: #16a34a; --on-good: #fff; --good-text: #15803d; --wait: #d97706; --wait-text: #a14a06; --bad: #dc2626; --bad-text: #b91c1c;
-  --track: #ebe4eb; --ring: 0 1px 3px #2a1a2c14, 0 0 0 1px #2a1a2c0d; --shadow: var(--ring);
+  --track: #ebe4eb; --ring: 0 1px 2px #5a3f5d12, 0 8px 20px -14px #5a3f5d40, 0 0 0 1px #5a3f5d0f; --shadow: var(--ring);
   --radius: 16px; --radius-small: 12px;
   --tabs: 0px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding: 80px 0 200px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.65 Cairo, Tahoma, sans-serif; overflow-wrap: anywhere; }
+/* A light touch of character: two soft plum glows on the page, a short plum line under page titles,
+   a plum-tinted shadow on cards, a gradient on the day's figures, and halo rings round the intro logo. */
+body { margin: 0; min-height: 100vh; background: radial-gradient(90% 55% at 100% 0%, #ede1ee 0, transparent 65%) fixed, radial-gradient(70% 45% at 0% 100%, #f0e7f1 0, transparent 70%) fixed, var(--bg); color: var(--text); font: 15px/1.65 Cairo, Tahoma, sans-serif; overflow-wrap: anywhere; }
 /* The owner's logo, blended into the page as a faint plum watermark that stays put while the page scrolls.
    It is a mask, so it takes the theme's plum, and cards sit over it. */
 body::before { content: ""; position: fixed; z-index: -1; inset-inline-end: -14vmin; bottom: 64px; width: min(78vmin, 560px); aspect-ratio: 1;
@@ -79,6 +81,7 @@ a { color: var(--accent); text-underline-offset: 4px; text-decoration-thickness:
 
 .title { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding-top: 4px; }
 .title p { color: var(--muted); font-variant-numeric: tabular-nums; }
+.title h1::after, .login > h1::after { content: ""; display: block; width: 34px; height: 4px; margin-top: 6px; border-radius: 999px; background: linear-gradient(90deg, #b892bb, var(--strong)); }
 .stack, .panel, .panel form, form.panel, .content { display: grid; gap: 14px; align-content: start; min-width: 0; }
 form { display: grid; gap: 16px; }
 .panel { background: var(--panel); border: 0; border-radius: var(--radius); padding: 18px; box-shadow: var(--ring); }
@@ -224,7 +227,7 @@ details article h3 { display: flex; justify-content: space-between; align-items:
 details article h3 a { padding: 10px 0; }
 
 /* Figures */
-.headline { display: grid; gap: 10px; padding: 18px; border-radius: var(--radius); background: var(--strong); color: #fff; }
+.headline { display: grid; gap: 10px; padding: 18px; border-radius: var(--radius); background: linear-gradient(140deg, #765679, var(--strong) 55%, #46304a); color: #fff; }
 .headline > p:first-child { font-size: 18px; font-weight: 700; }
 .headline strong { font-size: 52px; line-height: 1; font-weight: 900; margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
 .headline small, .headline .muted { color: inherit; opacity: .8; }
@@ -268,10 +271,10 @@ details article h3 a { padding: 10px 0; }
 /* The intro: the team's name, two lines on what the system does, the logo large and clear, then the way in. */
 .intro { width: min(440px, 100% - 32px); margin: auto; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: max(48px, 9vh) 0 40px;
   display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
-.intro h1 { font-size: clamp(34px, 9.5vw, 48px); line-height: 1.3; }
+.intro h1 { font-size: clamp(28px, 8vw, 44px); line-height: 1.3; white-space: nowrap; }
 .intro-text { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.9; max-width: 34ch; }
 .intro-mark { position: relative; width: min(66vw, 280px); aspect-ratio: 1; margin: 8px 0 10px; border-radius: 36px;
-  background: linear-gradient(155deg, #7a5a7d, var(--strong) 55%, #46304a); box-shadow: 0 24px 48px -18px #5a3f5d99, 0 2px 6px #2a1a2c1a; }
+  background: linear-gradient(155deg, #7a5a7d, var(--strong) 55%, #46304a); box-shadow: 0 0 0 14px #5a3f5d0f, 0 0 0 30px #5a3f5d08, 0 24px 48px -18px #5a3f5d99, 0 2px 6px #2a1a2c1a; }
 .intro-mark::after { content: ""; position: absolute; inset: 15%; background: #fff;
   -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
 .intro-go, .intro .button { width: 100%; }
