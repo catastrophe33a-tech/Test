@@ -1,23 +1,24 @@
 @font-face { font-family: Cairo; src: url(fonts/cairo/Cairo-Variable.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
-/* Clean white, chosen by the owner on 25 Dec 2026: white surfaces, one blue for actions, soft rings instead of borders.
+/* Clean white, chosen by the owner on 25 Dec 2026, in the owner's plum #5A3F5D with white: white cards on a faint plum page,
+   plum for actions and the chosen day, soft rings instead of borders.
    `action` is the button fill and passes 4.5:1 with white. `edge` is the visible border of inputs (3:1 against the field). */
 :root {
   color-scheme: light;
-  --bg: #ffffff; --panel: #ffffff; --soft: #f2f4f7; --field: #f7f8fa; --line: #e6e8ec; --edge: #7c8597; --bar: #ffffffee; --raised: #ffffff;
-  --text: #101828; --label: #344054; --muted: #5d6678; --accent: #1d5fd1; --strong: #2563eb; --action: #2563eb; --on-strong: #fff;
-  --pressed: #1d4fbf; --tint: #e8f0fe; --on-tint: #1d4ed8;
-  --good: #16a34a; --on-good: #fff; --good-text: #15803d; --wait: #d97706; --wait-text: #b45309; --bad: #dc2626; --bad-text: #b91c1c;
-  --track: #eaecf0; --ring: 0 1px 3px #10182814, 0 0 0 1px #1018280d; --shadow: var(--ring);
+  --bg: #f8f5f8; --panel: #ffffff; --soft: #f1ecf1; --field: #faf8fa; --line: #e9e2e9; --edge: #8b7d8e; --bar: #ffffffee; --raised: #ffffff;
+  --text: #1e1621; --label: #3d3140; --muted: #685b6b; --accent: #5a3f5d; --strong: #5a3f5d; --action: #5a3f5d; --on-strong: #fff;
+  --pressed: #47314a; --tint: #efe7ef; --on-tint: #5a3f5d;
+  --good: #16a34a; --on-good: #fff; --good-text: #15803d; --wait: #d97706; --wait-text: #a14a06; --bad: #dc2626; --bad-text: #b91c1c;
+  --track: #ebe4eb; --ring: 0 1px 3px #2a1a2c14, 0 0 0 1px #2a1a2c0d; --shadow: var(--ring);
   --radius: 16px; --radius-small: 12px;
   --tabs: 0px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding: 80px 0 200px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.65 Cairo, Tahoma, sans-serif; overflow-wrap: anywhere; }
-/* The owner's logo, blended into the page as a faint blue watermark that stays put while the page scrolls.
-   It is a mask, so it takes the theme's blue rather than the logo's own purple, and cards sit over it. */
+/* The owner's logo, blended into the page as a faint plum watermark that stays put while the page scrolls.
+   It is a mask, so it takes the theme's plum, and cards sit over it. */
 body::before { content: ""; position: fixed; z-index: -1; inset-inline-end: -14vmin; bottom: 64px; width: min(78vmin, 560px); aspect-ratio: 1;
-  background: var(--strong); opacity: .07; pointer-events: none;
+  background: var(--strong); opacity: .08; pointer-events: none;
   -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
 @media print { body::before { display: none; } }
 @media (forced-colors: active) { body::before { display: none; } }
@@ -270,7 +271,7 @@ details article h3 a { padding: 10px 0; }
 .intro h1 { font-size: clamp(34px, 9.5vw, 48px); line-height: 1.3; }
 .intro-text { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.9; max-width: 34ch; }
 .intro-mark { position: relative; width: min(66vw, 280px); aspect-ratio: 1; margin: 8px 0 10px; border-radius: 36px;
-  background: linear-gradient(155deg, #4f8df7, var(--strong) 55%, #1d4ed8); box-shadow: 0 24px 48px -18px #1d4ed880, 0 2px 6px #1018281a; }
+  background: linear-gradient(155deg, #7a5a7d, var(--strong) 55%, #46304a); box-shadow: 0 24px 48px -18px #5a3f5d99, 0 2px 6px #2a1a2c1a; }
 .intro-mark::after { content: ""; position: absolute; inset: 15%; background: #fff;
   -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat; }
 .intro-go, .intro .button { width: 100%; }
