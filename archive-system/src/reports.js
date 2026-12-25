@@ -135,11 +135,11 @@ export async function monthlyReport(ctx, month) {
   const archived = weeks.filter(week => byWeek.get(week).archive);
   const place = marks(archived);
   const [work, categories] = archived.length ? await ctx.db.batch([
-    ctx.db.prepare(`SELECT e.user_id, SUM(i.kind = 'task') AS tasks, SUM(i.kind = 'document') AS documents
-      FROM entries e JOIN entry_items i ON i.entry_id = e.id WHERE e.status = 'approved' AND e.week IN (${place}) GROUP BY e.user_id`).bind(...archived),
+    ctx.db.prepare(`SELECT e.user_id, COUNT(a.id) AS files
+      FROM entries e JOIN attachments a ON a.entry_id = e.id AND a.removed_at IS NULL WHERE e.status = 'approved' AND e.week IN (${place}) GROUP BY e.user_id`).bind(...archived),
     ctx.db.prepare(`SELECT CASE i.category WHEN '' THEN 'بلا تصنيف' ELSE i.category END AS name, COUNT(*) AS count
       FROM entries e JOIN entry_items i ON i.entry_id = e.id
-      WHERE i.kind = 'document' AND e.status = 'approved' AND e.week IN (${place}) GROUP BY 1 ORDER BY 2 DESC, 1`).bind(...archived)
+      WHERE i.kind IN ('report', 'document') AND e.status = 'approved' AND e.week IN (${place}) GROUP BY 1 ORDER BY 2 DESC, 1`).bind(...archived)
   ]) : [{ results: [] }, { results: [] }];
   const workOf = new Map(work.results.map(row => [row.user_id, row]));
   const keys = ['expected', 'received', 'missing'];
@@ -147,7 +147,7 @@ export async function monthlyReport(ctx, month) {
   const rows = archived.flatMap(week => byWeek.get(week).people);
   const people = [...Map.groupBy(rows, row => row.userId).values()].map(theirs => {
     const { userId, name, teamId, team } = theirs.at(-1);
-    return { userId, name, teamId, team, ...total(theirs, keys), tasks: workOf.get(userId)?.tasks ?? 0, documents: workOf.get(userId)?.documents ?? 0 };
+    return { userId, name, teamId, team, ...total(theirs, keys), files: workOf.get(userId)?.files ?? 0 };
   }).sort((a, b) => a.teamId - b.teamId || a.userId - b.userId);
   const teams = [...Map.groupBy(rows, row => row.teamId).values()].map(theirs => ({ id: theirs[0].teamId, name: theirs.at(-1).team, ...total(theirs, keys) }));
 
@@ -157,7 +157,7 @@ export async function monthlyReport(ctx, month) {
   });
   return {
     month, weeks: list, openWeeks: list.filter(week => week.state === 'open').length,
-    totals: { ...total(people, [...keys, 'tasks', 'documents']) }, teams, people, categories: categories.results
+    totals: { ...total(people, [...keys, 'files']) }, teams, people, categories: categories.results
   };
 }
 

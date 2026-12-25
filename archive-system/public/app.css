@@ -279,3 +279,5 @@ details article h3 a { padding: 10px 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 @media (forced-colors: active) { .mark { border-color: currentColor; } .track i { background: Highlight; } }
+.report-text { font-size: 16px; line-height: 1.85; }
+.item.report textarea { min-height: 180px; }

@@ -5,6 +5,8 @@ const head = names => names.map(v => ({ v, s: 'head' }));
 const rate = row => row.expected ? { v: row.received / row.expected, s: 'percent' } : '–';
 const label = v => ({ v, s: 'label' });
 
+const reportOf = entry => entry.items.filter(item => item.kind === 'report');
+const reportLine = item => [item.detail, item.files.length && `المرفقات: ${item.files.map(file => file.name).join('، ')}`].filter(Boolean).join('\n');
 const tasksOf = entry => entry.items.filter(item => item.kind === 'task');
 const documentsOf = entry => entry.items.filter(item => item.kind === 'document');
 const taskLine = item => `${item.title}${item.detail ? `: ${item.detail}` : ''}`;
@@ -34,9 +36,9 @@ export function reportSheets(kind, report, settings) {
           ? [showWeek(week.start), week.expected, week.received, week.missing, 'مؤرشف']
           : [showWeek(week.start), '–', '–', '–', week.state === 'open' ? 'أسبوع غير مؤرشف' : STATES.later])
       ] },
-      { name: 'الأشخاص', widths: [24, 24, 12, 12, 12, 14, 12, 12], freeze: 1, rows: [
-        head(['الفريق', 'الاسم', 'المتوقعة', 'المستلمة', 'الناقصة', 'نسبة الالتزام', 'المهام', 'الوثائق']),
-        ...report.people.map(person => [person.team, person.name, person.expected, person.received, person.missing, rate(person), person.tasks, person.documents])
+      { name: 'الأشخاص', widths: [24, 24, 12, 12, 12, 14, 12], freeze: 1, rows: [
+        head(['الفريق', 'الاسم', 'المتوقعة', 'المستلمة', 'الناقصة', 'نسبة الالتزام', 'الملفات']),
+        ...report.people.map(person => [person.team, person.name, person.expected, person.received, person.missing, rate(person), person.files])
       ] },
       { name: 'الوثائق', widths: [28, 12], freeze: 1, rows: [head(['التصنيف', 'العدد']), ...report.categories.map(row => [row.name, row.count])] }
     ];
@@ -49,10 +51,10 @@ export function reportSheets(kind, report, settings) {
       ...(archive ? [[label('اسم الأرشيفي'), archive.archivist], [label('تاريخ الأرشفة'), showTime(archive.at, settings.time_zone)], [label('ملاحظات الأرشفة'), archive.note]] : []),
       [], ...teamRows(report)
     ] },
-    { name: 'التسجيلات', widths: [11, 13, 20, 20, 52, 52, 34, 17], freeze: 1, rows: [
-      head(['اليوم', 'التاريخ', 'الفريق', 'اسم العضو', 'المهام المنجزة', 'الوثائق', 'الملاحظات', 'الحالة']),
+    { name: 'التقارير', widths: [11, 13, 20, 20, 70, 40, 40, 34, 17], freeze: 1, rows: [
+      head(['اليوم', 'التاريخ', 'الفريق', 'اسم العضو', 'التقرير', 'المهام المنجزة', 'الوثائق', 'الملاحظات', 'الحالة']),
       ...report.entries.map(entry => [
-        dayName(entry.day), showDay(entry.day), entry.team, entry.user,
+        dayName(entry.day), showDay(entry.day), entry.team, entry.user, reportOf(entry).map(reportLine).join('\n'),
         tasksOf(entry).map(taskLine).join('\n'), documentsOf(entry).map(documentLine).join('\n'), entry.notes, STATES[entry.status]
       ])
     ] },
@@ -84,7 +86,7 @@ function grid(report) {
 const entryBlock = entry => {
   const line = (title, lines) => lines.length ? `<h4>${title}</h4><ul>${lines.map(value => `<li>${esc(value)}</li>`).join('')}</ul>` : '';
   return `<article><h3>${esc(entry.user)} <small>${esc(entry.team)} | ${dayName(entry.day)} ${showDay(entry.day)} | ${STATES[entry.status]}</small></h3>
-    ${line('المهام المنجزة', tasksOf(entry).map(taskLine))}${line('الوثائق', documentsOf(entry).map(documentLine))}${entry.notes ? `<h4>الملاحظات</h4><p>${esc(entry.notes)}</p>` : ''}</article>`;
+    ${reportOf(entry).map(item => `<h4>التقرير</h4><p>${esc(item.detail)}</p>${item.files.length ? `<p><small>المرفقات: ${esc(item.files.map(file => file.name).join('، '))}</small></p>` : ''}`).join('')}${line('المهام المنجزة', tasksOf(entry).map(taskLine))}${line('الوثائق', documentsOf(entry).map(documentLine))}${entry.notes ? `<h4>الملاحظات</h4><p>${esc(entry.notes)}</p>` : ''}</article>`;
 };
 
 const missingTable = report => `<section><h2>النواقص</h2>${report.missing.length
@@ -97,9 +99,9 @@ function body(kind, report, settings) {
       <section><h2>الأسابيع</h2>${table(['الأسبوع', 'المتوقعة', 'المستلمة', 'الناقصة', 'الحالة'], report.weeks.map(week => row(week.state === 'archived'
         ? [showWeek(week.start), week.expected, week.received, week.missing, 'مؤرشف']
         : [showWeek(week.start), '–', '–', '–', week.state === 'open' ? 'أسبوع غير مؤرشف' : STATES.later])), 'numbers')}</section>
-      <section><h2>الأشخاص</h2>${table(['الاسم', 'الفريق', 'المتوقعة', 'المستلمة', 'الالتزام', 'المهام', 'الوثائق'], report.people.map(person =>
-        row([person.name, person.team, person.expected, person.received, percent(person.received, person.expected), person.tasks, person.documents])), 'numbers wide')}</section>
-      ${report.categories.length ? `<section><h2>الوثائق حسب التصنيف</h2>${table(['التصنيف', 'العدد'], report.categories.map(item => row([item.name, item.count])), 'numbers')}</section>` : ''}`;
+      <section><h2>الأشخاص</h2>${table(['الاسم', 'الفريق', 'المتوقعة', 'المستلمة', 'الالتزام', 'الملفات'], report.people.map(person =>
+        row([person.name, person.team, person.expected, person.received, percent(person.received, person.expected), person.files])), 'numbers wide')}</section>
+      ${report.categories.length ? `<section><h2>حسب التصنيف</h2>${table(['التصنيف', 'العدد'], report.categories.map(item => row([item.name, item.count])), 'numbers')}</section>` : ''}`;
   }
   const { archive } = report;
   return `<section><h2>ملخص الفرق</h2>${teamTable(report)}</section>

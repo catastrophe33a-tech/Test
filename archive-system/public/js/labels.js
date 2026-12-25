@@ -19,7 +19,7 @@ export const ROLES = {
 
 export const REPORTS = { daily: 'التقرير اليومي', weekly: 'التقرير الأسبوعي', monthly: 'التقرير الشهري' };
 
-export const CATEGORIES = ['كتاب وارد', 'كتاب صادر', 'محضر', 'عقد', 'فاتورة', 'صور', 'أخرى'];
+export const CATEGORIES = ['تقرير يومي', 'كتاب وارد', 'كتاب صادر', 'محضر', 'عقد', 'فاتورة', 'صور', 'أخرى'];
 
 export const percent = (part, whole) => whole ? `${Math.round(part / whole * 100)}%` : '–';
 

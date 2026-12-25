@@ -53,6 +53,8 @@ async function start(kept) {
     if (!state) return fill();
     env.DB.replace(state.bytes);
     version = state.version;
+    // Before the fourth migration the sample was tasks and documents. A fresh sample shows the daily reports.
+    if (state.done < 4) return fill();
     if (state.done < migrations.length) { migrate(env.DB, migrations, state.done); await save(); }
   }
 

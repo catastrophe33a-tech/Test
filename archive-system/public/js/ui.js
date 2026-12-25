@@ -125,9 +125,12 @@ export const Attachment = ({ file }) => html`
 
 /** What one person registered on one day. */
 export const EntryContent = ({ entry }) => {
+  const reports = entry.items.filter(item => item.kind === 'report');
   const tasks = entry.items.filter(item => item.kind === 'task');
   const documents = entry.items.filter(item => item.kind === 'document');
   return html`<div class="content">
+    ${reports.map(item => html`<h4 key=${`h${item.id}`}>التقرير</h4><p key=${item.id} class="report-text">${item.detail}</p>
+      ${item.files.length > 0 && html`<div class="files" key=${`f${item.id}`}>${item.files.map(file => html`<${Attachment} key=${file.id} file=${file} />`)}</div>`}`)}
     ${tasks.length > 0 && html`<h4>المهام المنجزة</h4><ul class="tasks">${tasks.map(item => html`<li key=${item.id}>${item.title}${item.detail && html`<p>${item.detail}</p>`}</li>`)}</ul>`}
     ${documents.length > 0 && html`<h4>الوثائق</h4><ul class="documents">${documents.map(item => html`<li key=${item.id}>
       <strong>${item.title}</strong>

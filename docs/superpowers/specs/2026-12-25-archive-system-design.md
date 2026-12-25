@@ -30,7 +30,7 @@ Anti-goals: a hidden change to approved content; a role check that exists only o
 
 - The week runs Saturday to Thursday. Friday cannot be registered. A week belongs to the month its Thursday falls in.
 - Each team has expected days (a subset of the six). A registrar is expected from their start day to their end day.
-- One entry per person per day. It holds tasks (title, detail), documents (title, reference number, category, attached files) and notes. An entry needs at least one task or document to be submitted.
+- One entry per person per day: a daily report, one written text (up to 8,000 characters) with attached files. The owner confirmed this on 25 Dec 2026 («تقرير وملف»). Entries written before that hold tasks (title, detail), documents (title, reference number, category, attached files) and notes, and still read, count and can be corrected. An entry needs its report text, or for older entries a task or document, to be submitted.
 - Today and earlier days of open weeks can be registered. Later days cannot.
 - Status: `draft` → `pending` → `approved`, or `returned` with a note. Submitting again after a return can carry a reply. Saving a pending entry without submitting makes it a draft again.
 - Received = pending or approved. Missing = an expected day, up to today, with nothing, a draft, or a returned entry.
@@ -49,7 +49,7 @@ Anti-goals: a hidden change to approved content; a role check that exists only o
 |---|---|---|
 | Daily | per team: expected, received, missing, awaiting approval, and each entry | manager, archivist, founder |
 | Weekly | the same for six days as a grid, missing days with reasons, sign-off, files | manager, archivist, founder |
-| Monthly | archived weeks only, rate per team and per person, documents by category. A week not archived is listed as «أسبوع غير مؤرشف» and not counted | founder, manager |
+| Monthly | archived weeks only, rate per team and per person, attached files per person, and documents by category for older entries. A week not archived is listed as «أسبوع غير مؤرشف» and not counted | founder, manager |
 
 Managers can comment on a report. The founder and the archivist see the comments.
 

@@ -78,8 +78,8 @@ test('Excel holds the same numbers, and markup or formulas stay text', async () 
   const [summary, entries, missing] = readWorkbook(response.data);
   const total = summary.rows.find(row => row[0] === 'المجموع');
   assert.deepEqual(total.slice(1, 4), [18, 12, 6]);
-  const risky = entries.rows.find(row => String(row[4]).includes('=1+1'));
-  assert.ok(risky[4].includes('<b>غامق</b>'));
+  const risky = entries.rows.flat().find(cell => String(cell).includes('=1+1'));
+  assert.ok(risky.includes('<b>غامق</b>'));
   assert.equal(entries.types.flat().includes('f'), false);
   assert.equal(missing.rows.filter(row => row.includes('علي حسن')).length, 5);
 });

@@ -184,15 +184,15 @@ function Monthly({ report }) {
   const archived = report.weeks.filter(week => week.state === 'archived').length;
   return html`
     ${report.openWeeks > 0 && html`<${Note} tone="warn" icon="warning-circle"><p>أسبوع أو أكثر من هذا الشهر غير مؤرشف، فأرقامه ليست هنا بعد.</p><//>`}
-    ${archived > 0 ? html`<${Headline} totals=${report.totals}>من الأسابيع المؤرشفة فقط | ${counted(report.totals.tasks, 'task')} | ${counted(report.totals.documents, 'document')}<//>`
+    ${archived > 0 ? html`<${Headline} totals=${report.totals}>من الأسابيع المؤرشفة فقط | ${counted(report.totals.files, 'file')}<//>`
       : html`<${Empty} title="لا أسبوع مؤرشف في هذا الشهر بعد">تظهر الأرقام بعد أن يؤرشف المؤرشف أول أسبوع.<//>`}
     <section class="panel"><h2>الأسابيع</h2><ul class="rows">${report.weeks.map(week => html`<li key=${week.start}>
       ${week.state === 'later' ? html`<span class="muted">${showWeek(week.start)}</span>` : html`<a href=${`#weekly-${week.start}`}>${showWeek(week.start)}</a>`}
       <small>${week.state === 'archived' ? `${week.received} من ${week.expected}` : week.state === 'open' ? 'غير مؤرشف' : STATES.later}</small></li>`)}</ul></section>
     <${Teams} teams=${report.teams} />
-    ${report.people.length > 0 && html`<section class="panel"><h2>الأشخاص</h2><div class="scroll"><table class="numbers"><thead><tr><th scope="col">الاسم</th><th scope="col">وصل</th><th scope="col">ناقص</th><th scope="col">مهام</th><th scope="col">وثائق</th></tr></thead>
-      <tbody>${report.people.map(person => html`<tr key=${person.userId}><th scope="row">${person.name}<small>${person.team}</small></th><td>${person.received}/${person.expected}</td><td>${person.missing}</td><td>${person.tasks}</td><td>${person.documents}</td></tr>`)}</tbody></table></div></section>`}
-    ${report.categories.length > 0 && html`<section class="panel"><h2>الوثائق حسب التصنيف</h2><ul class="rows">${report.categories.map(row => html`<li key=${row.name}><span>${row.name}</span><strong>${row.count}</strong></li>`)}</ul></section>`}`;
+    ${report.people.length > 0 && html`<section class="panel"><h2>الأشخاص</h2><div class="scroll"><table class="numbers"><thead><tr><th scope="col">الاسم</th><th scope="col">وصل</th><th scope="col">ناقص</th><th scope="col">ملفات</th></tr></thead>
+      <tbody>${report.people.map(person => html`<tr key=${person.userId}><th scope="row">${person.name}<small>${person.team}</small></th><td>${person.received}/${person.expected}</td><td>${person.missing}</td><td>${person.files}</td></tr>`)}</tbody></table></div></section>`}
+    ${report.categories.length > 0 && html`<section class="panel"><h2>حسب التصنيف</h2><ul class="rows">${report.categories.map(row => html`<li key=${row.name}><span>${row.name}</span><strong>${row.count}</strong></li>`)}</ul></section>`}`;
 }
 
 export function Weeks({ me }) {

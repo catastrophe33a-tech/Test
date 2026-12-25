@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 const ZONE = 'Asia/Baghdad';
 const TEAMS = [['الفريق الميداني', '0,1,2,3,4,5'], ['الفريق الإعلامي', '0,1,2,3,4,5'], ['الفريق التقني', '0,1,2,3,4']];
 export const ACCOUNTS = [
-  { username: 'registrar', name: 'سارة', role: 'registrar', team: 1, title: 'صاحب مهمة تسجيل', about: 'يسجّل مهام يومه ووثائقه ويرسلها' },
+  { username: 'registrar', name: 'سارة', role: 'registrar', team: 1, title: 'صاحب مهمة تسجيل', about: 'يكتب تقرير يومه ويرفق ملفاته' },
   { username: 'manager', name: 'أبو كرم', role: 'manager', title: 'المدير', about: 'يعتمد أو يعيد، ويرى التقارير الثلاثة' },
   { username: 'archivist', name: 'هدى', role: 'archivist', title: 'المؤرشف', about: 'يتابع النواقص ويقفل الأسبوع' },
   { username: 'founder', name: 'أم ليث', role: 'founder', title: 'المؤسس', about: 'يقرأ التقارير والأرشيف' },
@@ -89,14 +89,16 @@ export async function seedSample(env, now, secrets, progress = () => {}) {
       if (last && person.username === 'registrar') continue; // left for whoever tries the registrar's account
       const list = WORK[person.team];
       const from = roll(list.length);
-      const items = Array.from({ length: 1 + roll(3) }, (_, i) => ({ id: crypto.randomUUID(), kind: 'task', title: list[(from + i) % list.length][0], detail: list[(from + i) % list.length][1] }));
+      const lines = Array.from({ length: 1 + roll(3) }, (_, i) => list[(from + i) % list.length]).map(([title, detail]) => `- ${title}${detail ? `: ${detail}` : ''}`);
       if (roll(3) === 0) {
-        const [title, category] = PAPERS[roll(PAPERS.length)];
-        items.push({ id: crypto.randomUUID(), kind: 'document', title, ref: `${paper++}/${day.slice(0, 4)}`, category, detail: '' });
+        const [title] = PAPERS[roll(PAPERS.length)];
+        lines.push(`- ${title} رقم ${paper++}/${day.slice(0, 4)}`);
       }
+      if (roll(9) === 0) lines.push('', 'أحتاج موافقة على شراء المواد الناقصة.');
+      const items = [{ id: crypto.randomUUID(), kind: 'report', title: '', detail: lines.join('\n') }];
       at(day, 15 + turn * 0.7 + roll(30) / 60);
       const draft = last && roll(6) === 0;
-      const { entry } = await as(person.username, 'PUT', `/api/my/entries/${day}`, { rev: 0, notes: roll(9) === 0 ? 'أحتاج موافقة على شراء المواد الناقصة.' : '', reply: '', items, submit: !draft });
+      const { entry } = await as(person.username, 'PUT', `/api/my/entries/${day}`, { rev: 0, notes: '', reply: '', items, submit: !draft });
       if (!draft && !last) sent.push([person, entry]);
     }
     at(day, 21);

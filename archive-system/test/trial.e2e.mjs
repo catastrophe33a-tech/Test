@@ -61,9 +61,7 @@ try {
   await show(page, frame, 'login');
 
   await enter(frame, 'صاحب مهمة تسجيل');
-  await frame.getByLabel('ماذا أنجزت؟').fill('تجربة من المتصفح');
-  await frame.getByRole('button', { name: 'وثيقة', exact: true }).click();
-  await frame.getByLabel('عنوان الوثيقة').fill('صورة الموقع');
+  await frame.getByLabel('نص التقرير').fill('تجربة من المتصفح');
   const picture = await page.screenshot({ clip: { x: 0, y: 0, width: 60, height: 60 } });
   await frame.locator('input[type=file]').setInputFiles({ name: 'الموقع.png', mimeType: 'image/png', buffer: picture });
   await frame.getByRole('button', { name: /^الموقع.png/ }).click();
@@ -115,8 +113,8 @@ try {
   await other.frame.getByRole('button', { name: 'نعم، أعدها' }).click();
   await other.frame.locator('.accounts').waitFor();
   await enter(other.frame, 'صاحب مهمة تسجيل');
-  await other.frame.getByLabel('ماذا أنجزت؟').waitFor();
-  assert.equal(await other.frame.getByLabel('ماذا أنجزت؟').inputValue(), '', 'the sample is as it was');
+  await other.frame.getByLabel('نص التقرير').waitFor();
+  assert.equal(await other.frame.getByLabel('نص التقرير').inputValue(), '', 'the sample is as it was');
 
   // Without storage and without downloads it still works, and says what does not.
   const bare = await open('host-closed', { width: 1280, height: 800, downloads: false });

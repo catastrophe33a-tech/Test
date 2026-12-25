@@ -37,8 +37,8 @@ async function upload(ctx) {
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw bad('بصمة الملف ناقصة. حدّث الصفحة وحاول من جديد.');
   if (Number(request.headers.get('content-length')) > MAX_SIZE) throw tooLarge();
   const entry = await openEntry(ctx, 'e.day = ?', [day]);
-  const item = entry.items.find(candidate => candidate.id === ctx.query.get('item') && candidate.kind === 'document');
-  if (!item) throw missing('احفظ الوثيقة أولاً ثم أرفق الملف.');
+  const item = entry.items.find(candidate => candidate.id === ctx.query.get('item') && candidate.kind !== 'task');
+  if (!item) throw missing('احفظ التقرير أولاً ثم أرفق الملف.');
   if (entry.items.flatMap(({ files }) => files).length >= MAX_FILES) throw bad(`الحد الأعلى ${MAX_FILES} ملفاً في اليوم الواحد.`);
 
   // The file goes straight to storage under a name nobody is given, so the server never holds all of it.

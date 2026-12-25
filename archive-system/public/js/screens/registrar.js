@@ -14,7 +14,7 @@ addEventListener('beforeunload', event => { if (unsent.size) event.preventDefaul
 
 const toForm = entry => ({
   rev: entry?.rev ?? 0, notes: entry?.notes ?? '', reply: entry?.reply ?? '',
-  items: entry?.items.length ? entry.items : [newItem('task')]
+  items: entry?.items.length ? entry.items : [newItem('report')]
 });
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -32,10 +32,10 @@ function DayEditor({ me, day, entry, saved, reload }) {
   const save = useAction(async submit => {
     const next = await send(submit);
     accept(next);
-    say(submit ? 'وصل التسجيل إلى المدير.' : 'حُفظت المسودة.');
+    say(submit ? 'وصل التقرير إلى المدير.' : 'حُفظت المسودة.');
   });
   const attach = useAction(async (item, file) => {
-    if (!item.title.trim()) throw new Error('اكتب عنوان الوثيقة أولاً ثم أرفق الملف.');
+    if (item.kind === 'report' ? !item.detail.trim() : !item.title.trim()) throw new Error(item.kind === 'report' ? 'اكتب التقرير أولاً ثم أرفق الملف.' : 'اكتب عنوان الوثيقة أولاً ثم أرفق الملف.');
     if (file.size > MAX_FILE) throw new Error('حجم الملف أكبر من 10 MB.');
     // A file hangs on a saved document, so what is typed is saved first.
     if (unsent.has(key) || !entry) accept(await send(false));
@@ -60,7 +60,7 @@ function DayEditor({ me, day, entry, saved, reload }) {
   return html`<form onSubmit=${event => event.preventDefault()}>
     <fieldset disabled=${busy}>
       <${ItemsEditor} items=${form.items} change=${items => keep({ ...form, items })} attach=${act(attach)} removeFile=${act(removeFile)} />
-      <${Field} label="ملاحظات اليوم (اختياري)"><textarea rows="3" maxlength="4000" value=${form.notes} onInput=${event => keep({ ...form, notes: event.target.value })}></textarea><//>
+      ${!form.items.some(item => item.kind === 'report') && html`<${Field} label="ملاحظات اليوم (اختياري)"><textarea rows="3" maxlength="4000" value=${form.notes} onInput=${event => keep({ ...form, notes: event.target.value })}></textarea><//>`}
       ${entry?.status === 'returned' && html`<${Field} label="ردك على ملاحظة المدير (اختياري)"><textarea rows="2" maxlength="1000" value=${form.reply} onInput=${event => keep({ ...form, reply: event.target.value })}></textarea><//>`}
     </fieldset>
     <div class="bar">
@@ -87,7 +87,7 @@ export function DayScreen({ me, day: asked, week }) {
   const start = weekStart(asked ?? week ?? me.today);
   const { data, error, reload, change } = useLoad(`/api/my/week?week=${start}`);
   const [turn, setTurn] = useState(0);
-  if (!data) return html`<${Title}>تسجيل اليوم<//>${error ? html`<${Problem} error=${error} retry=${reload} />` : html`<${Loading} />`}`;
+  if (!data) return html`<${Title}>تقرير اليوم<//>${error ? html`<${Problem} error=${error} retry=${reload} />` : html`<${Loading} />`}`;
 
   const stateOf = ({ day, expected, entry }) => entry?.status ?? (day > me.today ? 'later' : expected ? 'none' : 'off');
   const firstMissing = data.days.find(cell => cell.open && ['none', 'draft', 'returned'].includes(stateOf(cell)))?.day;

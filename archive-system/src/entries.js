@@ -5,6 +5,8 @@ import { normalize } from './search.js';
 import { storeReport } from './reports.js';
 
 const MAX_ITEMS = 40;
+export const REPORT_TITLE = 'التقرير اليومي';
+const REPORT_CATEGORY = 'تقرير يومي';
 
 // Entries with their items and files. `where` is written in this code only, values go through `binds`.
 export async function loadEntries(db, where, binds) {
@@ -45,8 +47,12 @@ function checkItems(items) {
   const seen = new Set();
   return items.map(item => {
     if (!item || typeof item !== 'object' || !/^[A-Za-z0-9-]{8,40}$/.test(item.id) || seen.has(item.id)) throw bad('أحد البنود غير صحيح. حدّث الصفحة وحاول من جديد.');
-    if (item.kind !== 'task' && item.kind !== 'document') throw bad('نوع البند غير معروف.');
+    if (!['report', 'task', 'document'].includes(item.kind)) throw bad('نوع البند غير معروف.');
     seen.add(item.id);
+    if (item.kind === 'report') {
+      if (items.filter(other => other?.kind === 'report').length > 1) throw bad('اليوم له تقرير واحد.');
+      return { id: item.id, kind: 'report', title: REPORT_TITLE, detail: text(item.detail, 'نص التقرير', { min: 1, max: 8000, lines: true }), ref: '', category: REPORT_CATEGORY };
+    }
     const isDocument = item.kind === 'document';
     return {
       id: item.id, kind: item.kind,
@@ -115,7 +121,7 @@ async function saveMine(ctx) {
   const notes = text(body.notes, 'الملاحظات', { max: 4000, lines: true });
   const reply = text(body.reply, 'الرد', { max: 1000, lines: true });
   const submit = body.submit === true;
-  if (submit && !items.length) throw bad('أضف مهمة أو وثيقة واحدة على الأقل قبل الإرسال.', 'empty');
+  if (submit && !items.length) throw bad('اكتب تقرير اليوم قبل الإرسال.', 'empty');
 
   const week = weekStart(day);
   const current = await ownEntry(ctx, day);

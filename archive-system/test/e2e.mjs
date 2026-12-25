@@ -68,28 +68,24 @@ async function flows(size) {
   // The registrar writes, loses the connection, attaches a file and sends.
   const sara = await as('registrar');
   await sara.getByText('لم يسجّل').first().waitFor();
-  await sara.getByLabel('ماذا أنجزت؟').fill('متابعة أعمال الصب');
+  await sara.getByLabel('نص التقرير').fill('متابعة أعمال الصب');
   await sara.route('**/api/my/entries/**', route => route.abort());
   await sara.getByRole('button', { name: 'حفظ مسودة' }).click();
   await sara.getByText('تعذّر الاتصال').waitFor();
-  assert.equal(await sara.getByLabel('ماذا أنجزت؟').inputValue(), 'متابعة أعمال الصب', 'typed text survives a failed save');
+  assert.equal(await sara.getByLabel('نص التقرير').inputValue(), 'متابعة أعمال الصب', 'typed text survives a failed save');
   await open(sara, 'news');
   await heading(sara, 'الإشعارات');
   await show(sara, 'registrar-news');
   await open(sara, `day-${workday}`);
-  assert.equal(await sara.getByLabel('ماذا أنجزت؟').inputValue(), 'متابعة أعمال الصب', 'and a look at another screen');
+  assert.equal(await sara.getByLabel('نص التقرير').inputValue(), 'متابعة أعمال الصب', 'and a look at another screen');
   await sara.unroute('**/api/my/entries/**');
-  await sara.getByRole('button', { name: 'وثيقة', exact: true }).click();
   const file = { name: 'محضر الموقع.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample') };
   await sara.locator('input[type=file]').setInputFiles(file);
-  await sara.getByText('اكتب عنوان الوثيقة أولاً').waitFor();
-  await sara.getByLabel('عنوان الوثيقة').fill('محضر الموقع');
-  await sara.getByLabel('رقم الوثيقة').fill('٧٧/2026');
   await sara.locator('input[type=file]').setInputFiles(file);
   await sara.getByRole('link', { name: /محضر الموقع.pdf/ }).waitFor();
   await show(sara, 'registrar-day');
   await sara.getByRole('button', { name: 'إرسال للاعتماد' }).click();
-  await sara.getByText('وصل التسجيل إلى المدير.').waitFor();
+  await sara.getByText('وصل التقرير إلى المدير.').waitFor();
   await sara.getByRole('button', { name: 'فتحه للتعديل' }).waitFor();
   await show(sara, 'registrar-sent');
   await open(sara, 'users');
@@ -107,7 +103,7 @@ async function flows(size) {
 
   await sara.reload();
   await sara.getByText('أضف اسم الموقع.').waitFor();
-  await sara.getByLabel('ماذا أنجزت؟').fill('متابعة أعمال الصب في الموقع الشمالي');
+  await sara.getByLabel('نص التقرير').fill('متابعة أعمال الصب في الموقع الشمالي');
   await sara.getByLabel(/ردك على ملاحظة المدير/).fill('أضفته.');
   await show(sara, 'registrar-returned');
   await sara.getByRole('button', { name: 'إرسال للاعتماد' }).click();
@@ -173,12 +169,12 @@ async function flows(size) {
 
   // The manager corrects an entry of the locked week, and the week gets a second set of files.
   await open(manager, 'archive');
-  await manager.getByLabel(/ابحث بكلمة/).fill('77/2026');
+  await manager.getByLabel(/ابحث بكلمة/).fill('أعمال الصب');
   await manager.waitForFunction(() => document.querySelectorAll('article.panel').length === 1);
   await manager.getByRole('link', { name: 'سارة' }).click();
   await manager.getByRole('button', { name: 'تصحيح هذا التسجيل' }).click();
-  await manager.getByLabel('سبب التصحيح').fill('خطأ في رقم الوثيقة');
-  await manager.getByLabel('رقم الوثيقة').fill('78/2026');
+  await manager.getByLabel('سبب التصحيح').fill('نقص في نص التقرير');
+  await manager.getByLabel('نص التقرير').fill('متابعة أعمال الصب والتسليح');
   await manager.getByRole('button', { name: 'حفظ التصحيح' }).click();
   await manager.getByText('النسخ السابقة').waitFor();
   await show(manager, 'manager-corrected');
