@@ -56,6 +56,10 @@ async function start(kept) {
     // Before the fourth migration the sample was tasks and documents. A fresh sample shows the daily reports.
     if (state.done < 4) return fill();
     if (state.done < migrations.length) { migrate(env.DB, migrations, state.done); await save(); }
+    // The sample technical manager was named ياسر until the owner named him أمير. What was typed stays.
+    const before = env.DB.total();
+    await env.DB.prepare("UPDATE users SET name = 'أمير' WHERE username = 'tech' AND name = 'ياسر'").run();
+    if (env.DB.total() !== before) await save();
   }
 
   // One request at a time, on the newest data. Another tab of this page may have changed it.

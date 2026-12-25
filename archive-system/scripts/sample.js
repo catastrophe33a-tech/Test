@@ -10,7 +10,7 @@ export const ACCOUNTS = [
   { username: 'manager', name: 'أبو كرم', role: 'manager', title: 'المدير', about: 'يعتمد أو يعيد، ويرى التقارير الثلاثة' },
   { username: 'archivist', name: 'هدى', role: 'archivist', title: 'المؤرشف', about: 'يتابع النواقص ويقفل الأسبوع' },
   { username: 'founder', name: 'أم ليث', role: 'founder', title: 'المؤسس', about: 'يقرأ التقارير والأرشيف' },
-  { username: 'tech', name: 'ياسر', role: 'tech', title: 'المدير التقني', about: 'الحسابات والفرق والسجل والنسخ' }
+  { username: 'tech', name: 'أمير', role: 'tech', title: 'المدير التقني', about: 'الحسابات والفرق والسجل والنسخ' }
 ];
 const OTHERS = [['ali', 'علي', 1], ['noor', 'نور', 1], ['zainab', 'زينب', 2], ['mustafa', 'مصطفى', 2], ['hasan', 'حسن', 3], ['maryam', 'مريم', 3]]
   .map(([username, name, team]) => ({ username, name, role: 'registrar', team }));
