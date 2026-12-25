@@ -7,6 +7,3 @@ export function normalize(value) {
     .replace(/[۰-۹]/g, digit => digit.charCodeAt(0) - 0x6f0)
     .replace(/\s+/g, ' ').trim();
 }
-
-// For LIKE ... ESCAPE '\'
-export const likePattern = words => `%${words.replace(/[\\%_]/g, '\\$&')}%`;

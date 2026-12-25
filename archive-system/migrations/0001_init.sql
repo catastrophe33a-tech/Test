@@ -106,6 +106,7 @@ CREATE TABLE entry_versions (
   changed_at INTEGER NOT NULL,
   UNIQUE (entry_id, version)
 );
+CREATE INDEX entry_versions_time ON entry_versions (changed_at);
 
 -- A row here means the week is archived and locked.
 CREATE TABLE weeks (

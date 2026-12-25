@@ -1,5 +1,5 @@
 import { HttpError, bad, conflict, id, json, missing } from './http.js';
-import { isDay } from './dates.js';
+import { isDay } from '../public/js/dates.js';
 import { dropFile, loadEntries, purge } from './entries.js';
 
 const MAX_SIZE = 10 * 1024 * 1024;

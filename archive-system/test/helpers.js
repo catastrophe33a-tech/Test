@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createTestHarness } from 'wrangler';
 import { stretch } from '../public/js/password.js';
 import { hashSecret } from '../src/auth.js';
@@ -86,4 +90,27 @@ export async function startServer() {
   }
 
   return { server, worker, env, db: env.DB, call, client, signIn, at, state, visitor: client(), close: () => server.close() };
+}
+
+let itemCount = 0;
+export const item = (title, more = {}) => ({ id: `made-${String(++itemCount).padStart(6, '0')}`, kind: 'task', title, ...more });
+
+// Writes a day for a registrar and takes it as far as `until`: draft, pending, returned or approved.
+export async function register(registrar, manager, day, until = 'approved', items = [item(`عمل يوم ${day}`)], notes = '') {
+  const saved = await registrar.put(`/api/my/entries/${day}`, { rev: 0, items, notes, submit: until !== 'draft' });
+  if (saved.status !== 200) throw new Error(`register ${day}: ${JSON.stringify(saved.data)}`);
+  const { id, rev } = saved.data.entry;
+  if (until === 'returned') await manager.post(`/api/entries/${id}/return`, { rev, note: 'يحتاج تفاصيل' });
+  if (until === 'approved') await manager.post(`/api/entries/${id}/approve`, { rev });
+  return saved.data.entry;
+}
+
+// Reads the file with openpyxl, a separate program, so the writer is not judged by itself.
+export function readWorkbook(bytes) {
+  const path = join(mkdtempSync(join(tmpdir(), 'xlsx-')), 'a.xlsx');
+  writeFileSync(path, bytes);
+  const code = `import openpyxl,json,sys
+wb=openpyxl.load_workbook(sys.argv[1])
+print(json.dumps([{"name":w.title,"rtl":bool(w.sheet_view.rightToLeft),"rows":[[c.value for c in r] for r in w.iter_rows()],"types":[[c.data_type for c in r] for r in w.iter_rows()],"formats":[[c.number_format for c in r] for r in w.iter_rows()]} for w in wb]))`;
+  return JSON.parse(execFileSync('python3', ['-I', '-c', code, path], { encoding: 'utf8' }));
 }

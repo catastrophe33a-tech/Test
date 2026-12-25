@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, isDay, isFriday, isMonth, localNow, monthOf, weekDays, weeksOf, weekStart } from '../src/dates.js';
+import { addDays, isDay, isFriday, isMonth, localNow, monthOf, weekDays, weeksOf, weekStart } from '../public/js/dates.js';
 
 test('the week starts on Saturday and ends on Thursday', () => {
   assert.equal(weekStart('2026-11-26'), '2026-11-21');

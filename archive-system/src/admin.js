@@ -1,6 +1,6 @@
 import { cleanUsername } from '../public/js/password.js';
 import { bad, conflict, id, json, missing, readJson, text } from './http.js';
-import { isDay, isZone } from './dates.js';
+import { isDay, isZone } from '../public/js/dates.js';
 import { hashSecret } from './auth.js';
 import { logStatement } from './audit.js';
 

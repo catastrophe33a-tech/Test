@@ -55,3 +55,13 @@ export function isZone(zone) {
 }
 
 export const showDay = day => day.split('-').reverse().join('/');
+
+const clocks = new Map();
+export function showTime(ms, zone) {
+  if (!clocks.has(zone)) clocks.set(zone, new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+  return clocks.get(zone).format(ms).replace(',', '');
+}
+
+const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+export const showMonth = month => `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
+export const showWeek = week => `${showDay(week)} – ${showDay(addDays(week, 5))}`;

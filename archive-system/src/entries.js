@@ -1,7 +1,8 @@
 import { bad, conflict, id, json, missing, readJson, text } from './http.js';
-import { dayIndex, isDay, isFriday, showDay, weekDays, weekStart } from './dates.js';
+import { dayIndex, isDay, isFriday, showDay, weekDays, weekStart } from '../public/js/dates.js';
 import { logStatement, notifyStatement } from './audit.js';
 import { normalize } from './search.js';
+import { storeReport } from './reports.js';
 
 const MAX_ITEMS = 40;
 
@@ -244,6 +245,14 @@ async function correct(ctx) {
     notifyStatement(ctx, entry.userId, `صحّح المدير تسجيل ${showDay(entry.day)}. السبب: ${reason}`, `day-${entry.day}`, guard)
   ]);
   if (!written.meta.changes) throw CHANGED();
+  // The correction is saved by now. If making the new files fails, the hourly run makes them.
+  if (await isArchived(db, entry.week)) {
+    try {
+      await storeReport(ctx, 'weekly', entry.week, `تصحيح ${target(entry)}: ${reason}`);
+    } catch (error) {
+      console.error(error);
+    }
+  }
   return json({ ok: true, version });
 }
 
