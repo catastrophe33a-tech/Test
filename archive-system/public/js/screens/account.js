@@ -1,0 +1,75 @@
+import { html, useState } from '../../vendor/preact-htm.js';
+import { post } from '../api.js';
+import { ROLES } from '../labels.js';
+import { MIN_LENGTH, stretch } from '../password.js';
+import { platform } from '../platform.js';
+import { Button, Confirm, Field, Note, Problem, Title, useAction } from '../ui.js';
+
+const Password = ({ label, hint, value, onInput, autocomplete, shown }) => html`
+  <${Field} label=${label} hint=${hint}><input type=${shown ? 'text' : 'password'} dir="ltr" required autocomplete=${autocomplete} value=${value} onInput=${event => onInput(event.target.value)} /><//>`;
+
+const Show = ({ shown, set }) => html`<label class="check"><input type="checkbox" checked=${shown} onChange=${event => set(event.target.checked)} /><span>إظهار ما أكتبه</span></label>`;
+
+export function Login({ done }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [shown, setShown] = useState(false);
+  const signIn = useAction(async secret => {
+    await post('/api/login', secret ?? { username, secret: await stretch(username, password) });
+    await done();
+  });
+  return html`<main class="login">
+    <h1>نظام الأرشفة</h1>
+    ${platform.accounts && html`<section class="panel"><h2>جرّب بأي حساب</h2>
+      <p class="muted">نسخة تجريبية ببيانات من عندي، وكل ما تغيّره يبقى في هذا الجهاز فقط.</p>
+      <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>
+        <strong>${account.title}</strong><small>${account.about}</small></button>`)}</div>
+      <${Problem} error=${signIn.error} /></section>`}
+    ${!platform.accounts && html`<form class="panel" onSubmit=${event => { event.preventDefault(); signIn.run(); }}>
+      <${Field} label="اسم المستخدم"><input dir="ltr" required autocomplete="username" autocapitalize="none" spellcheck="false" value=${username} onInput=${event => setUsername(event.target.value)} /><//>
+      <${Password} label="كلمة المرور" autocomplete="current-password" value=${password} onInput=${setPassword} shown=${shown} />
+      <${Show} shown=${shown} set=${setShown} />
+      <${Problem} error=${signIn.error} />
+      <${Button} type="submit" busy=${signIn.busy}>دخول<//>
+      <p class="muted">نسيت كلمة المرور؟ يعطيك المدير التقني واحدة مؤقتة.</p>
+    </form>`}
+  </main>`;
+}
+
+export function PasswordForm({ me, done }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [again, setAgain] = useState('');
+  const [shown, setShown] = useState(false);
+  const save = useAction(async () => {
+    if (next.length < MIN_LENGTH) throw new Error(`كلمة المرور الجديدة ${MIN_LENGTH} أحرف على الأقل.`);
+    if (next !== again) throw new Error('الكلمتان الجديدتان غير متطابقتين.');
+    const { username } = me.user;
+    await post('/api/password', { current: await stretch(username, current), next: await stretch(username, next) });
+    setCurrent(''); setNext(''); setAgain('');
+    await done();
+  });
+  return html`<form class="panel" onSubmit=${event => { event.preventDefault(); save.run(); }}>
+    <h2>تغيير كلمة المرور</h2>
+    <input class="hidden" type="text" autocomplete="username" value=${me.user.username} readonly tabindex="-1" aria-hidden="true" />
+    <${Password} label=${me.user.mustChange ? 'كلمة المرور المؤقتة' : 'كلمة المرور الحالية'} autocomplete="current-password" value=${current} onInput=${setCurrent} shown=${shown} />
+    <${Password} label="كلمة المرور الجديدة" hint=${`${MIN_LENGTH} أحرف على الأقل. جملة قصيرة تتذكرها أفضل من كلمة معقدة.`} autocomplete="new-password" value=${next} onInput=${setNext} shown=${shown} />
+    <${Password} label="أعد كتابة الجديدة" autocomplete="new-password" value=${again} onInput=${setAgain} shown=${shown} />
+    <${Show} shown=${shown} set=${setShown} />
+    <${Problem} error=${save.error} />
+    <${Button} type="submit" busy=${save.busy}>حفظ كلمة المرور<//>
+  </form>`;
+}
+
+export const FirstPassword = ({ me, done, signOut }) => html`<main class="login">
+  <h1>أهلاً ${me.user.name}</h1>
+  <${Note}><p>كلمة المرور التي دخلت بها مؤقتة. اختر كلمة خاصة بك لتبدأ العمل.</p><//>
+  <${PasswordForm} me=${me} done=${done} />
+  <${Button} kind="quiet" onClick=${signOut}>خروج<//></main>`;
+
+export const Account = ({ me, done, signOut }) => html`
+  <${Title} sub=${[ROLES[me.user.role], me.user.team].filter(Boolean).join(' | ')}>${me.user.name}<//>
+  <${PasswordForm} me=${me} done=${done} />
+  ${platform.reset && html`<section class="panel"><h2>النسخة التجريبية</h2><p class="muted">يمسح ما غيّرته ويعيد البيانات التجريبية كما كانت.</p>
+    <${Confirm} label="إعادة البيانات التجريبية" question="سيُمسح كل ما أضفته أو غيّرته في هذه النسخة." yes="نعم، أعدها" run=${platform.reset} /></section>`}
+  <${Button} kind="quiet" onClick=${signOut}>تسجيل الخروج<//>`;
