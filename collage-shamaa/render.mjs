@@ -1,0 +1,12 @@
+// node render.mjs stills OUT_DIR t1 t2 ...   |   node render.mjs video MIX.mp3 OUT.mp4
+import { createServer } from 'node:http'; import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import { createRequire } from 'node:module'; import { execSync, execFileSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/x.js')('playwright'), dir = new URL('./', import.meta.url).pathname, [mode, a, ...rest] = process.argv.slice(2);
+const T = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
+const srv = createServer((q, r) => { try { const p = decodeURI(q.url.split('?')[0]); if (p.includes('..')) throw 0; const b = readFileSync(dir + p); r.writeHead(200, { 'content-type': T[p.split('.').pop()] || 'text/plain' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch(), open = async () => { const p = await b.newPage(); p.on('pageerror', (e) => console.error('PAGE', e.stack)); await p.goto(`http://127.0.0.1:${srv.address().port}/film.html`); await p.waitForFunction(() => window.ready, null, { timeout: 30000 }); return p; };
+const shot = async (p, t, f, q = .96) => writeFileSync(f, Buffer.from((await p.evaluate(([t, q]) => { film.draw(t); return document.getElementById('c').toDataURL('image/jpeg', q); }, [t, q])).split(',')[1], 'base64'));
+if (mode === 'stills') { mkdirSync(a, { recursive: true }); const p = await open(); for (const t of rest) await shot(p, +t, `${a}/${(+t).toFixed(2).padStart(5, '0')}.jpg`, .9); }
+else { const tmp = rest[0] + '.frames'; mkdirSync(tmp, { recursive: true }); const ps = await Promise.all([open(), open(), open(), open()]), n = Math.round(await ps[0].evaluate(() => film.DUR) * 30); let i = 0;
+  await Promise.all(ps.map(async (p) => { while (i < n) { const k = i++; await shot(p, k / 30, `${tmp}/${String(k).padStart(5, '0')}.jpg`); } }));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${tmp}/%05d.jpg`, '-i', a, '-map', '0:v', '-map', '1:a', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', rest[0]], { stdio: 'inherit' }); rmSync(tmp, { recursive: true }); console.log(n, 'frames'); }
+await b.close(); srv.close();
