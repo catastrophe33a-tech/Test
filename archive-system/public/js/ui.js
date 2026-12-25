@@ -5,7 +5,9 @@ import { ICONS } from './icons.js';
 import { STATES, percent } from './labels.js';
 import { platform } from './platform.js';
 
-export const Icon = ({ name, size = 20 }) => html`<svg class="icon" width=${size} height=${size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d=${ICONS[name]} /></svg>`;
+// The shapes are fixed strings from icons.js, never text from the server, so setting them as markup is safe.
+export const Icon = ({ name, size = 20, bold }) => html`<svg class="icon" width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width=${bold ? 2.4 : 1.9} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: ICONS[name] ?? '' }}></svg>`;
 
 /** Reads a path and reads it again when the path changes. An answer to an older path is dropped. */
 export function useLoad(path) {
@@ -82,9 +84,9 @@ export const Empty = ({ title, children }) => html`<div class="empty"><strong>${
 
 export const Loading = () => html`<div class="skeleton" role="status" aria-label="جارٍ التحميل"><i></i><i></i><i></i></div>`;
 
-const STATE_ICONS = { approved: 'check', pending: 'dots-three', returned: 'x', draft: 'x', none: 'x', off: 'minus' };
-export const StateMark = ({ state }) => html`<span class="mark ${state}">${STATE_ICONS[state] && html`<${Icon} name=${STATE_ICONS[state]} size=${15} />`}</span>`;
-export const Pill = ({ state, children }) => html`<span class="pill ${state}">${STATE_ICONS[state] && html`<${Icon} name=${STATE_ICONS[state]} size=${13} />`}${children ?? STATES[state]}</span>`;
+const STATE_ICONS = { approved: 'check', pending: 'clock', returned: 'x', draft: 'x', none: 'x', off: 'minus' };
+export const StateMark = ({ state }) => html`<span class="mark ${state}">${STATE_ICONS[state] && html`<${Icon} name=${STATE_ICONS[state]} size=${15} bold />`}</span>`;
+export const Pill = ({ state, children }) => html`<span class="pill ${state}">${STATE_ICONS[state] && html`<${Icon} name=${STATE_ICONS[state]} size=${13} bold />`}${children ?? STATES[state]}</span>`;
 
 export function Title({ children, side, sub }) {
   const heading = useRef();

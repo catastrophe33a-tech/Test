@@ -136,8 +136,8 @@ details[open] > :not(summary) { margin-block: 10px 14px; }
 /* States: a sign, a shape and a word, so colour is never the only difference */
 .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; color: var(--muted); }
 .mark.approved { background: var(--good); color: var(--on-good); }
-.mark.pending { border-color: var(--wait); color: var(--wait-text); }
-.mark:is(.none, .draft, .returned) { border-color: var(--bad); border-style: dashed; color: var(--bad-text); }
+.mark.pending { background: color-mix(in srgb, var(--wait) 16%, #fff); color: var(--wait-text); }
+.mark:is(.none, .draft, .returned) { background: color-mix(in srgb, var(--bad) 12%, #fff); color: var(--bad-text); }
 .mark.off { background: var(--soft); }
 .pill { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--soft); color: var(--label); white-space: nowrap; }
 .pill.approved { background: color-mix(in srgb, var(--good) 16%, var(--panel)); color: var(--good-text); }
@@ -263,7 +263,7 @@ details article h3 a { padding: 10px 0; }
 /* The trial's list of accounts is cards on the page itself, not cards inside a card. */
 .login > section.panel { background: none; box-shadow: none; padding: 0; }
 .accounts button { display: grid; grid-template-columns: 44px 1fr; align-items: center; column-gap: 14px; text-align: start; padding: 12px 14px; border: 1px solid transparent; box-shadow: var(--ring); border-radius: var(--radius); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; transition: background-color .15s, transform .1s; }
-.accounts button > .icon { grid-row: span 2; box-sizing: content-box; padding: 10px; border-radius: 50%; background: var(--tint); color: var(--on-tint); }
+.accounts button > .icon { grid-row: span 2; box-sizing: content-box; padding: 10px; border-radius: 14px; background: var(--tint); color: var(--on-tint); }
 .accounts button small { grid-column: 2; }
 .accounts button:active { background: var(--soft); transform: scale(.99); }
 @media (hover: hover) { .accounts button:hover { border-color: var(--strong); } }
