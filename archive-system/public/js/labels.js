@@ -29,7 +29,8 @@ export const ACTIONS = {
   user_created: 'حساب جديد', user_changed: 'تعديل حساب', team_created: 'فريق جديد', team_changed: 'تعديل فريق', settings_changed: 'تعديل الإعدادات',
   entry_sent: 'إرسال تسجيل', entry_approved: 'اعتماد تسجيل', entry_returned: 'إعادة تسجيل', entry_corrected: 'تصحيح تسجيل معتمد',
   report_stored: 'حفظ تقرير', report_comment: 'تعليق على تقرير', reminder_sent: 'إرسال تذكير', week_archived: 'أرشفة أسبوع',
-  backup_made: 'نسخة احتياطية', backup_checked: 'فحص نسخة احتياطية'
+  backup_made: 'نسخة احتياطية', backup_checked: 'فحص نسخة احتياطية', backup_downloaded: 'تنزيل نسخة احتياطية', backup_restored: 'استرجاع نسخة احتياطية',
+  address_blocked: 'إيقاف الدخول من جهاز أو شبكة 15 دقيقة', password_wrong: 'كلمة مرور خاطئة من داخل النظام'
 };
 
 // 1 يوم واحد, 2 يومان, 3 to 10 أيام, 11 and more يوماً.

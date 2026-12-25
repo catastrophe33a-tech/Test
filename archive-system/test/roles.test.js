@@ -53,6 +53,9 @@ GET    /api/admin/audit                       t
 GET    /api/admin/backups                     t
 POST   /api/admin/backups                     t
 POST   /api/admin/backups/:id/verify          t
+GET    /api/admin/backups/:id/file            t
+GET    /api/admin/restore                     t
+POST   /api/admin/restore                     t
 `.trim().split('\n').map(line => line.trim().split(/\s+/));
 
 const WHO = { r: 'sara', m: 'manager', a: 'archivist', f: 'founder', t: 'tech' };
@@ -88,7 +91,7 @@ test('each role reaches exactly what the design gives it', async () => {
       checks++;
     }
   }
-  assert.equal(checks, 47 * 5);
+  assert.equal(checks, 50 * 5);
 });
 
 test('what the technical manager can read holds no entry content', async () => {

@@ -42,7 +42,7 @@ function screenOf(me, hash) {
   }
   const views = {
     review: () => html`<${Review} />`, weeks: () => html`<${Weeks} me=${me} />`, archive: () => html`<${Archive} />`, news: ({ reload }) => html`<${News} me=${me} seen=${reload} />`,
-    users: () => html`<${Users} me=${me} />`, teams: () => html`<${Teams} />`, log: () => html`<${Log} me=${me} />`, backups: () => html`<${Backups} me=${me} />`,
+    users: () => html`<${Users} me=${me} />`, teams: () => html`<${Teams} />`, log: () => html`<${Log} me=${me} />`, backups: ({ signOut }) => html`<${Backups} me=${me} signOut=${signOut} />`,
     setup: ({ reload }) => html`<${Settings} changed=${reload} />`
   };
   const tab = nav.includes(name) ? name : name ? null : nav[0];

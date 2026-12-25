@@ -1,9 +1,9 @@
 import { html, useEffect, useState } from '../../vendor/preact-htm.js';
 import { get, patch, post, put } from '../api.js';
-import { DAY_NAMES, showDay, showTime } from '../dates.js';
+import { DAY_NAMES, localNow, showDay, showTime } from '../dates.js';
 import { ACTIONS, ROLES, counted } from '../labels.js';
 import { cleanUsername, stretch, temporaryPassword } from '../password.js';
-import { Button, Confirm, Empty, Field, Icon, Loading, Note, Problem, Title, say, useAction, useLoad } from '../ui.js';
+import { Button, Confirm, Empty, Field, FileLink, Icon, Loading, Note, Problem, Title, say, useAction, useLoad } from '../ui.js';
 
 /** Shown once. The server never receives the password itself, so it cannot be shown again. */
 function Temporary({ given, close }) {
@@ -144,12 +144,42 @@ function Backup({ me, backup, reload }) {
   });
   return html`<li class="record"><div><strong>${showTime(backup.at, me.zone)}</strong><small>${backup.rows} صفاً | ${Math.max(1, Math.round(backup.size / 1024))} KB</small>
       ${backup.checkedAt && html`<small class=${backup.ok ? 'good' : 'error'}>${backup.ok ? 'سليمة' : backup.problem}، فُحصت ${showTime(backup.checkedAt, me.zone)}</small>`}<${Problem} error=${check.error} /></div>
-    <${Button} kind="quiet" busy=${check.busy} onClick=${check.run}>فحص<//></li>`;
+    <div class="actions"><${Button} kind="quiet" busy=${check.busy} onClick=${check.run}>فحص<//>
+    <${FileLink} class="button quiet" url=${`/api/admin/backups/${backup.id}/file`} name=${`نسخة احتياطية ${localNow(backup.at, me.zone).day}.json.gz`} type="file"><${Icon} name="download-simple" />تنزيل<//></div></li>`;
 }
 
 const LATE = 8 * 86400e3; // one is due every Friday
 
-export function Backups({ me }) {
+/** Fills a new, empty database from a backup in storage. The server refuses it anywhere else. */
+function Restore({ me, signOut }) {
+  const { data, error, reload } = useLoad('/api/admin/restore');
+  const [file, setFile] = useState('');
+  const [password, setPassword] = useState('');
+  const restore = useAction(async file => {
+    if (!file) throw new Error('اختر النسخة التي تريد استرجاعها.');
+    if (!password) throw new Error('اكتب كلمة مرورك للتأكيد.');
+    await post('/api/admin/restore', { file, secret: await stretch(me.user.username, password) });
+    setPassword('');
+    say('استُرجعت النسخة. ادخل الآن بحسابك الذي في النسخة.');
+    await signOut();
+  });
+  const chosen = file || data?.files[0]?.file || '';
+  return html`<details class="panel"><summary>استرجاع نسخة</summary><div class="stack">
+    <${Problem} error=${error} retry=${reload} />${!data && !error && html`<${Loading} />`}
+    ${data && !data.isNew && html`<p class="muted">الاسترجاع يملأ قاعدة بيانات جديدة فارغة فقط، فلا يمسح أي تسجيل أو أسبوع مؤرشف. هذه القاعدة فيها بيانات، فلا حاجة له الآن.</p>
+      <p class="muted">إذا ضاعت البيانات: أنشئ قاعدة بيانات جديدة، ثم الحساب الأول، ثم ادخل به وارجع إلى هنا.</p>`}
+    ${data?.isNew && !data.files.length && html`<${Empty} title="لا ملفات نسخ في التخزين">لا يوجد ما يُسترجع.<//>`}
+    ${data?.isNew && data.files.length > 0 && html`<form class="stack" onSubmit=${event => { event.preventDefault(); }}>
+      <${Note} tone="warn" icon="warning-circle"><p>يحلّ محتوى النسخة محل هذه القاعدة الجديدة، ويُحذف حسابك المؤقت هذا. بعدها تدخل بحسابك القديم الذي في النسخة.</p><//>
+      <${Field} label="النسخة"><select dir="ltr" value=${chosen} onChange=${event => setFile(event.target.value)}>
+        ${data.files.map(stored => html`<option key=${stored.file} value=${stored.file}>${stored.file.slice(0, 10)} | ${Math.max(1, Math.round(stored.size / 1024))} KB</option>`)}</select><//>
+      <${Field} label="كلمة مرورك" hint="للتأكيد أنك أنت."><input type="password" dir="ltr" autocomplete="current-password" value=${password} onInput=${event => setPassword(event.target.value)} /><//>
+      <${Problem} error=${restore.error} />
+      <${Confirm} label="استرجاع النسخة" question=${`تُسترجع نسخة ${chosen.slice(0, 10)} ويخرج الجميع من النظام.`} yes="نعم، استرجعها" busy=${restore.busy} run=${() => restore.run(chosen)} />
+    </form>`}</div></details>`;
+}
+
+export function Backups({ me, signOut }) {
   const { data, error, reload } = useLoad('/api/admin/backups');
   const make = useAction(async () => {
     await post('/api/admin/backups');
@@ -160,7 +190,8 @@ export function Backups({ me }) {
     <${Problem} error=${error} retry=${reload} />${!data && !error && html`<${Loading} />`}
     ${data && html`<${Problem} error=${make.error} /><${Button} icon="database" busy=${make.busy} onClick=${make.run}>نسخة جديدة الآن<//>
       ${data.backups[0]?.at < Date.now() - LATE && html`<${Note} tone="warn" icon="warning-circle"><p>آخر نسخة مضى عليها أكثر من أسبوع. النسخة التلقائية لم تُصنع، فاصنع واحدة الآن.</p><//>`}
-      ${data.backups.length ? html`<ul class="records">${data.backups.map(backup => html`<${Backup} key=${backup.id} me=${me} backup=${backup} reload=${reload} />`)}</ul>` : html`<${Empty} title="لا نسخ بعد">اصنع الأولى الآن، أو انتظر الجمعة.<//>`}`}`;
+      ${data.backups.length ? html`<ul class="records">${data.backups.map(backup => html`<${Backup} key=${backup.id} me=${me} backup=${backup} reload=${reload} />`)}</ul>` : html`<${Empty} title="لا نسخ بعد">اصنع الأولى الآن، أو انتظر الجمعة.<//>`}
+      <${Restore} me=${me} signOut=${signOut} />`}`;
 }
 
 const zones = () => { const all = Intl.supportedValuesOf?.('timeZone') ?? []; return all.includes('Asia/Baghdad') ? all : ['Asia/Baghdad', ...all]; };

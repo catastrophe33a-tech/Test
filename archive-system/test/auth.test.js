@@ -60,6 +60,56 @@ test('five failures lock the username for 15 minutes, known or not', async () =>
   assert.equal((await login('noor')).status, 200);
 });
 
+test('a lock tells the technical managers once', async () => {
+  const { results } = await s.db.prepare("SELECT user_id, body, link FROM notifications WHERE body LIKE '%noor%'").all();
+  assert.deepEqual(results, [{ user_id: 7, body: 'أُوقف الدخول باسم noor لمدة 15 دقيقة بعد 5 محاولات خاطئة.', link: 'log' }]);
+  assert.equal((await s.db.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'locked' AND target = 'noor'").first()).n, 1);
+});
+
+test('one place trying many usernames is stopped for 15 minutes, and other places are not', async () => {
+  const from = address => async (username, password = 'خطأ خطأ خطأ') => s.call('POST', '/api/login',
+    { username, secret: await secretFor(username, password) }, { headers: { 'cf-connecting-ip': address } });
+  const guesser = from('203.0.113.9');
+  const office = from('198.51.100.4');
+  for (let i = 0; i < 29; i++) assert.equal((await guesser(`guess${i}`)).status, 401, `try ${i + 1}`);
+  const last = await guesser('guess29');
+  assert.equal(last.status, 401, 'the thirtieth is still counted as wrong');
+  const stopped = await guesser('sara', PASSWORD);
+  assert.deepEqual([stopped.status, stopped.data.code], [429, 'blocked'], 'even the right password waits');
+  assert.match(stopped.data.error, /15 دقيقة/);
+  assert.equal((await office('sara', PASSWORD)).status, 200);
+  const { results } = await s.db.prepare('SELECT address FROM login_addresses').all();
+  assert.ok(results.every(row => /^[0-9a-f]{64}$/.test(row.address)), 'addresses are kept only as a hash');
+  assert.equal((await s.db.prepare("SELECT COUNT(*) AS n FROM notifications WHERE body LIKE '%جهاز أو شبكة%'").first()).n, 1);
+  s.at(THURSDAY + 10 * 60e3);
+  assert.match((await guesser('sara', PASSWORD)).data.error, /انتظر 5 دقيقة/);
+  s.at(THURSDAY + 15 * 60e3 + 1);
+  assert.equal((await guesser('sara', PASSWORD)).status, 200);
+});
+
+test('failures spread out over time do not stop a place', async () => {
+  const office = async (username, password = 'خطأ خطأ خطأ') => s.call('POST', '/api/login',
+    { username, secret: await secretFor(username, password) }, { headers: { 'cf-connecting-ip': '192.0.2.1' } });
+  for (let i = 0; i < 40; i++) {
+    s.at(THURSDAY + i * 60e3);
+    assert.equal((await office(`typo${i}`)).status, 401, `minute ${i}`);
+  }
+});
+
+test('wrong current passwords inside the system count too', async () => {
+  const ali = await s.signIn('ali');
+  for (let i = 0; i < 4; i++) {
+    const wrong = await ali.post('/api/password', { current: await secretFor('ali', 'خطأ خطأ'), next: await secretFor('ali', 'كلمة أخرى طويلة') });
+    assert.deepEqual([wrong.status, wrong.data.code], [400, 'wrong_password']);
+  }
+  const fifth = await ali.post('/api/password', { current: await secretFor('ali', 'خطأ خطأ'), next: await secretFor('ali', 'كلمة أخرى طويلة') });
+  assert.deepEqual([fifth.status, fifth.data.code], [401, 'signed_out']);
+  assert.equal((await ali.get('/api/me')).status, 401);
+  assert.equal((await login('ali')).status, 429);
+  s.at(THURSDAY + 15 * 60e3 + 1);
+  assert.equal((await login('ali')).status, 200);
+});
+
 test('a session ends after 12 hours without use and lasts while used', async () => {
   const sara = await s.signIn('sara');
   s.at(THURSDAY + 8 * 3600e3);

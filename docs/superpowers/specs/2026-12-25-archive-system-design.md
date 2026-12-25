@@ -61,7 +61,8 @@ The archive search covers approved entries by title, reference number, person, t
 - **Passwords.** Measured here: 100,000 rounds of PBKDF2 take about 15 ms, over the free plan's 10 ms. So the browser does the heavy part: 600,000 rounds of PBKDF2-SHA256, salted with the username. The server runs 20,000 more with a random salt and stores only that. The password itself never reaches the server. Consequence: length rules (10 characters or more) are checked in the browser only.
 - The temporary password is made in the technical manager's browser and shown once. The first login forces a change.
 - The session is a random token in a `__Host-` cookie: HttpOnly, Secure, SameSite=Strict. The server stores only its hash. It ends after 12 hours without use, on logout, on a password change, and when an account is disabled.
-- Five wrong passwords lock that username for 15 minutes. Unknown usernames behave the same.
+- Five wrong passwords lock that username for 15 minutes. Unknown usernames behave the same. Wrong current passwords typed inside the system count too, and the fifth ends that account's sessions.
+- Thirty wrong sign-ins from one address within 15 minutes, under any usernames, stop that address for 15 minutes. The address is kept only as a SHA-256. Each lock and stop sends a notification to the technical managers.
 - Every route lists the roles it allows, and the server checks them on every request. Writes from another site are refused.
 - Attachments: PDF, PNG or JPG up to 10 MB. The first bytes are checked, not only the name. The browser sends the SHA-256 and storage verifies it. Files are served with `nosniff` and a sandbox policy.
 - The audit log records logins, failures, submissions, reviews, corrections, archiving, account changes, settings and backups.
@@ -70,7 +71,7 @@ The archive search covers approved entries by title, reference number, person, t
 
 One hourly run reads the time zone from settings (default Asia/Baghdad) and does what is due, each job once (a job that was cut off is tried again after three hours): yesterday's daily report stored after midnight, a note to registrars with missing days on Thursday at 18:00, a backup on Friday, and the monthly report stored on the first day of the next month. Reminders are notices inside the system.
 
-A backup is a compressed copy of every table except sessions and login attempts, stored in R2. Checking it reads it back, compares its SHA-256, and compares the row count of each table. A test restores a backup into an empty database and compares the contents.
+A backup is a compressed copy of every table except sessions and login attempts, stored in R2. Checking it reads it back, compares its SHA-256, and compares the row count of each table. A test restores a backup into an empty database and compares the contents. The technical manager can download each backup, and can restore one from storage into a new database only: one that holds no teams, entries, archived weeks or stored reports, and no account but their own. The restore asks for their password, keeps the audit log's rows and adds the copy's after them, puts the copy back on the list of backups, and signs everyone out.
 
 ## Interface
 

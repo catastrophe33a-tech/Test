@@ -82,7 +82,7 @@ test('a restored backup equals the original, table by table', async () => {
   }
   assert.ok(compared > 40, `${compared} rows compared`);
   const { results } = await s.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf%' AND name NOT LIKE 'd1_%'").all();
-  assert.deepEqual(results.map(row => row.name).filter(name => !TABLES.includes(name)).sort(), ['login_attempts', 'sessions'], 'no table is forgotten');
+  assert.deepEqual(results.map(row => row.name).filter(name => !TABLES.includes(name)).sort(), ['login_addresses', 'login_attempts', 'sessions'], 'no table is forgotten');
 });
 
 test('the check passes for a sound backup and fails for a changed one', async () => {

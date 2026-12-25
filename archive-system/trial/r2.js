@@ -15,6 +15,15 @@ export function createR2(store) {
       const body = range ? bytes.slice(range.offset, range.offset + range.length) : bytes;
       return { key, size: bytes.length, body, arrayBuffer: async () => body.slice().buffer };
     },
+    // R2 lists 1,000 at a time. The trial never holds that many backups, so one page is the whole list.
+    async list({ prefix = '' } = {}) {
+      const objects = [];
+      for (const key of await store.keys()) {
+        if (typeof key !== 'string' || !key.startsWith(prefix)) continue;
+        objects.push({ key, size: (await store.get(key)).length, uploaded: null });
+      }
+      return { objects, truncated: false };
+    },
     async delete(keys) {
       for (const key of [].concat(keys)) await store.delete(key);
     }

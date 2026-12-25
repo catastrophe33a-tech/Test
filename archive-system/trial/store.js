@@ -17,10 +17,11 @@ export async function openStore(name) {
       get: key => ask(table('readonly').get(key)),
       set: (key, value) => ask(table('readwrite').put(value, key)),
       delete: key => ask(table('readwrite').delete(key)),
+      keys: () => ask(table('readonly').getAllKeys()),
       clear: () => ask(table('readwrite').clear())
     };
   } catch {
     const kept = new Map();
-    return { lasting: false, get: async key => kept.get(key), set: async (key, value) => { kept.set(key, value); }, delete: async key => { kept.delete(key); }, clear: async () => kept.clear() };
+    return { lasting: false, get: async key => kept.get(key), set: async (key, value) => { kept.set(key, value); }, delete: async key => { kept.delete(key); }, keys: async () => [...kept.keys()], clear: async () => kept.clear() };
   }
 }

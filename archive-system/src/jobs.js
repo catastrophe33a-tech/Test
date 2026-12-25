@@ -39,6 +39,7 @@ export async function runJobs(env, now) {
   await once(`clean:${today}`, () => db.batch([
     db.prepare('DELETE FROM sessions WHERE seen_at <= ?').bind(now - IDLE_MS),
     db.prepare('DELETE FROM login_attempts WHERE updated_at < ?').bind(now - DAY),
+    db.prepare('DELETE FROM login_addresses WHERE updated_at < ?').bind(now - DAY),
     db.prepare('DELETE FROM notifications WHERE read_at < ?').bind(now - 90 * DAY),
     db.prepare("DELETE FROM job_runs WHERE at < ? AND key NOT LIKE 'monthly:%'").bind(now - 60 * DAY)
   ]));

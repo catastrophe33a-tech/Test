@@ -6,6 +6,10 @@ import { logStatement } from './audit.js';
 const SERVER_ROUNDS = 20000;
 const MAX_FAILURES = 5;
 const LOCK_MS = 15 * 60e3;
+// From one place: enough for an office behind one address to mistype now and then, too few to guess usernames.
+const ADDRESS_MAX = 30;
+const ADDRESS_WINDOW = 15 * 60e3;
+const BLOCK_MS = 15 * 60e3;
 export const IDLE_MS = 12 * 3600e3;
 const TOUCH_MS = 5 * 60e3;
 
@@ -66,34 +70,79 @@ async function openSession(ctx, userId) {
   };
 }
 
-const locked = until => new HttpError(429, 'locked', 'محاولات كثيرة غير صحيحة. انتظر 15 دقيقة ثم حاول من جديد.', { until });
+const minutesLeft = (until, now) => Math.max(1, Math.ceil((until - now) / 60e3));
+const locked = (until, now) => new HttpError(429, 'locked', `محاولات كثيرة غير صحيحة. انتظر ${minutesLeft(until, now)} دقيقة ثم حاول من جديد.`, { until });
+const blocked = (until, now) => new HttpError(429, 'blocked', `محاولات دخول كثيرة غير صحيحة من هذا الجهاز أو الشبكة. انتظر ${minutesLeft(until, now)} دقيقة ثم حاول من جديد.`, { until });
+
+// Where a request comes from, as Cloudflare reports it, kept only as a SHA-256. Empty where nobody reports it, as on the trial page.
+const addressOf = async request => {
+  const raw = request.headers.get('cf-connecting-ip');
+  return raw ? hashToken(`address:${raw}`) : '';
+};
+
+const visitor = ctx => ({ ...ctx, user: { name: 'زائر', role: 'visitor' } });
+
+// A note to every active technical manager, written only if the lock was set by this very request.
+const tellTech = (ctx, body, guard) => ctx.db.prepare(`INSERT INTO notifications (user_id, body, link, created_at)
+  SELECT id, ?, 'log', ? FROM users WHERE role = 'tech' AND active = 1 AND ${guard.sql}`).bind(body, ctx.now, ...guard.binds);
+
+/** One more failure for a username. The count starts again after a lock has run out. Returns the statements. */
+function countFailure(ctx, username) {
+  const { db, now } = ctx;
+  const justLocked = { sql: 'EXISTS (SELECT 1 FROM login_attempts WHERE username = ? AND locked_until = ?)', binds: [username, now + LOCK_MS] };
+  return [
+    db.prepare(`INSERT INTO login_attempts (username, failed, locked_until, updated_at) VALUES (?1, 1, 0, ?2)
+      ON CONFLICT (username) DO UPDATE SET
+        locked_until = CASE WHEN failed + 1 >= ${MAX_FAILURES} THEN ?2 + ${LOCK_MS} ELSE 0 END,
+        failed = CASE WHEN failed + 1 >= ${MAX_FAILURES} THEN 0 ELSE failed + 1 END,
+        updated_at = ?2
+      RETURNING locked_until`).bind(username, now),
+    logStatement(visitor(ctx), 'locked', username, '', justLocked),
+    tellTech(ctx, `أُوقف الدخول باسم ${username} لمدة 15 دقيقة بعد ${MAX_FAILURES} محاولات خاطئة.`, justLocked)
+  ];
+}
+
+/** One more failure from an address. More than ADDRESS_MAX in ADDRESS_WINDOW blocks it for BLOCK_MS. */
+function countAddress(ctx, address) {
+  const { db, now } = ctx;
+  const justBlocked = { sql: 'EXISTS (SELECT 1 FROM login_addresses WHERE address = ? AND blocked_until = ?)', binds: [address, now + BLOCK_MS] };
+  return [
+    db.prepare(`INSERT INTO login_addresses (address, failed, since, blocked_until, updated_at) VALUES (?1, 1, ?2, 0, ?2)
+      ON CONFLICT (address) DO UPDATE SET
+        failed = CASE WHEN since <= ?2 - ${ADDRESS_WINDOW} OR blocked_until > 0 THEN 1 ELSE failed + 1 END,
+        since = CASE WHEN since <= ?2 - ${ADDRESS_WINDOW} OR blocked_until > 0 THEN ?2 ELSE since END,
+        blocked_until = CASE WHEN since > ?2 - ${ADDRESS_WINDOW} AND blocked_until = 0 AND failed + 1 >= ${ADDRESS_MAX} THEN ?2 + ${BLOCK_MS} ELSE 0 END,
+        updated_at = ?2`).bind(address, now),
+    logStatement(visitor(ctx), 'address_blocked', '', `${ADDRESS_MAX} محاولة خاطئة خلال 15 دقيقة`, justBlocked),
+    tellTech(ctx, `أُوقف الدخول من جهاز أو شبكة واحدة لمدة 15 دقيقة بعد ${ADDRESS_MAX} محاولة خاطئة بأسماء مختلفة. راجع سجل العمليات.`, justBlocked)
+  ];
+}
 
 async function login(ctx) {
   const body = await readJson(ctx.request);
   if (typeof body.username !== 'string' || !isSecret(body.secret)) throw bad('اكتب اسم المستخدم وكلمة المرور.');
   const username = cleanUsername(body.username).slice(0, 64);
   const { db, now } = ctx;
+  const address = await addressOf(ctx.request);
 
-  const [attempts, found] = await db.batch([
+  const [attempts, place, found] = await db.batch([
     db.prepare('SELECT locked_until FROM login_attempts WHERE username = ?').bind(username),
+    db.prepare('SELECT blocked_until FROM login_addresses WHERE address = ?').bind(address),
     db.prepare('SELECT * FROM users WHERE username = ? AND active = 1').bind(username)
   ]);
+  // Checked before the slow hash, so a blocked place costs the server almost nothing.
+  const placeUntil = place.results[0]?.blocked_until ?? 0;
+  if (placeUntil > now) throw blocked(placeUntil, now);
   const until = attempts.results[0]?.locked_until ?? 0;
-  if (until > now) throw locked(until);
+  if (until > now) throw locked(until, now);
 
   const user = found.results[0];
   if (!await matches(body.secret, user ?? NOBODY) || !user) {
-    const [counted] = await db.batch([
-      // The count starts again after a lock has run out.
-      db.prepare(`INSERT INTO login_attempts (username, failed, locked_until, updated_at) VALUES (?1, 1, 0, ?2)
-        ON CONFLICT (username) DO UPDATE SET
-          locked_until = CASE WHEN failed + 1 >= ${MAX_FAILURES} THEN ?2 + ${LOCK_MS} ELSE 0 END,
-          failed = CASE WHEN failed + 1 >= ${MAX_FAILURES} THEN 0 ELSE failed + 1 END,
-          updated_at = ?2
-        RETURNING locked_until`).bind(username, now),
-      logStatement({ ...ctx, user: { name: 'زائر', role: 'visitor' } }, 'login_failed', username)
+    await db.batch([
+      ...countFailure(ctx, username),
+      ...(address ? countAddress(ctx, address) : []),
+      logStatement(visitor(ctx), 'login_failed', username)
     ]);
-    if (counted.results[0].locked_until) await logStatement({ ...ctx, user: { name: 'زائر', role: 'visitor' } }, 'locked', username).run();
     throw new HttpError(401, 'wrong_login', 'اسم المستخدم أو كلمة المرور غير صحيحة.');
   }
 
@@ -114,17 +163,32 @@ async function logout(ctx) {
   return json({ ok: true }, { headers: ctx.session.headers('') });
 }
 
+/** Checks the signed-in person's own password again. Wrong ones count like failed sign-ins; the fifth ends every session of that account. */
+export async function checkOwnPassword(ctx, secret) {
+  if (!isSecret(secret)) throw bad('كلمة المرور لم تصل بصورة صحيحة. حدّث الصفحة وحاول من جديد.');
+  const { db, now, user } = ctx;
+  const stored = await db.prepare('SELECT hash, salt, rounds FROM users WHERE id = ?').bind(user.id).first();
+  if (await matches(secret, stored)) return;
+  const [counted] = await db.batch([...countFailure(ctx, user.username), logStatement(ctx, 'password_wrong', user.username)]);
+  const until = counted.results[0].locked_until;
+  if (until > now) {
+    await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id).run();
+    throw new HttpError(401, 'signed_out', `كلمة المرور خاطئة ${MAX_FAILURES} مرات، فخرجت من النظام. انتظر ${minutesLeft(until, now)} دقيقة ثم ادخل من جديد.`);
+  }
+  throw bad('كلمة المرور الحالية غير صحيحة.', 'wrong_password');
+}
+
 async function changePassword(ctx) {
   const { current, next } = await readJson(ctx.request);
   if (!isSecret(current) || !isSecret(next)) throw bad('كلمة المرور لم تصل بصورة صحيحة. حدّث الصفحة وحاول من جديد.');
-  const stored = await ctx.db.prepare('SELECT hash, salt, rounds FROM users WHERE id = ?').bind(ctx.user.id).first();
-  if (!await matches(current, stored)) throw bad('كلمة المرور الحالية غير صحيحة.', 'wrong_password');
+  await checkOwnPassword(ctx, current);
   if (current === next) throw bad('اختر كلمة مرور جديدة تختلف عن الحالية.', 'same_password');
   const { hash, salt, rounds } = await hashSecret(next);
   const { token, statement } = await openSession(ctx, ctx.user.id);
   await ctx.db.batch([
     ctx.db.prepare('UPDATE users SET hash = ?, salt = ?, rounds = ?, must_change = 0 WHERE id = ?').bind(hash, salt, rounds, ctx.user.id),
     ctx.db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(ctx.user.id),
+    ctx.db.prepare('DELETE FROM login_attempts WHERE username = ?').bind(ctx.user.username),
     statement,
     logStatement(ctx, 'password_changed', ctx.user.username)
   ]);
