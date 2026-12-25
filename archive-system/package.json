@@ -1,0 +1,18 @@
+{
+  "name": "archive-system",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec test/*.test.js",
+    "dev": "wrangler d1 migrations apply archive --local && wrangler dev",
+    "seed": "node scripts/seed-local.js",
+    "e2e": "node test/e2e.mjs",
+    "trial": "node trial/build.js"
+  },
+  "devDependencies": {
+    "sql.js": "1.17.0",
+    "wrangler": "4.177.0"
+  }
+}

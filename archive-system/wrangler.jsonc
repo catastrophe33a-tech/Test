@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "archive-system",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  // Pages come from public/. Only /api/* reaches the code.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // The database id is filled in when hosting is set up. Local work does not need it.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "archive", "database_id": "local", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "archive-files" }],
+  // One hourly run. It checks the local time from settings and does what is due.
+  "triggers": { "crons": ["0 * * * *"] }
+}
