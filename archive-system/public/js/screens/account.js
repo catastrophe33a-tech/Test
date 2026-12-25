@@ -53,7 +53,7 @@ export function Login({ done }) {
   if (!platform.accounts) return html`<main class="login"><h1>نظام الفريق التنظيمي</h1>${form}</main>`;
   return html`<main class="login">
     <h1>نظام الفريق التنظيمي</h1>
-    <section class="panel"><h2>ادخل بأي حساب</h2>
+    <section class="panel"><h2>${platform.accounts.length === 1 ? 'ادخل بحسابك' : 'ادخل بأي حساب'}</h2>
       <p class="muted">نسخة تجريبية ببيانات غير حقيقية. ما تكتبه فيها يبقى في هذا المتصفح فقط.</p>
       <div class="accounts">${platform.accounts.map(account => html`<button type="button" key=${account.username} disabled=${signIn.busy} onClick=${() => signIn.run(account)}>
         <${Icon} name=${ROLE_ICONS[account.role] ?? 'users-three'} size=${24} /><strong>${account.title}</strong><small>${account.about}</small></button>`)}</div></section>

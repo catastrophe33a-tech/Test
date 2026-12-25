@@ -6,7 +6,16 @@ const PROBLEMS = {
   too_large: 'الملف أكبر مما يقبله هذا الجهاز.'
 };
 
+// Outside Claude (the offline copy opened in a browser) the browser's own download does it.
+function download(name, data) {
+  const address = URL.createObjectURL(new Blob([data]));
+  const link = Object.assign(document.createElement('a'), { href: address, download: name });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(address), 60e3);
+}
+
 async function save(name, data) {
+  if (!globalThis.claude) return download(name, data);
   const downloads = await globalThis.claude?.use('downloads').catch(() => null);
   if (!downloads) throw new Error('حفظ الملفات غير متاح هنا. افتح هذه الصفحة في متصفح على اللابتوب.');
   try {
@@ -17,6 +26,8 @@ async function save(name, data) {
 }
 
 const dataUri = async path => {
+  // The offline copy is one file, so its fonts come inside it.
+  if (globalThis.TRIAL_ASSETS?.[path]) return globalThis.TRIAL_ASSETS[path];
   const blob = await (await fetch(new URL(`../public${path}`, import.meta.url))).blob();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test --test-concurrency=2 --test-reporter=spec test/*.test.js",
     "migrate": "wrangler d1 migrations apply archive --local",
@@ -13,7 +15,8 @@
     "e2e": "node test/e2e.mjs",
     "e2e:trial": "npm run trial && node test/trial.e2e.mjs",
     "trial": "node trial/build.js",
-    "measure": "node scripts/measure.js"
+    "measure": "node scripts/measure.js",
+    "offline": "node trial/offline.js"
   },
   "devDependencies": {
     "sql.js": "1.17.0",

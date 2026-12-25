@@ -81,7 +81,9 @@ async function start(kept) {
     return response;
   });
 
-  platform.accounts = await Promise.all(ACCOUNTS.map(async account => ({ ...account, secret: await secretOf(account.username) })));
+  // The offline copy for one person offers only their role's account, named in the page as ONLY_ROLE.
+  const only = globalThis.ONLY_ROLE;
+  platform.accounts = await Promise.all(ACCOUNTS.filter(account => !only || account.role === only).map(async account => ({ ...account, secret: await secretOf(account.username) })));
   platform.reset = async () => {
     await alone(fill);
     tab.write('');

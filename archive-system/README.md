@@ -50,6 +50,7 @@ curl http://localhost:8787/cdn-cgi/handler/scheduled
 | `npm run e2e` | يفتح النظام في متصفح بكل الأدوار، بحجم هاتف وحجم لابتوب (يحتاج Playwright) |
 | `npm run e2e:trial` | يبني صفحة التجربة ويختبرها |
 | `npm run trial` | يبني صفحة التجربة في `dist/trial` |
+| `npm run offline -- tech` | بعد `trial`: نسخة تجريبية بملف HTML واحد تفتح من القرص بلا إنترنت، فيها حساب المدير التقني فقط، في `dist/offline` (بلا `tech` فيها الأدوار الخمسة) |
 | `npm run measure` | يقيس وقت المعالجة لعشرين شخصاً |
 
 ## أين كل شيء
