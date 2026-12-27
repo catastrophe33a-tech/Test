@@ -1,8 +1,33 @@
 # Instructions for this repository
 
+The owner makes Arabic news reels here, and also keeps websites, posters and small apps. Each folder at the root is a project of its own, with its own `package.json` and notes.
+
+| Folder | What it is |
+|---|---|
+| `collage-remotion/` | Paper-collage reels in Remotion. `npm run prep` (photos), `npm run studio` (preview), `npm run reel` (final MP4) |
+| `collage-dhiqar/` | Finished reel in HTML and GSAP, rendered with HyperFrames. `node build.mjs`; sources in `FACTS.md` |
+| `shawasify/` | The public website that Netlify serves |
+| `server.js`, `public/` | Document archive prototype. `npm start`, port 3000 |
+| `smoke-bust/` | 3D portrait page |
+| `fonts/` | The owner's fonts |
+
+Newer reels may sit on branches that are not merged yet. Look with `git branch -r` before saying that something does not exist.
+
+## Working with the owner
+
+- Reply in simple Arabic, in Iraqi dialect when the owner writes it. Keep it short, with the next step first and English button names as they appear on screen.
+- Start a news reel with the `news-reel` skill. Start any other new idea with `idea`. Use `brainstorming` for apps and features, not for videos, images or pages.
+- Use free tools. Before a step that spends credits, say its exact cost and wait for a yes to that step. A yes to the idea or the model is not a yes to spend.
+- Work on a branch. The owner reviews the pull request and merges it.
+- Put a new reel in a new folder. Change finished projects only when asked.
+- This repository is public. Keep the owner's recordings, supplied photos, renders and keys out of git, with a `.gitignore` in each project.
+- Before saying that a video is done, run the `check-video` skill on the final MP4 and look at its contact sheet.
+
+When the owner corrects the same thing twice, offer to add it here as one line.
+
 ## Fonts
 
-The owner supplied the fonts in `fonts/` to be used every time. For any new page, design, image, video or document, use these instead of system fonts or fonts from elsewhere, unless the owner asks for something different.
+For any new page, design, image, video or document, use the fonts in `fonts/` instead of system fonts, unless the owner asks for something different.
 
 | Use | Font | Files |
 |---|---|---|
@@ -13,34 +38,6 @@ The owner supplied the fonts in `fonts/` to be used every time. For any new page
 | Arabic poster titles, restricted (see below) | EYEN Ammon, Bold only | `fonts/restricted/eyen-ammon/` |
 | Decorative Latin titles, restricted (see below) | The "Traced" fonts, one weight each | `fonts/restricted/traced-*/` |
 
-The roles are defaults. A font the owner names for a piece of work wins.
+A font the owner names for a piece of work wins. Read `fonts/README.md` before using any of them: it says which letters each font lacks, how to load them on the web and in video, and how the traced fonts work.
 
-- **Web:** `fonts/fonts.css` declares the three free fonts and `fonts/restricted/restricted.css` the restricted ones. Copy the files a page needs into its own folder, because `fonts/` is not served by the apps here. Keep each font's `OFL.txt` beside it.
-- **Images, video and PDF:** use the `.ttf` files.
-- **Missing letters:** Great Vibes has no Arabic. EYEN Ammon has no English letters and no پ چ ڤ گ ژ ک ی. Cairo and Qatar2022 have no Kurdish ە ێ ۆ ڵ ڕ. Aref Ruqaa has all of these. Always give a fallback, for example `font-family: "EYEN Ammon", "Cairo", sans-serif`.
-- **Existing projects:** don't change the fonts of finished work, `shawasify/` included, unless asked.
-
-### Restricted fonts
-
-None of these came with a licence. Qatar2022 Arabic says "Exclusively designed for FIFA. All rights reserved." EYEN Ammon says "Copyright (c) 2016 eyen design. All rights reserved."
-
-Use them for private drafts. Before putting any of them in anything public or commercial, tell the owner about the rights and get their yes. Otherwise use Cairo or Aref Ruqaa.
-
-### Traced fonts
-
-Drawn from screenshots the owner sent, for large titles only. Pick one when the owner asks for it or for that look. `fonts/restricted/traced-fonts.png` shows them all. The artwork belongs to its designers.
-
-| Font | Look | Has | After |
-|---|---|---|---|
-| Traced Stripes | Black blocks with fine stripes | A–Z, 0–9, `& ? ! ; : . , $ £` | New Alphabet, Rosmarie Tissi, 1972 |
-| Traced Deco | Art Deco, thick and hairline | A–Z | Designer unknown |
-| Traced Kilim | Turkish kilim motifs | A–Z without Q W X, plus Ç Ğ İ Ö Ş Ü | Designer unknown |
-| Traced Ink Tiles | Black organic shapes | A–Z without V | Designer unknown |
-| Traced Ampersands | Six ampersands and a hand | Type `1` to `6`, `&` or `☞` | Ampersand Poster, Sahil Mengji |
-| Traced Overprint | Overlapping red, green and blue shapes (colour font) | A–Z | Designer unknown |
-| Traced Cutout | Orange paper cutouts (colour font) | a–z, `&` | Orange Alphabet Poster, Cyrus Highsmith, 2014 |
-| Traced Cutout Mono | The same letters in one colour | a–z, `&` | As above |
-
-- None has Arabic. Capitals and small letters give the same shapes. Use Cairo as the fallback for everything missing.
-- The two colour fonts keep their own colours and ignore CSS `color`. Browsers show them; some design programs show a plain version.
-- The hairlines in Traced Deco look faint below about 100px, and the stripes in Traced Stripes below about 40px.
+**Restricted fonts** came without a licence. Use them for private drafts. Before one goes into anything public or commercial, tell the owner about the rights and get their yes. Otherwise use Cairo or Aref Ruqaa.

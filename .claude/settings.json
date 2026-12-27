@@ -1,4 +1,47 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(ffprobe *)",
+      "Bash(npm run prep)",
+      "Bash(npm run reel)",
+      "Bash(npm run render)",
+      "Bash(node build.mjs)",
+      "Bash(npx -y hyperframes@0.8.33 lint *)",
+      "Bash(npx -y hyperframes@0.8.33 snapshot *)",
+      "Bash(npx -y hyperframes@0.8.33 render *)"
+    ],
+    "ask": [
+      "mcp__*iggsfield*__*generate*",
+      "mcp__*iggsfield*__*upscale*",
+      "mcp__*iggsfield*__*outpaint*",
+      "mcp__*iggsfield*__*reframe*",
+      "mcp__*iggsfield*__*motion_control*",
+      "mcp__*iggsfield*__*create_voice*",
+      "mcp__*iggsfield*__*voice_change*",
+      "mcp__*iggsfield*__*separate_stems*",
+      "mcp__*iggsfield*__*execute_preset*",
+      "mcp__*iggsfield*__*canvas_run*",
+      "mcp__*iggsfield*__*render_timeline*",
+      "mcp__*iggsfield*__*_train*",
+      "mcp__*iggsfield*__*gpu_rent",
+      "mcp__*iggsfield*__*gpu_job_start*",
+      "mcp__*iggsfield*__*video_analysis_create*",
+      "mcp__*axfusion*__*generate*",
+      "mcp__*axfusion*__*create_music*",
+      "mcp__*axfusion*__*create_sound*",
+      "mcp__*axfusion*__*upscale*",
+      "mcp__*axfusion*__*lip_sync*",
+      "mcp__*axfusion*__*extend_video*",
+      "mcp__*axfusion*__*clone_voice*",
+      "mcp__*axfusion*__*replace_*_voice*",
+      "mcp__*axfusion*__*edit_image*",
+      "mcp__*axfusion*__*run_flow*",
+      "mcp__*axfusion*__*translate*",
+      "mcp__*axfusion*__*erase_captions*",
+      "mcp__*axfusion*__*remove_background*"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +51,28 @@
             "type": "command",
             "shell": "bash",
             "command": "CLAUDE_PLUGIN_ROOT=\"$CLAUDE_PROJECT_DIR/.claude\" sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/superpowers-session-start\""
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && echo \"Work in progress before the summary (git status):\" && git status --short --branch | head -n 40"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/video-checked\"",
+            "timeout": 30
           }
         ]
       }

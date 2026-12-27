@@ -23,6 +23,7 @@ The skills in this repository work best in small groups, where each one hands it
 | **Website with a 3D character** | `find-3d-assets`, else `create-3d-avatar` → `taste-copywriting` → `design-taste-frontend` with `embed-three-ws-avatar` | The rigged GLB address goes in the embed's `body` |
 | **Video of a finished site or app** | `brag` (it chooses `brag-slim` itself) | The project folder or site address |
 | **Ad, motion graphics or film from a brief** | `cinetic-studio`; put `storyscope` first if it has characters and a plot | The settled script |
+| **News reel**: a news story, or the owner's script and recording about one | `news-reel` | Checked facts, script and voice |
 | **Explainer reel or short documentary** | `collage`; put `storyscope` first only for a fictional story | The script, used word for word |
 | **One 5-second collage shot** for a spoken line | `collage-broll-explainers` (paid) | The line |
 | **Story or screenplay** | `storyscope` | |
@@ -37,7 +38,7 @@ If nothing fits, use the closest single skill or no skill, and say so.
 
 `brainstorming` asks for approval of a design before building. It leads the app group. In the other groups, the group's own skills settle the direction.
 
-Finish every group with `verification-before-completion`: open the page, watch the video or load the model before calling it done.
+Finish every group with `verification-before-completion`: open the page or load the model before calling it done. For a video, run `check-video` on the final file and look at its contact sheet.
 
 ## Know before choosing
 

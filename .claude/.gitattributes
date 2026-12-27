@@ -1,5 +1,7 @@
-# The Superpowers scripts fail with Windows line endings, so keep LF everywhere.
+# Shell scripts fail with Windows line endings, so keep LF everywhere.
 hooks/superpowers-session-start text eol=lf
+hooks/video-checked text eol=lf
+skills/check-video/scripts/* text eol=lf
 skills/brainstorming/scripts/* text eol=lf
 skills/executing-plans/scripts/* text eol=lf
 skills/subagent-driven-development/scripts/* text eol=lf
