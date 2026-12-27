@@ -1,0 +1,22 @@
+#!/bin/sh
+# Stop hook: a video rendered in this session has to be checked before the work ends.
+# Looks at the newest untracked .mp4 in a renders/ or out/ folder from the last three hours. If the check-video skill has
+# not left a newer .check.txt beside it, Claude is told once to run the check. Never blocks twice in a row.
+grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && exit 0
+cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
+
+newest=$(find . \( -name node_modules -o -name .git \) -prune -o -type f -name '*.mp4' -mmin -180 \
+  \( -path '*/renders/*' -o -path '*/out/*' \) -print 2>/dev/null | {
+  best=
+  while IFS= read -r f; do
+    git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && continue
+    if [ -z "$best" ] || [ "$f" -nt "$best" ]; then best=$f; fi
+  done
+  printf '%s' "$best"
+})
+[ -n "$newest" ] || exit 0
+report=${newest%.*}.check.txt
+[ -f "$report" ] && ! [ "$newest" -nt "$report" ] && exit 0
+
+echo "The video $newest was rendered but not checked. If it is the finished film, run the check-video skill on it and look at its contact sheet before you say it is done. If it is only a working file, or you stopped to ask the owner something, finish your message without the check and say that the film is not checked yet." >&2
+exit 2
