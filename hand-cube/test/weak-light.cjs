@@ -20,6 +20,6 @@ srv.listen(0, async () => {
   await p.waitForFunction(() => document.body.classList.contains('live'), null, { timeout: 60000 }); await p.click('#speed');
   for (let i = 0; i < 7; i++) { await p.waitForTimeout(3000); console.log((await p.textContent('#rates')).replace(/\n/g, ' | ')); }
   if (out) await p.screenshot({ path: out });
-  console.log('asked of the camera:', await p.evaluate(() => window.asked)); console.log('readers started:', await p.evaluate(() => window.kinds), 'kept', await p.evaluate(() => localStorage.getItem('reader')));
+  console.log('asked of the camera:', await p.evaluate(() => window.asked)); console.log('readers started:', await p.evaluate(() => window.kinds), 'kept', await p.evaluate(() => localStorage.getItem('reader2')));
   await b.close(); srv.close();
 });

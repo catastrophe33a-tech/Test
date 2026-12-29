@@ -53,3 +53,15 @@ test('the other reader is worse: back to the first, and no more tries', async ()
 test('smooth already: nothing is swapped', async () => { const d = drive({ kind: 'GPU', screen: 60, camera: 30, took: 15 }, CPU); await d.go(40); assert.deepEqual(d.asked, []); });
 test('the camera slows down once the reader runs: the other one is tried', async () => { const d = drive({ kind: 'GPU', screen: 58, camera: 14, took: 15, base: 30 }, CPU); await d.go(25); assert.deepEqual(d.asked, ['CPU']); });
 test('a slow camera alone (weak light) is not the reader\'s fault', async () => { const d = drive({ kind: 'GPU', screen: 60, camera: 15, took: 15 }, CPU); await d.go(40); assert.deepEqual(d.asked, []); });
+
+// The WebGPU reader gets its turn only with a hand up, and stays only when it is better.
+async function web(now, next, secs, quick = true) {
+  const asked = []; let kind = now.kind; const pick = Smooth.createPick({ web: true, async swap(k, ms) { asked.push(k); if (ms && !quick) return false; kind = k; } });
+  for (let i = 0; i < secs; i++) await pick.check({ hand: true, ...(kind === now.kind ? now : next) }); return { asked, best: pick.best };
+}
+const NOW = { kind: 'CPU', screen: 60, camera: 30, took: 42 }, WEB = { kind: 'WEB-CPU', screen: 60, camera: 30, took: 12 };
+test('WebGPU quicker: it stays', async () => { const r = await web(NOW, WEB, 40); assert.deepEqual(r.asked, ['WEB-CPU']); assert.equal(r.best, 'WEB-CPU'); });
+test('WebGPU quick but it holds up the screen: back', async () => { const r = await web(NOW, { ...WEB, screen: 20, camera: 12 }, 40); assert.deepEqual(r.asked, ['WEB-CPU', 'CPU']); assert.equal(r.best, 'CPU'); });
+test('WebGPU slower from the start: never used', async () => { const r = await web(NOW, WEB, 40, false); assert.deepEqual(r.asked, ['WEB-CPU']); assert.equal(r.best, 'CPU'); });
+test('WebGPU stops answering: back', async () => { const r = await web(NOW, { ...WEB, took: 0, hand: false }, 60); assert.equal(r.best, 'CPU'); });
+test('no hand: it waits', async () => { const r = await web({ ...NOW, hand: false }, WEB, 40); assert.deepEqual(r.asked, []); });

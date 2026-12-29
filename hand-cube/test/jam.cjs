@@ -14,7 +14,7 @@ srv.listen(0, async () => {
   await p.goto('http://localhost:' + srv.address().port + '/'); await p.click('#go');
   await p.waitForFunction(() => document.body.classList.contains('live'), null, { timeout: 60000 }); await p.click('#speed');
   for (let i = 0; i < 9; i++) { await p.waitForTimeout(3000); console.log((await p.textContent('#rates')).replace(/\n/g, ' | ')); }
-  console.log('readers started:', await p.evaluate(() => window.kinds), 'kept', await p.evaluate(() => localStorage.getItem('reader')));
+  console.log('readers started:', await p.evaluate(() => window.kinds), 'kept', await p.evaluate(() => localStorage.getItem('reader2')));
   await p.reload(); await p.click('#go'); await p.waitForFunction(() => document.body.classList.contains('live'), null, { timeout: 60000 });
   console.log('next visit starts with', await p.evaluate(() => window.kinds)); await b.close(); srv.close();
 });

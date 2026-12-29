@@ -49,9 +49,15 @@
     const [wasm, model] = await Promise.all([read('wasm', step), read('model', step)]);
     return files = { wasm, model };
   }
+  let chipFiles = null; // for the WebGPU reader: 4 MB more, fetched only when it gets its turn
+  async function getChip() {
+    const get = async f => { const r = await fetch('tracker/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r; };
+    return chipFiles = chipFiles || await Promise.all([get('chip-hand.json').then(r => r.json()), get('chip-hand.bin').then(r => r.arrayBuffer()), get('chip-shaders.txt').then(r => r.text())]).then(([graph, w, shaders]) => ({ graph, weights: new Uint8Array(w), shaders }));
+  }
   // The tracker works on a helper thread, so finding the hand never holds up the picture.
   // Both kinds answer the same way: look(small canvas, time) -> hands, or nothing yet.
-  function onHelper(only) {
+  async function onHelper(only) {
+    const send = /^WEB/.test(only || '') ? { ...files, chip: await getChip() } : files;
     return new Promise((ok, no) => {
       const w = window.EMBED_WORKER ? new Worker(URL.createObjectURL(new Blob([document.getElementById('helper').textContent], { type: 'text/javascript' }))) : new Worker('worker.js');
       const t = { helper: true, busy: false, kind: '', onHands: null, onError: null, took: 0,
@@ -60,31 +66,33 @@
       const late = setTimeout(() => { w.terminate(); no(new Error('helper timeout')); }, 25000);
       w.onerror = e => { clearTimeout(late); w.terminate(); no(new Error(e.message || 'helper')); if (t.onError) t.onError(new Error(e.message || 'helper')); };
       w.onmessage = ({ data }) => {
-        if (data.ready) { clearTimeout(late); t.kind = data.kind; return ok(t); }
+        if (data.ready) { clearTimeout(late); t.kind = data.kind; t.ms = data.ms; return ok(t); }
         t.busy = false;
         if (data.error) { clearTimeout(late); w.terminate(); no(new Error(data.error)); if (t.onError) t.onError(new Error(data.error)); return; }
         t.took = data.took; t.kind = data.kind; pulse.answer(data.took); if (t.onHands) t.onHands(data.res, data.at);
       };
-      w.postMessage({ files, only });
+      w.postMessage({ files: send, only });
     });
   }
   async function onPage() {
     if (!window.HandLook) for (const f of ['tracker/vision_wasm_internal.js', 'tracker/vision_bundle.js', 'track.js']) await addScript(f);
     const eyes = window.HandLook(files, () => newCanvas(1, 1)); await eyes.start();
-    const t = { helper: false, busy: false, kind: '', onHands: null, look(small, at) { const a = performance.now(), res = eyes.look(small, at); pulse.answer(performance.now() - a); t.kind = eyes.kind; t.onHands(res, at); }, close() {} };
+    const t = { helper: false, busy: false, kind: '', onHands: null, async look(small, at) { t.busy = true; const a = performance.now(); let res; try { res = await eyes.look(small, at); } catch (e) { return lost(e); } t.busy = false; pulse.answer(performance.now() - a); t.kind = eyes.kind; t.onHands(res, at); }, close() {} };
     return t;
   }
   // Which reader suited this device last time, so the next visit starts with it.
-  const liked = { get() { try { const v = localStorage.getItem('reader'); return v === 'GPU' || v === 'CPU' ? v : ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('reader', v); } catch (e) {} } };
+  const liked = { get() { try { const v = localStorage.getItem('reader2'); return /^(WEB-)?[CG]PU$/.test(v) ? v : ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('reader2', v); } catch (e) {} } };
   async function startTracker() {
     let t = null;
     if (window.Worker && window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap && !startTracker.noHelper) try { t = await onHelper(liked.get()).catch(e => { if (!liked.get()) throw e; return onHelper(); }); } catch (e) { console.warn(e); }
     use(t || await onPage());
   }
   // The other reader gets ready on its own thread while the first one goes on working.
-  async function swapTracker(kind) {
+  // now: how long the present one takes; the new one is not used when it is no quicker than that.
+  async function swapTracker(kind, now) {
     if (!tracker || !tracker.helper) return;
     const old = tracker, t = await onHelper(kind); if (tracker !== old) return t.close();
+    if (now && !(t.ms < now * 0.9)) { t.close(); return false; }
     use(t); old.close();
   }
   function use(t) {
@@ -120,10 +128,10 @@
       if (light.touched) base = 0; // the light changed the rate, so it says nothing about the reader
       else if (!live) base = Math.max(base, r.camera); // no reader is running yet
       if (!live) continue;
-      if (tracker && tracker.helper) { r.kind = tracker.kind.slice(0, 3); r.base = base; pick.check(r).then(() => { if (pick.best) liked.set(pick.best); }); }
+      if (tracker && tracker.helper) { r.kind = tracker.kind.split(' ')[0]; r.hand = cube.hands.length > 0; r.base = base; pick.check(r).then(() => { if (pick.best) liked.set(pick.best); }); }
       if (ratesOn && live) {
         const n = v => HC.ar(Math.round(v)), s = mine.getVideoTracks()[0].getSettings();
-        text($('rates'), 'الكاميرا ' + n(r.camera) + ' صورة بالثانية (' + n(s.width || 0) + '×' + n(s.height || 0) + ')\nالشاشة ' + n(r.screen) + ' بالثانية\nقراءة الإيد ' + n(r.took) + ' ملي ثانية، ' + (tracker && tracker.kind[0] === 'G' ? 'بكرت الشاشة' : 'بالمعالج') + (light.on ? '\nالضوء ضعيف: ثبّتت سرعة الكاميرا' : ''));
+        text($('rates'), 'الكاميرا ' + n(r.camera) + ' صورة بالثانية (' + n(s.width || 0) + '×' + n(s.height || 0) + ')\nالشاشة ' + n(r.screen) + ' بالثانية\nقراءة الإيد ' + n(r.took) + ' ملي ثانية، ' + (!tracker ? '' : tracker.kind[0] === 'W' ? 'بـWebGPU' : tracker.kind[0] === 'G' ? 'بكرت الشاشة' : 'بالمعالج') + (light.on ? '\nالضوء ضعيف: ثبّتت سرعة الكاميرا' : ''));
       }
     }
   }
@@ -229,7 +237,7 @@
     const mine = stream;
     try {
       video.srcObject = stream; await video.play();
-      light = Smooth.createLight(stream.getVideoTracks()[0]); pick = Smooth.createPick({ swap: swapTracker, tried: !!liked.get() }); base = 0;
+      light = Smooth.createLight(stream.getVideoTracks()[0]); pick = Smooth.createPick({ swap: swapTracker, tried: !!liked.get(), web: !!navigator.gpu }); base = 0;
       if (byFrame) video.requestVideoFrameCallback(onCameraFrame); beat();
       goText.textContent = 'ينزّل متتبع الإيد…';
       await getFiles(p => { goBar.style.width = p * 100 + '%'; goText.textContent = 'ينزّل متتبع الإيد ' + HC.ar(Math.round(p * 100)) + '٪'; });

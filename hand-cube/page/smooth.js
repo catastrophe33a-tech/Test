@@ -56,8 +56,10 @@
   // up the camera picture. So when the picture is rough, the other reader gets a turn, and the better one stays.
   const cost = r => 2000 / Math.max(r.screen, 1) + 2000 / Math.max(r.camera, 1) + r.took;
   // base: the camera's own rate, counted before any reader was running.
-  function createPick({ swap, tried }) {
-    let state = tried ? 'done' : 'watch', rough = 0, skip = 3, first = null, seen = [], recent = [], best = null, busy = false;
+  // web: this browser has WebGPU, so the WebGPU reader gets a turn too, once the first question is settled.
+  // It only counts while a hand is up. swap answers false when the new reader is slower from the start.
+  function createPick({ swap, tried, web }) {
+    let calm = 0, idle = 0, state = tried ? 'done' : 'watch', rough = 0, skip = 3, first = null, seen = [], recent = [], best = null, busy = false;
     const mean = l => ({ kind: l[0].kind, screen: middle(l.map(r => r.screen)), camera: middle(l.map(r => r.camera)), took: middle(l.map(r => r.took)) });
     return {
       get best() { return best; },
@@ -68,12 +70,24 @@
         try {
           if (state === 'watch') {
             recent.push(r); if (recent.length > 4) recent.shift();
-            rough = r.screen < 42 || r.base && r.camera < r.base * 0.7 ? rough + 1 : 0; if (rough < 4) return;
+            rough = r.screen < 42 || r.base && r.camera < r.base * 0.7 ? rough + 1 : 0; calm = rough ? 0 : calm + 1;
+            if (web && calm >= 6) { state = 'hand'; seen = []; return; }
+            if (rough < 4) return;
             first = mean(recent); state = 'try'; skip = 2; await swap(first.kind === 'CPU' ? 'GPU' : 'CPU');
+          } else if (state === 'hand') {
+            if (!r.hand || !r.took) return;
+            seen.push(r); if (seen.length < 4) return;
+            first = mean(seen); seen = []; state = 'web'; skip = 2;
+            if (await swap('WEB-' + first.kind, first.took) === false) { state = 'done'; best = first.kind; }
+          } else if (state === 'web') {
+            if (r.kind === first.kind) { state = 'done'; best = first.kind; return; } // it did not see the same hand
+            idle = r.took ? 0 : idle + 1; if (idle < 8) { if (!r.hand || !r.took) return; seen.push(r); if (seen.length < 5) return; }
+            state = 'done'; best = r.kind;
+            if (idle >= 8 || cost(mean(seen)) > cost(first) * 0.95) { best = first.kind; await swap(first.kind); }
           } else {
-            if (r.kind === first.kind) { state = 'done'; best = first.kind; return; } // the other one could not start
+            if (r.kind === first.kind) { state = web ? 'hand' : 'done'; best = first.kind; return; } // the other one could not start
             seen.push(r); if (seen.length < 5) return;
-            const other = mean(seen); state = 'done'; best = other.kind;
+            const other = mean(seen); state = web ? 'hand' : 'done'; seen = []; skip = 2; best = other.kind;
             if (cost(other) > cost(first) * 0.9) { best = first.kind; await swap(first.kind); }
           }
         } catch (e) { console.warn(e); state = 'done'; best = first && first.kind; }
