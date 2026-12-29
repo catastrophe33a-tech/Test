@@ -80,6 +80,7 @@
     t = t || await onPage();
     t.onHands = (res, at) => {
       if (!live) return;
+      if (waiting) { const seen = waiting; waiting = 0; lookAt(seen); } // a picture came while it was busy: read it now
       try { HC.updateHands(cube, res, view.width, view.height, at); } catch (e) { return lost(e); }
       if (cube.hands.length) seenAt = performance.now();
     };
@@ -92,9 +93,11 @@
   /* ---------- the running picture ---------- */
   // The camera shows in its own video element, drawn by the browser itself at the camera's full speed.
   // Only a small mirrored copy goes to the tracker: the part that is on the screen, 360 dots across its short side.
-  let small = null, sctx = null, lastVideo = -1;
+  let small = null, sctx = null, lastVideo = -1, waiting = 0; // waiting: when the picture came that nobody has read yet
   function lookAt(now) {
-    const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !tracker || tracker.busy) return;
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !tracker) return;
+    if (tracker.busy) { waiting = now; return; }
+    waiting = 0;
     const W = view.width, H = view.height, s = Math.min(1, 360 / Math.min(W, H)), w = Math.round(W * s), h = Math.round(H * s);
     if (!small || small.width !== w || small.height !== h || !!small.transferToImageBitmap !== tracker.helper) {
       small = tracker.helper ? new OffscreenCanvas(w, h) : newCanvas(w, h); sctx = small.getContext('2d', { alpha: false });
@@ -185,8 +188,8 @@
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('no camera here'), { name: 'NotAllowedError' });
       // Phones slow the camera down in weak light. Asking for at least 24 pictures a second avoids that where the camera allows it.
-      const want = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, open = frameRate => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...want, frameRate } });
-      try { stream = await open({ ideal: 30, min: 24 }); } catch (e) { if (e.name !== 'OverconstrainedError') throw e; stream = await open({ ideal: 30 }); }
+      const want = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } /* 60 where the camera has it: each reading is then newer */, open = frameRate => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...want, frameRate } });
+      try { stream = await open({ ideal: 60, min: 24 }); } catch (e) { if (e.name !== 'OverconstrainedError') throw e; stream = await open({ ideal: 60 }); }
     } catch (e) { reset(); return cameraTrouble(e); }
     memo.set('');
     const mine = stream;

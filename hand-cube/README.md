@@ -17,3 +17,5 @@ A page that opens the camera, follows your hands and lets you hold a 3D cube. Li
 | `track.js`, `worker.js` | Hand tracker on a helper thread |
 
 `npm run tracker` brings the tracker files, which are not in git. `npm test` checks the shape, gestures and voice orders. `npm run look` and `npm run voice` open the page in Chromium; `node test/camera.cjs film.mjpeg round|face out.png` plays a film of hands through the real tracker.
+
+Speed: `node test/lag.js` tells how far the cube trails the hand and how long a pinch takes to be felt, with a made-up hand; `node test/speed.cjs film.mjpeg [cpu]` times the real tracker. The tracker follows a lone hand with a one-hand tracker, because the two-hand one searches the whole picture for the second hand every time and takes twice as long.

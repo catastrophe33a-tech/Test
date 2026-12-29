@@ -23,3 +23,10 @@ test('undo goes back to before the grip', () => { const c = H.createCube(), x = 
 test('nothing moves while the printer sheet is open', () => { const c = H.createCube(), x = c.x; c.paused = true; play(c, path(30, t => [hand(0.4 + 0.2 * t, 0.5, 1500, true, RIGHT)])); ok.equal(c.x, x); });
 test('every face can be shown and then found under its own middle', () => { for (let i = 1; i < 7; i++) { const c = H.createCube(); H.showFace(c, i); ok.equal(H.frontFace(c), i); ok.equal(H.faceAt(c, c.x * W, c.y * HH, W, HH), i); } });
 test('a very round cube is flattened before a face goes in', () => { const c = H.createCube(); H.setRound(c, 1); H.setDepth(c, 1, 0.5); ok.equal(c.round, S.POCKET_ROUND); });
+test('fingers coming together are felt on the first reading that shows it', () => { const c = H.createCube(); play(c, [[gapHand(0.9)], [gapHand(0.9)], [gapHand(0.6)], [gapHand(0.2)]]); ok.equal(c.mode, 'move'); });
+test('one stray reading neither grabs nor drops the cube', () => {
+  const c = H.createCube(); play(c, [[gapHand(1)], [gapHand(1)], [gapHand(0.1)], [gapHand(1)]]); ok.equal(c.mode, '');
+  const d = H.createCube(); play(d, [[gapHand(0.1)], [gapHand(0.1)], [gapHand(0.1)], [gapHand(1)], [gapHand(0.1)]]); ok.equal(d.mode, 'move');
+});
+test('a wrong first distance does not push the cube away', () => { const c = H.createCube(); play(c, [[hand(0.5, 0.5, 1500, false, RIGHT)], [hand(0.5, 0.5, 1500, false, RIGHT)], [hand(0.5, 0.5, 1650, true, RIGHT)], [hand(0.5, 0.5, 1650, true, RIGHT)], ...path(10, () => [hand(0.5, 0.5, 1650, true, RIGHT)])]); ok.ok(Math.abs(c.zoom - 1) < 0.03, c.zoom); });
+function gapHand(gap) { const h = hand(0.5, 0.5, 1500, false, RIGHT), p = { x: -0.04 + gap * 0.0909, y: -0.03, z: 0 }; h.w[8] = p; h.lm[8] = { x: 0.5 + p.x * 1500 / W, y: 0.5 + p.y * 1500 / HH, z: 0 }; return h; }

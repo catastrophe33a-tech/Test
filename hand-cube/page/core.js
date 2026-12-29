@@ -42,6 +42,9 @@
 
   /* ---------- steadying a shaky reading ---------- */
   // Strong while the hand is still, light while it moves ("One Euro" filter).
+  // Smoothing, set by the numbers of test/lag.js. move, near, turn: how hard a still and a moving hand are held steady.
+  // glide: how softly the cube follows on the screen. ahead, lead, most: how far a moving hand is carried on past its last reading.
+  const T = { move: [1.4, 30], near: [1.1, 4], turn: [0.8, 8, 5], dv: 14, glide: 0.028, turnGlide: 0.028, ahead: 1, turnAhead: 0.8, turnHz: 6, lead: 0.012, most: 0.13 };
   const pull = (hz, dt) => 1 / (1 + 1 / (2 * Math.PI * hz * dt));
   function steady(still, quick) {
     return {
@@ -49,7 +52,7 @@
       set(v) { this.v = v; this.dv = 0; },
       step(v, dt) {
         if (this.v === null) { this.v = v; return v; }
-        this.dv = mix(this.dv, (v - this.v) / dt, pull(8, dt));
+        this.dv = mix(this.dv, (v - this.v) / dt, pull(T.dv, dt));
         return this.v = mix(this.v, v, pull(still + quick * Math.abs(this.dv), dt));
       }
     };
@@ -152,6 +155,14 @@
   }
 
   const PINCH_ON = 0.38, PINCH_OFF = 0.56;
+  // One reading is enough when the one before it was already on the way. A lone jump, which is
+  // usually a misreading, waits for a second one.
+  function pinchNow(s, gap) {
+    const was = s.gap === undefined ? 1 : s.gap; s.gap = gap;
+    if (s.pinch) { if (gap < PINCH_OFF) { s.n = 0; return true; } return was > 0.46 || ++s.n >= 2 ? false : true; }
+    if (gap >= PINCH_ON) { s.n = 0; return false; }
+    return was < 0.75 || ++s.n >= 2;
+  }
 
   // res: what the hand tracker returned for a MIRRORED picture. It names the person's right hand "Left" there.
   function updateHands(cube, res, W, H, now) {
@@ -179,13 +190,18 @@
     for (const role of ['R', 'L']) {
       const h = seen.find(s => s.role === role); let s = cube.roles[role];
       if (!h) { if (s && now - s.t > 300) delete cube.roles[role]; continue; }
-      if (!s) s = cube.roles[role] = { pinch: false, n: 0, rot: h.rot, spin: 0, fx: steady(1.1, 9), fy: steady(1.1, 9), fn: steady(0.9, 1.6) };
+      if (!s) s = cube.roles[role] = { pinch: false, n: 0, rot: h.rot, spin: 0, fx: steady(...T.move), fy: steady(...T.move), fn: steady(...T.near) };
       const dt = clamp(now - (s.t || now - 33), 8, 200) / 1000;
+      // The first reading of a pinch is often a little off, so distance and turning count from the second.
+      if (s.fresh) { s.fresh = false; s.fn.set(Math.log(h.near)); s.rot = h.rot; s.rebase = true; }
       s.x = s.fx.step(h.x / u, dt) * u; s.y = s.fy.step(h.y / u, dt) * u; s.near = Math.exp(s.fn.step(Math.log(h.near), dt));
-      s.spin = mix(s.spin, turnBetween(s.rot, h.rot) / dt, pull(2.5, dt));
-      s.rot = qMix(s.rot, h.rot, pull(0.6 + 4 * Math.max(0, s.spin - 0.35), dt));
-      const want = s.pinch ? h.gap < PINCH_OFF : h.gap < PINCH_ON;
-      if (want === s.pinch) s.n = 0; else if (++s.n >= (s.pinch ? 3 : 2)) { s.pinch = want; s.n = 0; if (want) { s.x = h.x; s.y = h.y; s.near = h.near; s.rot = h.rot; s.spin = 0; s.fx.set(h.x / u); s.fy.set(h.y / u); s.fn.set(Math.log(h.near)); } }
+      s.spin = mix(s.spin, turnBetween(s.rot, h.rot) / dt, pull(T.turn[2], dt));
+      const rot0 = s.rot;
+      s.rot = qMix(s.rot, h.rot, pull(T.turn[0] + T.turn[1] * Math.max(0, s.spin - 0.35), dt));
+      const step = qMul(s.rot, qInv(rot0)), sign = step[3] < 0 ? -2 : 2; // turning speed, as an arrow along the axis
+      s.whirl = (s.whirl || [0, 0, 0]).map((v, i) => mix(v, step[i] * sign / dt, pull(T.turnHz, dt)));
+      const want = pinchNow(s, h.gap);
+      if (want !== s.pinch) { s.pinch = want; s.n = 0; s.fresh = want; if (want) { s.x = h.x; s.y = h.y; s.near = h.near; s.rot = h.rot; s.spin = 0; s.whirl = [0, 0, 0]; s.fx.set(h.x / u); s.fy.set(h.y / u); s.fn.set(Math.log(h.near)); } }
       s.wrist = h.wrist; s.px = h.px; s.py = h.py; s.t = now; h.pinch = s.pinch;
     }
     cube.hands = seen; cube.readAt = now;
@@ -203,6 +219,7 @@
         R: R && { ...R }, L: L && { ...L } };
     }
     const f = cube.from;
+    if (f) for (const [was, s] of [[f.R, R], [f.L, L]]) if (s && s.rebase) { s.rebase = false; if (was) { was.near = s.near; was.rot = s.rot; f.zoom = cube.zoom; f.q = cube.q; } }
     // Fingers that are just opening should not drag the cube along.
     if (r && R.n || l && L.n) return;
     if (mode === 'move') {
@@ -227,19 +244,22 @@
   function tick(cube, dt, now, W, H) {
     if (cube.spin && cube.mode !== 'move' && cube.mode !== 'face') cube.q = qNorm(qMul(qAxis(0, 1, 0, dt * 0.9), cube.q));
     cube.born = Math.min(1, cube.born + dt / 0.7);
-    const u = Math.min(W, H), age = clamp((now - (cube.readAt || now)) / 1000, 0, 0.09);
+    const u = Math.min(W, H), age = clamp((now - (cube.readAt || now)) / 1000, 0, T.most) + T.lead;
     const ahead = s => { // how far the hand has moved since it was read; nothing while it is still
-      const v = Math.hypot(s.fx.dv, s.fy.dv), k = 0.7 * u * age * clamp((v - 0.12) / 0.35, 0, 1);
+      const v = Math.hypot(s.fx.dv, s.fy.dv), k = T.ahead * u * age * clamp((v - 0.12) / 0.35, 0, 1);
       return [s.fx.dv * k, s.fy.dv * k];
     };
-    const R = cube.roles.R, to = [cube.x, cube.y];
-    if (cube.mode === 'move' && R && R.pinch && !R.n) { const a = ahead(R); to[0] += a[0] / W; to[1] += a[1] / H; }
-    const g = 1 - Math.exp(-dt / 0.028), s = cube.show;
+    const R = cube.roles.R, to = [cube.x, cube.y]; let turned = cube.q;
+    if (cube.mode === 'move' && R && R.pinch && !R.n) { const a = ahead(R); to[0] += a[0] / W; to[1] += a[1] / H;
+      const speed = Math.hypot(...R.whirl), angle = Math.min(0.5, speed * age * T.turnAhead * clamp((speed - 0.5) / 1, 0, 1));
+      if (angle > 0.001) turned = qNorm(qMul(qAxis(...R.whirl.map(v => v / speed), angle), cube.q));
+    }
+    const g = 1 - Math.exp(-dt / T.glide), gt = 1 - Math.exp(-dt / T.turnGlide), s = cube.show;
     if (!s) cube.show = { x: to[0], y: to[1], zoom: cube.zoom, size: cube.size, round: cube.round, q: cube.q, depth: cube.depth.slice() };
     else {
       s.x = mix(s.x, to[0], g); s.y = mix(s.y, to[1], g);
       for (const k of ['zoom', 'size', 'round']) s[k] = mix(s[k], cube[k], g);
-      s.q = qMix(s.q, cube.q, g); s.depth = s.depth.map((v, i) => Math.abs(v - cube.depth[i]) < 0.004 ? cube.depth[i] : mix(v, cube.depth[i], g));
+      s.q = qMix(s.q, turned, gt); s.depth = s.depth.map((v, i) => Math.abs(v - cube.depth[i]) < 0.004 ? cube.depth[i] : mix(v, cube.depth[i], g));
     }
     // The lines on the hands glide the same way, and a hand missed for a moment does not blink.
     const fast = 1 - Math.exp(-dt / 0.02);
@@ -384,5 +404,5 @@
     return half(pts).concat(half(pts.reverse()));
   }
 
-  root.HandCube = { createCube, createPainter, updateHands, tick, drag, euler, ar, clamp, BASE_MM, toMm, faceAt, grabFace, frontFace, showFace, setDepth, setRound, pullFace, regrip, remember, undo, qMul, qAxis, qNorm };
+  root.HandCube = { tuning: T, createCube, createPainter, updateHands, tick, drag, euler, ar, clamp, BASE_MM, toMm, faceAt, grabFace, frontFace, showFace, setDepth, setRound, pullFace, regrip, remember, undo, qMul, qAxis, qNorm };
 })(typeof window !== 'undefined' ? window : globalThis);
