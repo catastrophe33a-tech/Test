@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مكعب بإيدك</title>
+<meta name="claude:search" content="صفحة تفتح الكاميرا وتتبع الإيد حتى تمسك مكعب شفاف فيروزي وتحركه وتلفه وتكبره وتدوّر حوافه، وتسحب وجوهه المرقمة لجوه، وتأمره بصوتك، وتنزّله ملف STL للطباعة. Hand tracking webcam cube: pinch to grab, turn, resize, round the corners and pull numbered faces inward; Arabic voice commands; a 3D printer sheet with STL export. Also works by touch without a camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Cairo;src:url(cairo.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--teal:#2ee6d0;--ice:#d6fff8;--ink:#eaf4f2;--soft:#a9bab7;--pick:#ffc45c;--glass:rgba(6,14,15,.74)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0f11;color:var(--ink);font:400 16px/1.6 Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0}
+.live #cam{opacity:1}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.live #view{background:rgba(8,11,13,.46)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+#start{position:fixed;inset:auto 0 0;padding:0 24px max(36px,env(safe-area-inset-bottom));display:grid;justify-items:center;text-align:center;gap:10px;pointer-events:none}
+#start>*{pointer-events:auto;max-width:440px;margin:0}
+h1{font-size:clamp(32px,9vw,46px);font-weight:600;line-height:1.15}
+#start p{color:var(--soft)}
+#go{margin-top:8px;background:var(--teal);color:#04201d;font-weight:600;font-size:18px;min-height:54px;padding:0 34px;border-radius:12px;position:relative;overflow:hidden}
+#go:disabled{background:#1c4a45;color:var(--ink);cursor:default}
+#go i{position:absolute;inset:0 0 0 auto;width:0;background:rgba(46,230,208,.35)}
+#go span{position:relative}
+#keep{font-size:14px}
+
+#trouble{text-align:start;background:var(--glass);border-radius:12px;padding:14px 18px;font-size:15px}
+#trouble b{display:block;font-weight:600;color:var(--ice)}
+#trouble p{margin:6px 0 0;color:var(--ink)}
+#trouble button{color:var(--teal);font-weight:600;padding:0;min-height:44px}
+#trouble small{display:block;color:var(--soft);font-size:13px;direction:ltr;text-align:left;overflow-wrap:anywhere}
+
+#hint{position:fixed;top:max(20px,env(safe-area-inset-top));inset-inline:16px;text-align:center;font-size:clamp(17px,4.6vw,24px);font-weight:300;color:var(--ice);text-shadow:0 0 14px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+#hint.big{font-size:clamp(28px,8vw,46px);color:var(--teal)}
+
+#panel{position:fixed;inset:auto 0 0;background:var(--glass);padding:6px 10px max(8px,env(safe-area-inset-bottom))}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;max-width:1080px;margin:0 auto}
+#tools>div{display:flex;justify-content:center;align-items:center;gap:2px}
+#tools button{font-size:15px;padding:0 10px;white-space:nowrap;border-radius:10px}
+#tools [aria-pressed=true]{color:var(--teal)}
+#hand{border:1px solid rgba(214,255,248,.28);border-radius:12px;margin-inline-end:4px;display:flex}
+#hand button[aria-pressed=true]{background:rgba(46,230,208,.18);color:var(--ice)}
+#tools #toPrint{background:var(--teal);color:#04201d;font-weight:700;margin-inline-start:4px}
+#mic[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pick);margin-inline-end:6px}
+#bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:1000px;margin:4px auto 0;padding-bottom:6px}
+#bar div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:13px;color:var(--soft)}
+#bar output{color:var(--ink);white-space:nowrap}
+#bar s{flex:0 0 100%;height:3px;background:rgba(255,255,255,.13);margin-top:3px;border-radius:2px;overflow:hidden}
+#bar s::before{content:"";display:block;height:100%;width:var(--v,0%);background:var(--teal)}
+@media(max-width:560px){#tools button{font-size:14px;padding:0 7px}#bar{gap:9px}#bar div{font-size:12px;gap:0 3px}#bar{grid-template-columns:repeat(4,minmax(0,1fr))}#bNear{display:none!important}}
+
+#voice{max-width:760px;margin:0 auto 4px;text-align:center;font-size:14px;color:var(--soft)}
+#voice b{display:block;font-weight:600;font-size:17px;color:var(--ice);min-height:1.6em}
+#voice b.no{color:var(--pick)}
+#voice p{margin:0}
+
+#print{width:min(940px,100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:16px;background:#0e1816;color:var(--ink)}
+#print::backdrop{background:rgba(4,8,9,.62)}
+#print form{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#bed{width:100%;height:100%;min-height:300px;display:block;touch-action:pan-y;cursor:grab;background:#0a1210}
+#facts{padding:18px 22px 22px;display:grid;gap:12px;align-content:start}
+#facts header{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font-size:24px;font-weight:700;line-height:1.3}
+#facts dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+#facts dt{color:var(--soft)}#facts dd{margin:0;text-align:end;font-weight:600}
+#facts p{margin:0;font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row>div{display:flex;gap:4px;align-items:center}
+.row button{background:rgba(214,255,248,.09);border-radius:10px;min-width:40px;padding:0 8px;font-weight:600}
+.row button[aria-pressed=true]{background:var(--teal);color:#04201d}
+#pSide{min-width:74px;text-align:center;font-weight:700}
+#pSave{background:var(--teal);color:#04201d;font-weight:700;font-size:18px;min-height:54px;border-radius:12px}
+#pSaid{color:var(--pick);min-height:1.6em}
+@media(max-width:700px){#print form{grid-template-columns:minmax(0,1fr)}#bed{height:34dvh;min-height:200px}#facts{padding:14px 16px 16px;gap:9px}.row{flex-wrap:wrap}}
+@media(max-height:520px) and (min-width:560px){#bar{display:none}}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="view" aria-label="صورة الكاميرا والمكعب فوگها"></canvas>
+
+<section id="start">
+  <h1>مكعب بإيدك</h1>
+  <p id="lead">شغّل الكاميرا، واقرص بإصبعين حتى تمسك المكعب وتحركه.</p>
+  <button id="go" type="button"><i></i><span>شغّل الكاميرا</span></button>
+  <button id="try" type="button">جرّبه بدون كاميرا</button>
+  <p id="keep">الصورة تبقى بجهازك وما تندز لأي مكان.</p>
+  <div id="trouble" role="alert" hidden><b></b><p></p><button id="copy" type="button" hidden>انسخ رابط الصفحة</button><small></small></div>
+</section>
+
+<div id="hint" role="status" hidden></div>
+
+<section id="panel" hidden>
+  <div id="voice" role="status" hidden><b></b><p></p></div>
+  <div id="tools">
+    <div>
+      <span id="hand" role="group" aria-label="شغل الإيد اليسرى">
+        <button id="tRound" type="button" aria-pressed="true">الحواف</button>
+        <button id="tFace" type="button" aria-pressed="false">سحب وجه</button>
+      </span>
+      <button id="nums" type="button" aria-pressed="true">الأرقام</button>
+      <button id="mic" type="button" aria-pressed="false">الصوت</button>
+      <button id="toPrint" type="button">اطبع</button>
+    </div>
+    <div>
+      <button id="undo" type="button">تراجع</button>
+      <button id="spin" type="button" aria-pressed="false">دوّره</button>
+      <button id="freeze" type="button" aria-pressed="false">جمّده</button>
+      <button id="fresh" type="button">من جديد</button>
+      <button id="swap" type="button" aria-pressed="false">بدّل الإيد</button>
+      <button id="stop" type="button">إطفاء</button>
+    </div>
+  </div>
+  <div id="bar">
+    <div id="bSize">الحجم<output></output><s></s></div>
+    <div id="bNear">القرب<output></output><s></s></div>
+    <div id="bRound">الحواف<output></output><s></s></div>
+    <div id="bDeep">العمق<output></output><s></s></div>
+    <div id="bTurn" class="turn">اللف<output></output><s></s></div>
+  </div>
+</section>
+
+<dialog id="print" aria-labelledby="pTitle">
+  <form method="dialog">
+    <canvas id="bed" tabindex="0" role="img" aria-label="المكعب واگف على سطح الطابعة. اسحب حتى تلفه."></canvas>
+    <div id="facts">
+      <header><h2 id="pTitle">لوحة الطباعة</h2><button id="pClose" type="button">سد</button></header>
+      <dl>
+        <dt>القياس</dt><dd id="pSize"></dd>
+        <dt>حجم المادة</dt><dd id="pVol"></dd>
+        <dt>الوزن إذا مليان PLA</dt><dd id="pWeight"></dd>
+        <dt>حجم الملف</dt><dd id="pFile"></dd>
+      </dl>
+      <div class="row"><span>طول الضلع</span><div><button id="pMore" type="button" aria-label="كبّر ٥ ملم">+</button><span id="pSide"></span><button id="pLess" type="button" aria-label="صغّر ٥ ملم">−</button></div></div>
+      <div class="row"><span>الوجه اللي جوه</span><div id="pDown"><button type="button" value="1">١</button><button type="button" value="2">٢</button><button type="button" value="3">٣</button><button type="button" value="4">٤</button><button type="button" value="5">٥</button><button type="button" value="6">٦</button></div></div>
+      <p id="pNote"></p>
+      <button id="pSave" type="button">نزّل ملف STL</button>
+      <p id="pSaid" role="status"></p>
+    </div>
+  </form>
+</dialog>
+
+<script src="shape.js"></script>
+<script src="core.js"></script>
+<script src="voice.js"></script>
+<script src="print.js"></script>
+<script>var exports = {}, module = { exports: exports };</script>
+<script src="app.js"></script>
+</body>
+</html>

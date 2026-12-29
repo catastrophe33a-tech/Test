@@ -1,0 +1,10 @@
+{
+  "name": "hand-cube",
+  "private": true,
+  "scripts": {
+    "tracker": "sh get-tracker.sh",
+    "test": "node --test test/*.test.js",
+    "look": "mkdir -p /tmp/hand-cube && node test/look.cjs /tmp/hand-cube",
+    "voice": "node test/voice-page.cjs"
+  }
+}

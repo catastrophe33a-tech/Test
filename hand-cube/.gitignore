@@ -1,0 +1,5 @@
+page/tracker/*
+!page/tracker/LICENSE.txt
+*.mjpeg
+*.stl
+node_modules/
