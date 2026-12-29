@@ -17,6 +17,7 @@ Newer reels may sit on branches that are not merged yet. Look with `git branch -
 
 - Reply in simple Arabic, in Iraqi dialect when the owner writes it. Keep it short, with the next step first and English button names as they appear on screen.
 - Start a news reel with the `news-reel` skill. Start any other new idea with `idea`. Use `brainstorming` for apps and features, not for videos, images or pages.
+- Before designing a cover, poster, collage, logo or social post, read the `design-lessons` skill.
 - Use free tools. Before a step that spends credits, say its exact cost and wait for a yes to that step. A yes to the idea or the model is not a yes to spend.
 - Work on a branch. The owner reviews the pull request and merges it.
 - Put a new reel in a new folder. Change finished projects only when asked.

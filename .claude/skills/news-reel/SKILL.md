@@ -11,7 +11,7 @@ Copy this list into your todos and work through it in order.
 
 1. **Take stock.** Find what came with the request: script, voice, photos, a video to take the style from, length, account name. Use a supplied script word for word. If there is no script, write one from the checked facts and show it before building. Ask one question at most, and only if the answer changes the reel.
 2. **Check the facts** and write `FACTS.md`, as described below.
-3. **Plan the scenes.** One idea a scene: the words said, the words on screen, the picture, the seconds. Say in two or three lines what the owner will get, then go on.
+3. **Plan the scenes.** One idea a scene: the words said, the words on screen, the picture, the seconds. Say in two or three lines what the owner will get, then go on. For the look of the scenes and the cover, read the `design-lessons` skill first.
 4. **Collect the pictures.** The owner's first, then free ones from Wikimedia Commons with author and licence noted. List any that are missing, with what each should show.
 5. **Build** in a new folder, as described below.
 6. **Look at stills** of every scene before the full render. Fix cut words, overlaps, empty halves and wrong letters.
