@@ -1,0 +1,34 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ما أنصح بيه</title>
+<style>
+@font-face{font-family:Ruqaa;src:url(fonts/ArefRuqaa-Bold.woff2);font-weight:700}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-Variable.woff2);font-weight:200 1000}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#a9c6ba;color:#14201c;font-family:Cairo}
+body>*{position:absolute}
+.grain{inset:0;width:1080px;height:1350px;mix-blend-mode:multiply;opacity:.5}
+.tablet{width:556px;right:44px;bottom:474px;transform:rotate(5deg);transform-origin:50% 100%;
+ filter:contrast(1.06) saturate(.72) drop-shadow(5px -6px 5px #1c302866) drop-shadow(16px -20px 26px #1c302855)}
+.stars{inset:0;width:1080px;height:1350px}
+h1{font:700 300px/1 Ruqaa,Cairo;right:0;left:0;text-align:center;white-space:nowrap;top:842px}
+.quote{left:64px;top:92px;width:370px;font-weight:800;font-size:47px;line-height:1.42}
+.quote small{display:block;font-size:25px;font-weight:600;margin-top:12px}
+.info{right:64px;left:64px;bottom:50px;display:flex;justify-content:space-between;align-items:flex-end;font-size:25px;font-weight:600;line-height:1.55}
+.credit{font-size:16px;font-weight:600;text-align:left;line-height:1.5}
+</style>
+<svg class="grain"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .58  0 0 0 0 .54  .9 0 0 0 -.28"/></filter><rect width="1080" height="1350" filter="url(#g)"/></svg>
+<img class="tablet" src="tablet.webp">
+<svg class="stars" id="s"></svg>
+<p class="quote">«شنو شايفني، حتى تعاملني بهالاستخفاف؟»<small>من نص اللوح، بلهجتنا</small></p>
+<h1>ما أنصح بيه</h1>
+<div class="info"><p>أقدم شكوى زبون مكتوبة، حسب غينيس:<br>ننّي يشتكي على إيا ناصر، تاجر النحاس.<br>أور، ذي قار، حوالي 1750 قبل الميلاد</p>
+<p class="credit" dir="rtl">الصورة: Geni، Wikimedia Commons<br>CC BY-SA 4.0، مقصوصة ومعدلة اللون</p></div>
+<script>
+// slightly uneven points, like a star cut with scissors
+const star=(x,y,r,rot,j)=>{let p=[];for(let i=0;i<10;i++){const a=(rot-90+i*36+j[i%5]*2)*Math.PI/180,q=(i%2?r*.47:r)*(1+j[(i*3)%5]*.03);p.push([x+q*Math.cos(a),y+q*Math.sin(a)].map(n=>n.toFixed(1)))}return 'M'+p.join('L')+'Z'}
+const J=[[1,-1,.5,-.6,.8],[-.7,1,.3,-1,.4],[.6,-.4,1,.2,-1],[-1,.5,-.3,1,.2],[.4,.9,-1,-.2,.7]];
+const y=716,holes=[[438,-5],[331,7],[224,-8],[117,5]];
+s.innerHTML=`<defs><filter id="in" x="-20%" y="-20%" width="140%" height="140%"><feOffset dx="5" dy="-7"/><feGaussianBlur stdDeviation="4"/><feComposite in="SourceAlpha" operator="out"/><feFlood flood-color="#0b1713" flood-opacity=".75"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="-5" stdDeviation="3" flood-color="#1a120a" flood-opacity=".55"/><feDropShadow dx="10" dy="-13" stdDeviation="12" flood-color="#1a120a" flood-opacity=".35"/></filter><filter id="pp" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".02 .03" numOctaves="6" seed="11"/><feDiffuseLighting surfaceScale="2.6" lighting-color="#fff" result="l"><feDistantLight azimuth="110" elevation="38"/></feDiffuseLighting><feComposite in="l" in2="SourceAlpha" operator="in"/></filter></defs>`+
+holes.map((h,i)=>{const d=star(h[0],y,53,h[1],J[i+1]);return `<clipPath id="c${i}"><path d="${d}"/></clipPath><path d="${d}" fill="#4d6f62"/><g clip-path="url(#c${i})"><path d="${d}" fill="none" stroke="#12241d" stroke-width="16" transform="translate(-4 6)" opacity=".55" style="filter:blur(5px)"/></g>`}).join('')+
+`<path d="${star(748,668,158,-9,J[0])}" fill="#c8161d" filter="url(#sh)"/><path d="${star(748,668,158,-9,J[0])}" fill="#fff" filter="url(#pp)" style="mix-blend-mode:soft-light"/>`;
+</script></html>
