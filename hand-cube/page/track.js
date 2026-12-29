@@ -41,7 +41,9 @@ self.HandLook = function (files, makeCanvas) {
   }
   return {
     get kind() { return kind; },
-    async start() {
+    // only: 'GPU' or 'CPU' when the page already knows which one it wants.
+    async start(only) {
+      if (only) return use(await both(only), only);
       let chip = null, ms = 0;
       try { chip = await both('GPU'); ms = time(chip); } catch (e) { console.warn(e); if (chip) shut(...chip); chip = null; }
       if (chip && ms < SLOW) return use(chip, 'GPU');

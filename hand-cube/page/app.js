@@ -51,35 +51,45 @@
   }
   // The tracker works on a helper thread, so finding the hand never holds up the picture.
   // Both kinds answer the same way: look(small canvas, time) -> hands, or nothing yet.
-  function onHelper() {
+  function onHelper(only) {
     return new Promise((ok, no) => {
       const w = window.EMBED_WORKER ? new Worker(URL.createObjectURL(new Blob([document.getElementById('helper').textContent], { type: 'text/javascript' }))) : new Worker('worker.js');
-      const t = { helper: true, busy: false, onHands: null, onError: null, took: 0,
+      const t = { helper: true, busy: false, kind: '', onHands: null, onError: null, took: 0,
         look(small, at) { t.busy = true; const picture = small.transferToImageBitmap(); w.postMessage({ picture, at }, [picture]); },
         close() { w.terminate(); } };
       const late = setTimeout(() => { w.terminate(); no(new Error('helper timeout')); }, 25000);
       w.onerror = e => { clearTimeout(late); w.terminate(); no(new Error(e.message || 'helper')); if (t.onError) t.onError(new Error(e.message || 'helper')); };
       w.onmessage = ({ data }) => {
-        if (data.ready) { clearTimeout(late); return ok(t); }
+        if (data.ready) { clearTimeout(late); t.kind = data.kind; return ok(t); }
         t.busy = false;
         if (data.error) { clearTimeout(late); w.terminate(); no(new Error(data.error)); if (t.onError) t.onError(new Error(data.error)); return; }
-        t.took = data.took; if (t.onHands) t.onHands(data.res, data.at);
+        t.took = data.took; t.kind = data.kind; pulse.answer(data.took); if (t.onHands) t.onHands(data.res, data.at);
       };
-      w.postMessage({ files });
+      w.postMessage({ files, only });
     });
   }
   async function onPage() {
     if (!window.HandLook) for (const f of ['tracker/vision_wasm_internal.js', 'tracker/vision_bundle.js', 'track.js']) await addScript(f);
     const eyes = window.HandLook(files, () => newCanvas(1, 1)); await eyes.start();
-    const t = { helper: false, busy: false, onHands: null, look(small, at) { t.onHands(eyes.look(small, at), at); }, close() {} };
+    const t = { helper: false, busy: false, kind: '', onHands: null, look(small, at) { const a = performance.now(), res = eyes.look(small, at); pulse.answer(performance.now() - a); t.kind = eyes.kind; t.onHands(res, at); }, close() {} };
     return t;
   }
+  // Which reader suited this device last time, so the next visit starts with it.
+  const liked = { get() { try { const v = localStorage.getItem('reader'); return v === 'GPU' || v === 'CPU' ? v : ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('reader', v); } catch (e) {} } };
   async function startTracker() {
     let t = null;
-    if (window.Worker && window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap && !startTracker.noHelper) try { t = await onHelper(); } catch (e) { console.warn(e); }
-    t = t || await onPage();
+    if (window.Worker && window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap && !startTracker.noHelper) try { t = await onHelper(liked.get()).catch(e => { if (!liked.get()) throw e; return onHelper(); }); } catch (e) { console.warn(e); }
+    use(t || await onPage());
+  }
+  // The other reader gets ready on its own thread while the first one goes on working.
+  async function swapTracker(kind) {
+    if (!tracker || !tracker.helper) return;
+    const old = tracker, t = await onHelper(kind); if (tracker !== old) return t.close();
+    use(t); old.close();
+  }
+  function use(t) {
     t.onHands = (res, at) => {
-      if (!live) return;
+      if (!live || tracker !== t) return;
       if (waiting) { const seen = waiting; waiting = 0; lookAt(seen); } // a picture came while it was busy: read it now
       try { HC.updateHands(cube, res, view.width, view.height, at); } catch (e) { return lost(e); }
       if (cube.hands.length) seenAt = performance.now();
@@ -93,6 +103,30 @@
   /* ---------- the running picture ---------- */
   // The camera shows in its own video element, drawn by the browser itself at the camera's full speed.
   // Only a small mirrored copy goes to the tracker: the part that is on the screen, 360 dots across its short side.
+  const pulse = Smooth.createPulse(), onPhone = /Android|iPhone|iPad/i.test(navigator.userAgent), dot = newCanvas(16, 9), dotCtx = dot.getContext('2d', { willReadFrequently: true });
+  let light = null, pick = null, base = 0, beatOf = null, ratesOn = false;
+  function brightness() { // of the whole camera picture, 0 to 255
+    dotCtx.drawImage(video, 0, 0, 16, 9); const d = dotCtx.getImageData(0, 0, 16, 9).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; return s / (d.length / 4);
+  }
+  // Once a second, from the moment the camera opens: count, then see to the light and to the reader.
+  async function beat() {
+    const mine = stream; if (!mine || beatOf === mine) return; beatOf = mine;
+    pulse.take(performance.now());
+    while (stream === mine) {
+      await new Promise(r => setTimeout(r, 1000)); if (stream !== mine) return;
+      const r = pulse.take(performance.now()); if (document.hidden) continue;
+      if (video.videoWidth && r.camera) await light.check(r.camera, brightness());
+      if (light.touched) base = 0; // the light changed the rate, so it says nothing about the reader
+      else if (!live) base = Math.max(base, r.camera); // no reader is running yet
+      if (!live) continue;
+      if (tracker && tracker.helper) { r.kind = tracker.kind.slice(0, 3); r.base = base; pick.check(r).then(() => { if (pick.best) liked.set(pick.best); }); }
+      if (ratesOn && live) {
+        const n = v => HC.ar(Math.round(v)), s = mine.getVideoTracks()[0].getSettings();
+        text($('rates'), 'الكاميرا ' + n(r.camera) + ' صورة بالثانية (' + n(s.width || 0) + '×' + n(s.height || 0) + ')\nالشاشة ' + n(r.screen) + ' بالثانية\nقراءة الإيد ' + n(r.took) + ' ملي ثانية، ' + (tracker && tracker.kind[0] === 'G' ? 'بكرت الشاشة' : 'بالمعالج') + (light.on ? '\nالضوء ضعيف: ثبّتت سرعة الكاميرا' : ''));
+      }
+    }
+  }
   let small = null, sctx = null, lastVideo = -1, waiting = 0; // waiting: when the picture came that nobody has read yet
   function lookAt(now) {
     const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !tracker) return;
@@ -109,13 +143,13 @@
   }
   // Ask for a reading as soon as the camera has a new picture.
   const byFrame = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
-  function onCameraFrame() {
-    if (!live) return;
-    video.requestVideoFrameCallback(onCameraFrame); lookAt(performance.now());
+  function onCameraFrame(now, frame) {
+    if (!stream) return;
+    video.requestVideoFrameCallback(onCameraFrame); pulse.camera(now, frame.presentedFrames); if (live) lookAt(performance.now());
   }
   function loop() {
     requestAnimationFrame(loop);
-    const now = performance.now(), gap = now - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = now;
+    const now = performance.now(), gap = now - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = now; pulse.screen(now);
     if (live && !byFrame && video.readyState >= 2 && video.currentTime !== lastVideo) { lastVideo = video.currentTime; lookAt(now); }
     keepUp(gap);
     HC.tick(cube, dt, now, view.width, view.height);
@@ -181,20 +215,22 @@
   function saved() { try { const o = JSON.parse(sessionStorage.getItem('cube')) || {}; return Array.isArray(o.depth) && o.depth.length === 7 ? o : {}; } catch (e) { return {}; } }
   function show() { // the cube with its tools, with or without the camera
     cube = Object.assign(HC.createCube(), saved()); learned = 0; open = true;
-    $('start').hidden = true; $('panel').hidden = false; $('swap').hidden = !live; $('stop').textContent = live ? 'إطفاء' : 'رجوع'; press();
+    $('start').hidden = true; $('panel').hidden = false; $('swap').hidden = $('speed').hidden = !live; $('rates').hidden = !(live && ratesOn); $('stop').textContent = live ? 'إطفاء' : 'رجوع'; press();
   }
   async function start() {
     trouble(''); $('go').disabled = true; goText.textContent = 'اسمح للكاميرا…'; memo.set('1');
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('no camera here'), { name: 'NotAllowedError' });
-      // Phones slow the camera down in weak light. Asking for at least 24 pictures a second avoids that where the camera allows it.
-      const want = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } /* 60 where the camera has it: each reading is then newer */, open = frameRate => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...want, frameRate } });
-      try { stream = await open({ ideal: 60, min: 24 }); } catch (e) { if (e.name !== 'OverconstrainedError') throw e; stream = await open({ ideal: 60 }); }
+      const want = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, open = frameRate => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...want, frameRate } });
+      // A phone gets 30, which its camera and its graphics chip can keep even; a computer 60 where it has it.
+      try { stream = await (onPhone ? open({ ideal: 30 }) : open({ ideal: 60, min: 24 })); } catch (e) { if (e.name !== 'OverconstrainedError') throw e; stream = await open({ ideal: 60 }); }
     } catch (e) { reset(); return cameraTrouble(e); }
     memo.set('');
     const mine = stream;
     try {
       video.srcObject = stream; await video.play();
+      light = Smooth.createLight(stream.getVideoTracks()[0]); pick = Smooth.createPick({ swap: swapTracker, tried: !!liked.get() }); base = 0;
+      if (byFrame) video.requestVideoFrameCallback(onCameraFrame); beat();
       goText.textContent = 'ينزّل متتبع الإيد…';
       await getFiles(p => { goBar.style.width = p * 100 + '%'; goText.textContent = 'ينزّل متتبع الإيد ' + HC.ar(Math.round(p * 100)) + '٪'; });
       goText.textContent = 'يجهّز…'; await new Promise(r => setTimeout(r, 60));
@@ -203,7 +239,6 @@
     if (stream !== mine) return;
     mine.getVideoTracks()[0].onended = () => { if (stream === mine) { stopAll(); trouble('الكاميرا انطفت', 'اضغط الزر حتى ترجع تشتغل.'); } };
     seenAt = performance.now(); live = true; document.body.classList.add('live'); show();
-    if (byFrame) video.requestVideoFrameCallback(onCameraFrame);
     navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {});
   }
   function reset() { $('go').disabled = false; goText.textContent = 'شغّل الكاميرا'; goBar.style.width = 0; }
@@ -212,7 +247,7 @@
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; live = open = false; video.srcObject = null; document.body.classList.remove('live');
     cube = Object.assign(HC.createCube(), { y: 0.3, spin: true, born: 1, nums: false });
-    $('start').hidden = false; $('panel').hidden = true; hint(''); reset();
+    $('start').hidden = false; $('panel').hidden = $('rates').hidden = true; hint(''); reset();
   }
   function press() {
     for (const [id, on] of [['spin', cube.spin], ['freeze', cube.frozen], ['swap', cube.swap], ['nums', cube.nums], ['tRound', cube.tool === 'round'], ['tFace', cube.tool === 'face']]) $(id).setAttribute('aria-pressed', !!on);
@@ -265,6 +300,7 @@
   $('toPrint').onclick = () => act({ do: 'print', on: true });
   $('tRound').onclick = () => { setTool('round'); press(); };
   $('tFace').onclick = () => { setTool('face'); press(); };
+  $('speed').onclick = () => { ratesOn = !ratesOn; $('speed').setAttribute('aria-pressed', ratesOn); $('rates').hidden = !ratesOn; text($('rates'), 'أحسب…'); };
   $('swap').onclick = () => { cube.swap = !cube.swap; cube.roles = {}; press(); };
 
   /* ---------- the voice ---------- */

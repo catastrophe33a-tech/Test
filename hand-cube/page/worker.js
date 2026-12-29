@@ -8,7 +8,7 @@ let eyes = null;
 self.onmessage = async e => {
   const m = e.data;
   try {
-    if (m.files) { eyes = self.HandLook(m.files, () => new OffscreenCanvas(1, 1)); await eyes.start(); return self.postMessage({ ready: true }); }
+    if (m.files) { eyes = self.HandLook(m.files, () => new OffscreenCanvas(1, 1)); await eyes.start(m.only); return self.postMessage({ ready: true, kind: eyes.kind }); }
     const t = performance.now(), res = eyes.look(m.picture, m.at); m.picture.close();
     self.postMessage({ res, at: m.at, took: performance.now() - t, kind: eyes.kind });
   } catch (err) { self.postMessage({ error: String(err && err.message || err) }); }
