@@ -7,6 +7,7 @@
 import argparse, math, os, subprocess, sys
 from multiprocessing import get_context
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from numba import njit
 import word
 
@@ -15,6 +16,8 @@ D = 14.0            # reading distance
 STEP = 32.0         # distance between one word and the next
 LIFT = 0.35         # the word sits a little above the middle, clear of Instagram's buttons
 PASS = 3.75         # second at which the camera is in the hole
+HIT = 1.35          # second at which the bullet reaches the word
+SIZE = 2.6          # length of the big bullet
 
 
 # ---------- camera ----------
@@ -47,6 +50,23 @@ def camera(t):
     s = smooth((u - .4) / 2.3)
     roll = 2 * math.pi * smooth((u - 1.5) / 5.9)
     return HX * s + k * HX, (HY + LIFT) * s + k * (HY + LIFT), z + k * STEP, roll
+
+
+# ---------- the big bullet ----------
+FLY = PchipInterpolator([.55, .80, HIT, 1.75, 2.3, 2.9, 3.75, 4.6, 5.3, 6.3], [-13.5, -8.2, -1.3, 1.6, 3.6, 5.8, 8.6, 13.5, 24, 60])
+
+def big_bullet(u):
+    """Place and turn of the bullet at a word's own time, or None when it is not in the air."""
+    if not .55 < u < 6.3: return None
+    z = float(FLY(u))
+    s = min(max((z + 1.3) / 1.5, 0.), 1.); aim = 1 - s * s * (3 - 2 * s)      # comes in from the lower right, then goes straight
+    side = max(-(z + 1.3), 0.) / 13.2
+    x, y = HX + side * 10.6, HY - side * 3.4
+    d = np.array([-10.6 * aim, 3.4 * aim, 13.2]); d /= np.linalg.norm(d)
+    a = 9.0 * u
+    up = np.array([math.cos(a), math.sin(a), 0.])
+    q = word.quat_from_axes(d[None], up[None])[0]
+    return x, y, z, q
 
 
 # ---------- small meshes: x is the long axis, length 1 ----------
@@ -92,6 +112,7 @@ def meshes():
     rng = np.random.default_rng(3)
     groove = [(-.16, .185), (-.18, .160), (-.215, .160), (-.235, .185), (-.44, .185), (-.5, .150)]
     ms = [bullet(6, og(2) + [(-.5, .18)]), bullet(28, og(9) + groove)] + [splinter(rng) for _ in range(4)]
+    ms.append(bullet(72, [(x, y * .97) for x, y in og(24)] + groove + [(-.515, .135), (-.48, .118), (-.48, .082), (-.50, .070)]))
     vo = np.cumsum([0] + [len(m[0]) for m in ms]); fo = np.cumsum([0] + [len(m[2]) for m in ms])
     return (np.vstack([m[0] for m in ms]).astype(np.float32), np.vstack([m[1] for m in ms]).astype(np.float32),
             np.vstack([m[2] for m in ms]).astype(np.int32), vo.astype(np.int32), fo.astype(np.int32))
@@ -109,12 +130,12 @@ def sstep(a, b, x):
     return x * x * (3 - 2 * x)
 
 @njit(cache=True, fastmath=True)
-def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PASS, D,
-         home, quat, length, kind, start, axis, spin, arrive, fly, tun, tunnel, tquat, gloss, delay, V, N, F, vo, fo):
+def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PASS, HIT, D,
+         home, quat, length, kind, start, axis, spin, arrive, fly, tun, tunnel, tquat, gloss, delay, plug, blast, V, N, F, vo, fo):
     H, W = zb.shape
     foc = D / 8 * H / 2
     cr, sr = math.cos(roll), math.sin(roll)
-    sx = np.empty(700, np.float32); sy = sx.copy(); sz = sx.copy(); sc = sx.copy()
+    sx = np.empty(4000, np.float32); sy = sx.copy(); sz = sx.copy(); sc = sx.copy()
     for i in range(len(length)):
         p0, p1, p2 = home[i]
         q0, q1, q2, q3 = quat[i]
@@ -132,9 +153,28 @@ def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PAS
             q0, q1, q2, q3 = qmul(axis[i, 0]*s, axis[i, 1]*s, axis[i, 2]*s, math.cos(h), q0, q1, q2, q3)
         else:
             # the shot drags the edge of the hole into a barrel
-            g = sstep(1.75 + delay[i], PASS - .85 + delay[i], tau)
+            hr = math.sqrt((p0 - hx) ** 2 + (p1 - hy) ** 2) + 1e-6
+            dt = tau - HIT
+            if dt > 0:
+                if plug[i]:
+                    dt -= max(hr - .6, 0.) * .10            # cracks run outward
+                    if dt > 0:
+                        m = .75 * (1 - math.exp(-9 * dt)) + .25 * dt
+                        p0 += blast[i, 0] * m; p1 += blast[i, 1] * m; p2 += blast[i, 2] * m
+                        h = spin[i] * m * 1.6; s = math.sin(h)
+                        q0, q1, q2, q3 = qmul(axis[i, 0]*s, axis[i, 1]*s, axis[i, 2]*s, math.cos(h), q0, q1, q2, q3)
+                else:
+                    # the shock runs through the whole word; the rim of the hole bends out
+                    w = (hr - 11 * dt) / .75
+                    m = math.exp(-w * w) * math.exp(-1.6 * dt) * sstep(0., .06, dt)
+                    lip = math.exp(-max(hr - .6, 0.) / .25) * sstep(0., .12, dt) * (1 if home[i, 2] < .2 else 0)
+                    p2 -= .95 * m * (.5 + gloss[i]) + .30 * lip
+                    h = .45 * m * (gloss[i] + .2) + .28 * lip; s = math.sin(h)
+                    q0, q1, q2, q3 = qmul(-(home[i, 1] - hy) / hr * s, (home[i, 0] - hx) / hr * s, 0., math.cos(h), q0, q1, q2, q3)
+            g = sstep(1.55 + delay[i], PASS - .85 + delay[i], tau)
             if g > 0:
-                if tun[i]:
+                if plug[i]: pass
+                elif tun[i]:
                     barrel = g
                     # move round the hole, never across it
                     ax = p0 - hx; ay = p1 - hy; bx = tunnel[i, 0] - hx; by = tunnel[i, 1] - hy; tz = tunnel[i, 2]
@@ -154,6 +194,7 @@ def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PAS
             ao = 1 - .75 * sstep(.05, .4, home[i, 2]) * (1 - g * tun[i])
         x = p0 + ox - cx; y = p1 + oy - cy; z = p2 + oz - cz
         L = length[i] * sstep(-8.9, -6.8, tau)     # the next word is not in the air yet at the seam
+        if plug[i]: L *= 1 - sstep(4.3, 6., tau)     # knocked-out pieces are gone before the next word stands
         if z < .22 or z > 46: continue
         # screen position, with a lens shift for depth of field
         k = foc / z
@@ -191,6 +232,11 @@ def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PAS
             c = .0015 + ao * gloss[i]**2 * (.42*key + .16*strip + .012*max(ny, 0.)) + ao * .035 * fres
             # inside the barrel the light comes from the far end
             c += barrel * gloss[i] * (.15 * sstep(.72, .99, fz) * (1 + dn) + .04 * dn * dn * dn * dn)
+            if kd == 5:         # polished steel, with the marks that show the spin
+                c = .006 + .75*key + .45*strip + .10*(.5 + .5*fy)**3 + .30*fres
+                o = N[a0+j, 0]
+                if o < -.3: c += .05 + .10 * max(-.2*nx + .85*ny, 0.)
+                if j % 12 < 2 and V[a0+j, 0] < .12 and V[a0+j, 0] > -.49: c *= .25
             sc[j] = c + (1 - c) * fog
             iz = 1 / wz
             sx[j] = W*.5 + jx + foc*iz*(cr*wx + sr*wy) + lx * (H * (1/D - min(iz, .45)) * .5)
@@ -218,12 +264,15 @@ def draw(img, zb, tau, ox, oy, oz, cx, cy, cz, roll, jx, jy, lx, ly, hx, hy, PAS
                         img[yy, xx] = w0*sc[A] + w1*sc[B] + w2*sc[C]
 
 
-ARGS = "home quat length kind start axis spin arrive fly tun tunnel tquat gloss delay".split()
+ARGS = "home quat length kind start axis spin arrive fly tun tunnel tquat gloss delay plug blast".split()
 S = {}
 
 def setup():
     if not S:
         w = word.build(); S["w"] = [w[a] for a in ARGS]; S["m"] = meshes()
+        one = {a: v[:1].copy() for a, v in w.items()}
+        one["home"][:] = 0; one["length"][:] = SIZE; one["kind"][:] = 5; one["arrive"][:] = -1e6; one["gloss"][:] = 1; one["tun"][:] = 0; one["plug"][:] = 0
+        S["one"] = one
 
 def halton(i, b):
     f, r = 1., 0.
@@ -239,10 +288,19 @@ def frame(t, W, H, samples, shutter):
         a, r = 2 * math.pi * halton(s + 1, 5), math.sqrt(halton(s + 1, 7)) * .016
         ts = t + ((s + .5) / samples - .5) * shutter
         cx, cy, cz, roll = camera(ts)
+        e = ts % T - HIT
+        if e > 0:           # a short knock on the camera
+            e = math.exp(-7 * e) * min(e / .03, 1) * .16
+            cx += e * math.sin(ts * 71); cy += e * math.sin(ts * 83 + 1); roll += .12 * e * math.sin(ts * 57)
         img = np.ones((H, W), np.float32); zb = np.zeros((H, W), np.float32)
         for k in range(-1, 4):
             draw(img, zb, ts - k * T, k * HX, k * (HY + LIFT) + LIFT, k * STEP, cx, cy, cz, roll, jx, jy,
-                 r * math.cos(a), r * math.sin(a), HX, HY, PASS, D, *S["w"], *S["m"])
+                 r * math.cos(a), r * math.sin(a), HX, HY, PASS, HIT, D, *S["w"], *S["m"])
+            b = big_bullet(ts - k * T)
+            if b:
+                S["one"]["quat"][0] = b[3]
+                draw(img, zb, -1., k * HX + b[0], k * (HY + LIFT) + LIFT + b[1], k * STEP + b[2], cx, cy, cz, roll, jx, jy,
+                     r * math.cos(a), r * math.sin(a), HX, HY, PASS, HIT, D, *[S["one"][x] for x in ARGS], *S["m"])
         acc += img
     acc /= samples
     return (np.clip(acc, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)

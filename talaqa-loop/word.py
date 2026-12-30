@@ -33,10 +33,12 @@ def letter(ch):
             a = 2 * math.pi * i / n
             c, d = math.cos(a), math.sin(a)
             pts.append((m + m * math.copysign(abs(c) ** .62, c), H / 2 + .10 + (H / 2 - .10) * math.copysign(abs(d) ** .62, d)))
-        return [pts, [(2.45, 1.0), (3.30, 1.35), (W + .10, -.42), (W - 1.10, -.42)]], []
+        return [pts, [(2.45, 1.0), (3.30, 1.35), (W + .10, -.42), (W - 1.10, -.42)]], [
+            [(m - .17, 1.40), (m - .17, 2.50), (m + .17, 2.50), (m + .17, 1.40)]]
 
 
-def build_mask(rng):
+def build_mask(rng, shot):
+    """The word as it stands, or with the hole and cracks that the bullet leaves."""
     w, h = int(10 * RES), int(15 * RES)
     im = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(im)
@@ -49,6 +51,8 @@ def build_mask(rng):
             d.polygon([px(ox + x, oy + y) for x, y in p], fill=255)
         for p in cut:
             d.polygon([px(ox + x, oy + y) for x, y in p], fill=0)
+    if not shot:
+        return np.asarray(im) > 127
     # the shot: a ragged hole with cracks
     n = 90
     pts, ph = [], rng.uniform(0, 6.28, 4)
@@ -98,7 +102,8 @@ def quat_from_axes(ax, up):
 
 def build(seed=7):
     rng = np.random.default_rng(seed)
-    mask = build_mask(rng)
+    mask = build_mask(rng, False)
+    left = build_mask(rng, True)        # what is still standing after the shot
     sdf = (ndi.distance_transform_edt(mask) - ndi.distance_transform_edt(~mask)) / RES
     smooth = ndi.gaussian_filter(sdf, 5)
     gy, gx = np.gradient(smooth)
@@ -122,21 +127,21 @@ def build(seed=7):
     # every piece points away from the shot; pieces on an edge follow the edge so the letters stay sharp
     tang = np.stack([-g[:, 1], g[:, 0]], 1)
     tang *= np.sign((tang * rad).sum(1, keepdims=True) + 1e-9)
-    edge = np.clip(1 - (d - .05) / .10, 0, 1) * (np.hypot(*rel.T) > HOLE_R + .22)
+    edge = np.clip(1 - (d - .05) / .10, 0, 1)
     ang = np.arctan2(rad[:, 1], rad[:, 0]) + .35 * np.sin(r * 2.1) + rng.normal(0, .16, n)
     flow = np.stack([np.cos(ang), np.sin(ang)], 1)
     dirs = flow * (1 - edge[:, None]) + tang * edge[:, None]
-    lip = np.exp(-np.maximum(r - HOLE_R, 0) / .22)
-    tilt = rng.normal(0, .16, n) - lip * .9 * (z < .2)
+    tilt = rng.normal(0, .16, n)
     ax = np.concatenate([dirs, tilt[:, None]], 1)
     q = quat_from_axes(ax, np.concatenate([rng.normal(0, .5, (n, 2)), -np.ones((n, 1))], 1))
-    z = z - lip * .22 * (z < .2)
     length = np.clip(rng.lognormal(math.log(.150), .20, n), .09, .23) * size
     length *= np.where(edge > .5, .82, 1)
     kind = np.where(rng.random(n) < .62, 0, rng.integers(1, 5, n))       # 0 bullet, 1..4 splinters
 
     # tunnel: pieces round the hole are dragged along by the shot
-    tun = (r < HOLE_R + .6) & (z > .1) & (rng.random(n) < .8)
+    gone = ndi.distance_transform_edt(left) / RES
+    plug = (look(gone, xy) < .045) & (look(ndi.distance_transform_edt(left | ~mask), xy) < .06 * RES) & (r < 2.4)       # knocked out by the bullet
+    tun = ~plug & (r < HOLE_R + .6) & (z > .1) & (rng.random(n) < .8)
     extra = 21000                                   # more lining, folded into the hole's edge at rest
     a = rng.uniform(0, 2 * math.pi, extra)
     rr = HOLE_R + .10 + np.abs(rng.normal(0, .16, extra))
@@ -148,7 +153,7 @@ def build(seed=7):
     xy = np.concatenate([xy, exy]); z = np.concatenate([z, rng.uniform(.18, DEPTH - .1, m)])
     q = np.concatenate([q, eq]); length = np.concatenate([length, rng.uniform(.12, .22, m)])
     kind = np.concatenate([kind, np.where(rng.random(m) < .75, 0, rng.integers(1, 5, m))])
-    tun = np.concatenate([tun, np.ones(m, bool)])
+    tun = np.concatenate([tun, np.ones(m, bool)]); plug = np.concatenate([plug, np.zeros(m, bool)])
     n = len(xy)
     rel = xy - HOLE; r = np.linalg.norm(rel, axis=1); th = np.arctan2(rel[:, 1], rel[:, 0])
     tz = rng.random(n) * 6.3
@@ -171,8 +176,12 @@ def build(seed=7):
     axis = rng.normal(0, 1, (n, 3)); axis /= np.linalg.norm(axis, axis=1, keepdims=True)
     dist = np.linalg.norm(rel, axis=1)
     arrive = -2.75 + 1.75 * dist / dist.max() + rng.uniform(0, .45, n)   # builds outward from the hole
+    # pieces knocked out: about half splash back at the camera, the rest go on with the bullet
+    back = rng.random(n) < .55
+    out = rel / (r[:, None] + 1e-6) * rng.uniform(.5, 3.4, (n, 1)) + rng.normal(0, .35, (n, 2))
+    blast = np.concatenate([out, np.where(back, -rng.uniform(.8, 9.5, n), rng.uniform(2, 9, n))[:, None]], 1)
     f = lambda v: np.ascontiguousarray(v, np.float32)
     return dict(home=f(home), quat=f(q), length=f(length), kind=kind.astype(np.int32), start=f(start), axis=f(axis),
                 spin=f(rng.uniform(1.2, 5, n)), arrive=f(arrive), fly=f(rng.uniform(1.3, 2.3, n)),
                 tun=tun.astype(np.int32), tunnel=f(tunnel), tquat=f(tq), gloss=f(rng.uniform(.45, 1, n)),
-                delay=f(rng.uniform(0, .35, n)))
+                delay=f(rng.uniform(0, .35, n)), plug=plug.astype(np.int32), blast=f(blast))
