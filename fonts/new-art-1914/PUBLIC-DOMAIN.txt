@@ -1,0 +1,15 @@
+Lettering: "New Art Letters", plate 35 of "Art Alphabets and Lettering"
+by J. M. Bergling (1866-1933), Chicago, 1914.
+
+Source scan: Library of Congress copy at the Internet Archive
+https://archive.org/details/artalphabetslett00berg
+
+Why it is free: the book was published in the United States in 1914.
+Works published there before 1931 are in the public domain there, and
+Bergling died in 1933, so a term of 50 or 70 years after death has ended too.
+https://guides.library.cornell.edu/copyright/publicdomain
+
+The font files are a tracing of that scan. The tracing adds no licence terms.
+
+Not on the plate as such: the first alphabet has no O and no Z. The O here is
+the Q without its tail. The Z comes from the second alphabet on the same plate.

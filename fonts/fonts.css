@@ -30,3 +30,20 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Free to publish (public domain lettering from 1914). See PUBLIC-DOMAIN.txt beside each font. */
+@font-face {
+  font-family: "Church Text 1914";
+  src: url("church-text-1914/ChurchText1914.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "New Art 1914";
+  src: url("new-art-1914/NewArt1914.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
