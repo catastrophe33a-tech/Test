@@ -32,6 +32,7 @@ h1{font:700 clamp(38px,11vw,52px)/1.25 Aref,Cairo,serif}
 #go span{position:relative}
 #keep{font-size:14px}
 #trouble{text-align:start;background:#1b1a18;border-radius:12px;padding:12px 16px;font-size:15px;color:var(--ink)}
+#trouble b{display:block}#copy{display:block;margin:8px 0;background:var(--ink);color:#15130f;font-weight:700;overflow-wrap:anywhere}
 #trouble small{display:block;direction:ltr;text-align:left;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
 #hint{position:fixed;top:max(18px,env(safe-area-inset-top));inset-inline:16px;margin:0;text-align:center;font-size:clamp(18px,4.8vw,24px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);pointer-events:none}
 #tools{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
@@ -54,7 +55,7 @@ h1{font:700 clamp(38px,11vw,52px)/1.25 Aref,Cairo,serif}
   <button id="go" type="button"><i></i><span>شغّل الكاميرا</span></button>
   <button id="try" type="button">جرّبها باللمس بدون كاميرا</button>
   <p id="keep">الصورة تبقى بجهازك وما تندز لأي مكان.</p>
-  <div id="trouble" role="alert" hidden><b></b> <span></span><small></small></div>
+  <div id="trouble" role="alert" hidden><b></b> <span></span><button id="copy" type="button" hidden>انسخ الرابط</button><small></small></div>
 </section>
 
 <p id="hint" role="status"></p>

@@ -54,7 +54,7 @@
   }
   function tell(s, ms) { note = s; noteUntil = performance.now() + ms; }
   function trouble(title, body, e) {
-    $('trouble').hidden = !title; $('keep').hidden = $('lead').hidden = !!title; if (!title) return;
+    $('copy').hidden = true; $('trouble').hidden = !title; $('keep').hidden = $('lead').hidden = !!title; if (!title) return;
     $('trouble').querySelector('b').textContent = title; $('trouble').querySelector('span').textContent = body;
     $('trouble').querySelector('small').textContent = e ? [e.name, e.message].filter(Boolean).join(': ').slice(0, 160) : '';
   }
@@ -128,6 +128,17 @@
   }
 
   /* ---------- start and stop ---------- */
+  // Three different doors can be shut: the app that shows the page, Android, or the browser. Name the one that is.
+  const LINK = 'https://claude.ai/artifact/21USF7UFkz1P7jrWkr73U7';
+  function refused(e) {
+    const rules = document.permissionsPolicy || document.featurePolicy, handed = rules ? rules.allowsFeature('camera') : true, phone = /Android/.test(navigator.userAgent);
+    if (/; wv\)/.test(navigator.userAgent)) trouble('إنت داخل تطبيق، والكاميرا ما تشتغل بيه.', 'اضغط «انسخ الرابط»، افتح متصفح Chrome، والصق الرابط فوگ بمكان العنوان.', e);
+    else if (/system/i.test(e.message)) trouble('التلفون مانع الكاميرا عن Chrome.', 'افتح إعدادات التلفون، وبعدها التطبيقات، Chrome، الأذونات، الكاميرا، واختار السماح.', e);
+    else if (!handed) trouble('claude.ai ما انطى الكاميرا للصفحة.', 'حدّث الصفحة، اضغط شغّل الكاميرا، ومن يسألك Claude اختار السماح. إذا ما سألك، انسخ الرابط والصقه بمتصفح Chrome.', e);
+    else trouble('Chrome مانع الكاميرا عن هالموقع.', (phone ? 'اضغط العلامة اللي على يسار العنوان فوگ، وبعدها Permissions، وشغّل Camera' : 'اضغط العلامة يم العنوان فوگ، وشغّل Camera') + '، وحدّث الصفحة.', e);
+    $('copy').hidden = false;
+  }
+  $('copy').onclick = () => navigator.clipboard.writeText(LINK).then(() => say($('copy'), 'انّسخ، الصقه بمتصفح Chrome'), () => say($('copy'), LINK));
   const camera = rate => navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: rate } });
   async function start() {
     trouble(''); $('go').disabled = true; goText.textContent = 'اسمح للكاميرا…'; remember('1');
@@ -139,7 +150,7 @@
       ready();
       if (e.name === 'NotFoundError') return trouble('ماكو كاميرا.', 'جرّبها من تلفونك، أو باللمس.', e);
       if (e.name === 'NotReadableError' || e.name === 'AbortError') return trouble('الكاميرا مشغولة.', 'سدّ البرنامج اللي ماسكها وجرّب مرة ثانية.', e);
-      return trouble('الكاميرا ما انفتحت.', 'داخل تطبيق Claude ما تشتغل: افتح الرابط بمتصفح Chrome. وإذا إنت بـ Chrome، اضغط العلامة يم عنوان الصفحة واسمح للكاميرا.', e);
+      return refused(e);
     }
     remember(''); const mine = stream;
     try {
