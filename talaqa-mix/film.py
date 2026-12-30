@@ -1,18 +1,18 @@
-"""The mixed TALAQA logo, flat: letters are drawn in one by one, a bullet cuts its way through the drawing of every letter, and the cut closes.
+"""The mixed TALAQA logo, flat: letters are drawn in one by one, a solid metal bullet cuts its way through the drawing of every letter, and the cut closes.
 
-Everything is a flat black shape on white. The camera only slides and zooms.
+Everything but the bullet is a flat black shape on white. The camera only slides and zooms.
 
   python film.py --still 1 4 7      python film.py --preview      python film.py
 """
 import argparse, math, os, subprocess
 from multiprocessing import get_context
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy.interpolate import PchipInterpolator
 from shapely import affinity, segmentize, transform
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
-import logo
+import logo, bullet
 
 T = 8.6
 K = 1.53                                        # letter height; the frame is 9 wide and 16 high at zoom 1
@@ -20,10 +20,10 @@ COME = [-.22, .32, .78, 1.14, 1.50, 2.02]       # each letter starts to come in
 LINE = -.20                                     # height of the shot: through the T's stem, the A's stripes, the Q's fine ring
 SHOT = PchipInterpolator([3.05, 3.30, 3.42, 5.20, 5.36, 5.60], [-9, -5.0, -4.2, 4.5, 6.4, 13])      # the bullet's nose
 CLOSE, SHUT = 6.35, .60                         # the cut starts to close, and how long that takes
-HALF = .20                                      # half the height of the cut
+HALF = .285                                     # half the height of the cut
 CAM = np.array([    # t, x, y, zoom
     [0.00, -3.25, .25, 2.9], [.35, -3.2, .15, 2.9], [.85, -1.9, .05, 2.7], [1.25, -.7, 0, 2.7], [1.62, .5, 0, 2.7], [2.10, 1.9, 0, 2.7], [2.45, 2.9, 0, 2.5],
-    [2.90, 0, 0, 1.0], [3.10, 0, 0, 1.02], [3.42, -2.9, -.1, 2.6], [4.30, -.2, -.1, 2.9], [5.10, 2.5, -.1, 2.6], [5.65, 0, 0, 1.0], [6.35, 0, 0, 1.04],
+    [2.90, 0, 0, 1.0], [3.10, 0, 0, 1.02], [3.42, -3.1, -.1, 2.25], [4.30, -.35, -.1, 2.45], [5.10, 2.4, -.1, 2.25], [5.65, 0, 0, 1.0], [6.35, 0, 0, 1.04],
     [7.10, 0, 0, 1.0], [8.60, 0, 0, 1.05]])
 CF = PchipInterpolator(CAM[:, 0], CAM[:, 1:])
 
@@ -127,11 +127,24 @@ def shot(i, t, L):
     return out
 
 
-def bullet(nose):
-    """Flat outline of a bullet with two white rings."""
-    r, l = .145, 1.12; a = np.linspace(0, math.pi / 2, 16); tip = [(nose - .50 * (1 - math.cos(b)), r * math.sin(b)) for b in a]
-    body = Polygon([(x, LINE + y) for x, y in tip + [(nose - l, r), (nose - l, -r)] + [(x, -y) for x, y in tip[::-1]]])
-    return body.difference(unary_union([box(nose - .74, LINE - 1, nose - .705, LINE + 1), box(nose - 1.02, LINE - 1, nose - .985, LINE + 1)]))
+YAW = PchipInterpolator([3.05, 3.5, 4.3, 5.0, 5.6], np.radians([8, 24, -20, 26, 44]))     # the bullet turns to us, away, and to us again
+PITCH = PchipInterpolator([3.05, 3.8, 4.6, 5.6], np.radians([0, -3, 3, 0]))
+
+def solid(acc, t, cx, cy, f, jx, jy):
+    """Put the bullet into a picture of flat shapes: in front of the ink where it is nearer than the paper, with its shadow on the paper."""
+    p = int(.35 * f); H0, W0 = acc.shape[:2]; full = acc; acc = np.pad(acc, ((p, p), (p, p), (0, 0)), constant_values=1); H, W = acc.shape[:2]     # room around the frame, so the shadow is not cut
+    n = float(SHOT(t)); m = .45
+    x0, x1 = n - bullet.LEN * 1.15 - m, n + m; y1, y0 = LINE + .75, LINE - .85
+    i0, i1 = max(int((x0 - cx) * f + W / 2), 0), min(int((x1 - cx) * f + W / 2), W); j0, j1 = max(int(H / 2 - (y1 - cy) * f), 0), min(int(H / 2 - (y0 - cy) * f), H)
+    if i1 - i0 < 2 or j1 - j0 < 2: return
+    rgb, cov, z = bullet.trace(i1 - i0, j1 - j0, f, cx + (i0 + jx - W / 2) / f, cy - (j0 + jy - H / 2) / f, n, LINE, float(YAW(t)), float(PITCH(t)), 26 * t, *bullet.METAL[S["metal"]])
+    win = acc[j0:j1, i0:i1]; ink = win[..., 0] < .5
+    sh = Image.fromarray((cov * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(float(.055 * f))); sh = np.asarray(sh, np.float32) / 255
+    ox, oy = int(.05 * f), int(.17 * f); mv = np.zeros_like(sh)
+    if ox < sh.shape[1] and oy < sh.shape[0]: mv[oy:, ox:] = sh[:sh.shape[0] - oy, :sh.shape[1] - ox]
+    win *= (1 - .42 * mv)[..., None]
+    a = (cov * ~(ink & (z < 0)))[..., None]; win[:] = win * (1 - a) + rgb * a
+    full[:] = acc[p:p + H0, p:p + W0]
 
 def shapes(t):
     out = []
@@ -142,8 +155,8 @@ def shapes(t):
         return out
     for i, L in enumerate(S["L"]): out += shot(i, t, L)
     if t < 5.6:
-        n = float(SHOT(t)); out.append(bullet(n)); v = float(SHOT(t, 1))
-        for k, (dy, a, b) in enumerate([(.0, 1.25, .8), (.085, 1.35, .45), (-.085, 1.32, .6)]):      # drawn speed lines
+        n = float(SHOT(t)); v = float(SHOT(t, 1))
+        for k, (dy, a, b) in enumerate([(.0, 1.78, .8), (.12, 1.88, .45), (-.12, 1.84, .6)]):      # drawn speed lines
             ln = b * (.45 + min(v / 30, 1.6)); wob = .02 * math.sin(t * 40 + k * 2); out.append(Polygon([(n - a, LINE + dy + .013), (n - a, LINE + dy - .013), (n - a - ln + wob, LINE + dy)]))
         for L in S["L"]:    # a drawn burst where the bullet goes in
             x0 = L["g"].intersection(box(-9, LINE - .05, 9, LINE + .05)).bounds[0]; s = t - float(np.interp(x0, SHOT(np.linspace(3.05, 5.6, 1500)), np.linspace(3.05, 5.6, 1500)))
@@ -151,17 +164,17 @@ def shapes(t):
                 r = np.random.default_rng(int(x0 * 1000) % 9999 + int(s * 24))
                 for a in np.linspace(math.radians(115), math.radians(245), 7) + r.normal(0, .08, 7):
                     if abs(a - math.pi) < .25: continue
-                    r0, r1 = .22 + s, .22 + s * 2 + r.uniform(.18, .42); q = np.array([math.cos(a), math.sin(a)]); m = np.array([-q[1], q[0]]) * .028
+                    r0, r1 = .30 + s, .30 + s * 2 + r.uniform(.18, .42); q = np.array([math.cos(a), math.sin(a)]); m = np.array([-q[1], q[0]]) * .028
                     out.append(Polygon([(x0, LINE) + q * r0 + m, (x0, LINE) + q * r0 - m, (x0, LINE) + q * r1]))
     return out
 
 
 S = {}
 def setup():
-    if not S: S["L"] = build()
+    if "L" not in S: S["L"] = build()
 
 def frame(t, W, H, n, shutter):
-    setup(); acc = np.zeros((H, W), np.float32); ss = 3
+    setup(); acc = np.zeros((H, W, 3), np.float32); ss = 2 if W >= 1000 else 3
     for k in range(n):
         ts = min(max(t + ((k + .5) / n - .5) * shutter, 0), T); cx, cy, z = CF(ts); f = W * ss / 9 * z
         knock = [(COME[0] + .36, .07), (3.44, .08)] + [(CLOSE + SHUT, .04)]; j = sum(a * math.exp(-13 * (ts - b)) * math.cos(60 * (ts - b)) for b, a in knock if ts > b); cy += j
@@ -171,27 +184,36 @@ def frame(t, W, H, n, shutter):
                 q = lambda r: [((x - cx) * f + W * ss / 2, H * ss / 2 - (y - cy) * f) for x, y in r.coords]
                 d.polygon(q(p.exterior), fill=0)
                 for h in p.interiors: d.polygon(q(h), fill=255)
-        acc += np.asarray(im, np.float32).reshape(H, ss, W, ss).mean((1, 3))
-    return (np.clip(acc / n / 255, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
+        pic = np.repeat((np.asarray(im, np.float32) / 255)[..., None], 3, 2)
+        pic = pic.reshape(H, ss, W, ss, 3).mean((1, 3))
+        if 3.05 < ts < 5.6: solid(pic, ts, cx, cy, f / ss, (k * .7549) % 1 - .5, (k * .5698) % 1 - .5)      # each sample sits at another point inside the pixel
+        acc += pic
+    return (np.clip(acc / n, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
 
 def job(a): return frame(*a).tobytes()
 
+def yuv(b, W, H):
+    """BT.709 levels written directly, so that white stays exactly white."""
+    c = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(np.float32) / 255; y = c @ np.array([.2126, .7152, .0722], np.float32)
+    h = c.reshape(H // 2, 2, W // 2, 2, 3).mean((1, 3)); yh = h @ np.array([.2126, .7152, .0722], np.float32)
+    return b"".join(np.clip(p + .5, 16, 240).astype(np.uint8).tobytes() for p in (y * 219 + 16, (h[..., 2] - yh) / 1.8556 * 224 + 128, (h[..., 0] - yh) / 1.5748 * 224 + 128))
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--still", type=float, nargs="*"); ap.add_argument("--preview", action="store_true"); ap.add_argument("--out")
+    ap = argparse.ArgumentParser(); ap.add_argument("--still", type=float, nargs="*"); ap.add_argument("--preview", action="store_true"); ap.add_argument("--out"); ap.add_argument("--metal", choices=list(bullet.METAL), default="copper")
     for x in ("samples", "size", "fps"): ap.add_argument("--" + x, type=int)
     o = ap.parse_args(); W = o.size or (540 if o.preview or o.still is not None else 1080); H = W * 16 // 9
-    fps = o.fps or (30 if o.preview else 60); n = round(T * fps); samples = o.samples or (5 if o.preview else 8)
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(out, exist_ok=True); setup()
+    fps = o.fps or (30 if o.preview else 60); n = round(T * fps); samples = o.samples or (8 if o.preview else 10)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(out, exist_ok=True); S["metal"] = o.metal; setup()
     with get_context("fork").Pool(os.cpu_count()) as pool:
         if o.still is not None:
-            for t, b in zip(o.still, pool.imap(job, [(t, W, H, samples, .4 / 60) for t in o.still])): Image.frombytes("L", (W, H), b).save(f"{o.out or out}/still-{t:05.2f}.png")
+            for t, b in zip(o.still, pool.imap(job, [(t, W, H, samples, .4 / 60) for t in o.still])): Image.frombytes("RGB", (W, H), b).save(f"{o.out or out}/still-{t:05.2f}.png")
             return
-        path = o.out or f"{out}/talaqa-mix-2d-{'preview' if o.preview else 'final'}.mp4"
+        path = o.out or f"{out}/talaqa-mix-3d-bullet-{o.metal}-{'preview' if o.preview else 'final'}.mp4"
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                                "-c:v", "libx264", "-preset", "slow", "-crf", "17" if o.preview else "14", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709",
                                "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
         for b in pool.imap(job, [(i / fps, W, H, samples, .4 / fps) for i in range(n)]):
-            ff.stdin.write((np.frombuffer(b, np.uint8) * (219 / 255) + 16.5).astype(np.uint8).tobytes() + b"\x80" * (W * H // 2))
+            ff.stdin.write(yuv(b, W, H))
         ff.stdin.close(); ff.wait(); print(path)
 
 if __name__ == "__main__": main()
