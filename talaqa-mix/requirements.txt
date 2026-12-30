@@ -1,7 +1,5 @@
 numpy
-numba
 scipy
 pillow
 fonttools
 shapely
-mapbox_earcut

@@ -1,212 +1,178 @@
-"""The mixed TALAQA logo: letters come in one by one, a bullet breaks them from the T on, and the parts fit together again.
+"""The mixed TALAQA logo, flat: letters are drawn in one by one, a bullet cuts its way through the drawing of every letter, and the cut closes.
+
+Everything is a flat black shape on white. The camera only slides and zooms.
 
   python film.py --still 1 4 7      python film.py --preview      python film.py
 """
 import argparse, math, os, subprocess
 from multiprocessing import get_context
 import numpy as np
-import mapbox_earcut
-from numba import njit
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator
-from scipy.spatial import cKDTree
-from scipy.spatial.transform import Rotation as Rot
-from shapely import affinity
-from shapely.geometry import MultiPoint, box
-from shapely.ops import voronoi_diagram
+from shapely import affinity, segmentize, transform
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
 import logo
 
-T = 9.0
-K = 1.53            # letter height; the frame is 9 wide and 16 high at distance 14
-DEPTH = .30
-COME = [-.30, .34, .74, 1.12, 1.50, 1.92]; TAKE = .46       # each letter's way in
-LINE = .02          # height of the shot
-SHOT = PchipInterpolator([3.30, 3.52, 3.62, 5.15, 5.30, 5.55], [-11, -5.2, -4.3, 4.6, 6.6, 16])     # place of the bullet's nose
-BACK = [6.15 + .15 * i for i in range(6)]; HOME = .50       # each letter's parts start back, and how long they take
-FLAT = 7.75         # when the finished logo loses its thickness
-CAM = np.array([    # t, target x y, distance, yaw, pitch, roll
-    [0.00, -3.3, .15, 4.4,  .10, .00, .00], [.30, -3.25, .05, 4.2, .06, .00, .00], [.80, -1.8, 0, 4.3, .04, .00, .00],
-    [1.20, -.6, 0, 4.3, .00, .00, .00], [1.58, .5, 0, 4.3, -.04, .00, .00], [1.96, 2.0, 0, 4.4, -.06, .00, .00],
-    [2.34, 3.1, .00, 4.7, -.04, .00, .00], [2.95, 0, 0, 14.0, .00, .00, .00], [3.30, 0, 0, 13.8, .00, .00, .00],
-    [3.62, -2.7, .05, 5.6, .50, .07, .05], [4.40, .0, .00, 5.2, .22, .04, .05], [5.10, 2.3, .00, 5.8, -.25, -.03, .02],
-    [5.75, .2, .00, 13.6, -.22, .00, .00], [6.40, 0, 0, 14.2, .10, .00, .00], [7.50, 0, 0, 13.9, .00, .00, .00], [9.00, 0, 0, 13.3, .00, .00, .00]])
+T = 8.6
+K = 1.53                                        # letter height; the frame is 9 wide and 16 high at zoom 1
+COME = [-.22, .32, .78, 1.14, 1.50, 2.02]       # each letter starts to come in
+LINE = -.20                                     # height of the shot: through the T's stem, the A's stripes, the Q's fine ring
+SHOT = PchipInterpolator([3.05, 3.30, 3.42, 5.20, 5.36, 5.60], [-9, -5.0, -4.2, 4.5, 6.4, 13])      # the bullet's nose
+CLOSE, SHUT = 6.35, .60                         # the cut starts to close, and how long that takes
+HALF = .20                                      # half the height of the cut
+CAM = np.array([    # t, x, y, zoom
+    [0.00, -3.25, .25, 2.9], [.35, -3.2, .15, 2.9], [.85, -1.9, .05, 2.7], [1.25, -.7, 0, 2.7], [1.62, .5, 0, 2.7], [2.10, 1.9, 0, 2.7], [2.45, 2.9, 0, 2.5],
+    [2.90, 0, 0, 1.0], [3.10, 0, 0, 1.02], [3.42, -2.9, -.1, 2.6], [4.30, -.2, -.1, 2.9], [5.10, 2.5, -.1, 2.6], [5.65, 0, 0, 1.0], [6.35, 0, 0, 1.04],
+    [7.10, 0, 0, 1.0], [8.60, 0, 0, 1.05]])
 CF = PchipInterpolator(CAM[:, 0], CAM[:, 1:])
 
-def camera(t):
-    x, y, dist, yaw, pitch, roll = CF(t)
-    cy, sy, cp, sp, cr, sr = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll)
-    f = np.array([sy*cp, sp, cy*cp]); r = np.array([cy, 0, -sy]); u = np.cross(f, r); r, u = cr*r + sr*u, cr*u - sr*r
-    knock = [(a + TAKE * .8, .05) for a in COME] + [(3.62, .12)] + [(b + HOME, .05) for b in BACK]
-    k = sum(a * math.exp(-14 * (t - s)) * min((t - s) / .02, 1) for s, a in knock if t > s)
-    return np.array([x, y, DEPTH / 2]) - f * dist + r * k * math.sin(t * 91) + u * k * math.sin(t * 77 + 1), np.stack([r, u, f])
-
-
-# ---------- solid parts ----------
-def solid(poly, outline):
-    """A flat shape given thickness. Returns corners, triangles and a mark: 0 face, 1 letter side, 2 broken side."""
-    V, F, C = [], [], []
-    rings = [np.array(poly.exterior.coords)[:-1]] + [np.array(h.coords)[:-1] for h in poly.interiors]
-    flat = np.concatenate(rings); ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
-    tri = mapbox_earcut.triangulate_float64(flat, ends).reshape(-1, 3); n = len(flat)
-    for z in (0., DEPTH):
-        b = len(V); V += [(x, y, z) for x, y in flat]; F += (tri + b).tolist(); C += [0] * len(tri)
-    from shapely.geometry import Point
-    for r in rings:
-        for a, b in zip(r, np.roll(r, -1, 0)):
-            m = 1 if outline.distance(Point((a + b) / 2)) < 1e-4 else 2
-            i = len(V); V += [(*a, 0), (*b, 0), (*b, DEPTH), (*a, DEPTH)]; F += [(i, i+1, i+2), (i, i+2, i+3)]; C += [m, m]
-    return np.array(V, float), np.array(F, np.int32), np.array(C, np.int32)
-
-def lathe(seg=64):
-    og = [(.5 - .56 * (1 - math.cos(math.pi / 2 * i / 22)), .004 + .175 * math.sin(math.pi / 2 * i / 22)) for i in range(23)]
-    prof = np.array(og + [(-.16, .179), (-.18, .155), (-.215, .155), (-.235, .179), (-.45, .179), (-.5, .150), (-.48, .10), (-.48, .001)])
-    a = np.arange(seg) * 2 * math.pi / seg
-    V = np.concatenate([np.stack([np.full(seg, x), r*np.cos(a), r*np.sin(a)], 1) for x, r in prof]); F, C = [], []
-    for i in range(len(prof) - 1):
-        for j in range(seg):
-            p, q = i*seg + j, i*seg + (j+1) % seg; F += [(p, q, p+seg), (q, q+seg, p+seg)]
-            C += [4 if j % 16 < 2 and -.45 < prof[i][0] < .1 else 3] * 2
-    return V, np.array(F, np.int32), np.array(C, np.int32)
-
-def build():
-    rng = np.random.default_rng(5); parts = []; G = [affinity.scale(g, K, K, origin=(0, 0)) for g in logo.letters()]
-    for li, g in enumerate(G):
-        x0, y0, x1, y1 = g.bounds
-        while True:         # few, large pieces; smaller ones only where the bullet goes through
-            pts = np.concatenate([np.stack([rng.uniform(x0, x1, 2), LINE + rng.normal(0, .12, 2)], 1), np.stack([rng.uniform(x0, x1, 5), rng.uniform(y0, y1, 5)], 1)])
-            if cKDTree(pts).query(pts, 2)[0][:, 1].min() > .34: break
-        cells = voronoi_diagram(MultiPoint(pts), envelope=box(x0 - 1, y0 - 1, x1 + 1, y1 + 1))
-        for c in cells.geoms:
-            q = g.intersection(c)
-            for p in getattr(q, "geoms", [q]):
-                if p.geom_type != "Polygon" or p.area < 1e-5: continue
-                V, F, C = solid(p, g.boundary); c0 = np.array([p.centroid.x, p.centroid.y, DEPTH / 2])
-                parts.append(dict(letter=li, c=c0, V=V - c0, F=F, C=C, area=p.area))
-    n = len(parts); c = np.array([p["c"] for p in parts]); small = 1 / (1 + np.array([p["area"] for p in parts]) * 4)
-    tt = np.linspace(3.3, 5.55, 4000); dy = c[:, 1] - LINE
-    hit = np.interp(c[:, 0], SHOT(tt), tt) + np.abs(dy) * .10
-    side = np.sign(dy + rng.normal(0, .05, n))
-    vel = np.stack([rng.normal(.5, .55, n), side * (rng.uniform(.8, 3.6, n) + np.abs(dy) * 1.3), rng.normal(0, .8, n)], 1)
-    ax = rng.normal(0, 1, (n, 3)); ax /= np.linalg.norm(ax, axis=1, keepdims=True)
-    return dict(parts=parts, G=G, c=c, hit=hit, vel=vel, turn=ax * (rng.uniform(.6, 1.9, n) * (.6 + small))[:, None],
-                back=np.array([BACK[p["letter"]] for p in parts]) + rng.uniform(0, .10, n), bullet=lathe())
 
 def ease(u): u = min(max(u, 0), 1); return 1 - (1 - u) ** 3
+def inout(u): u = min(max(u, 0), 1); return u * u * (3 - 2 * u)
+def ring(s, f, d): return math.exp(-d * s) * math.sin(f * s) if s > 0 else 0.
+def parts(g): return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and not p.is_empty]
 
-def settle(u, f=11, d=5): return math.exp(-d * u) * math.sin(f * u) if u > 0 else 0
-
-def arrive(i, t, g):
-    """How each letter comes in, by its own shape: (turn, pivot, move), or None while it is away."""
-    u = (t - COME[i]) / TAKE; x0, y0, x1, y1 = g.bounds; w = max(u, 0); e = ease(w); z = DEPTH / 2
-    if u < 0: return None
-    late = (t - COME[i] - TAKE)
-    if i == 0:              # T, heavy: falls and thuds
-        y = 6 * (1 - w * w / .64) if w < .8 else .16 * abs(math.sin((w - .8) * 9)) * math.exp(-(w - .8) * 4)
-        return Rot.identity(), (0, 0, 0), (0, y, 0)
-    if i == 1:              # striped A: slides in, leans back as it brakes
-        return Rot.from_euler("z", -.42 * (1 - e) + .10 * settle(late)), (x1, y0, z), (6 * (1 - e), 0, 0)
-    if i == 2:              # L: stands up on its foot
-        a = math.pi / 2 * (1 - min(w, 1) ** 2) if w < 1 else -.16 * settle(late, 14)
-        return Rot.from_euler("x", a), (0, y0, DEPTH), (0, 0, 0)
-    if i == 3:              # round a: rolls in
-        d = 5 * (1 - e); return Rot.from_euler("z", -d / (K / 2) + .08 * settle(late)), ((x0 + x1) / 2, 0, z), (d, 0, 0)
-    if i == 4:              # Q: spins like a coin
-        s = ease(w * .8); return Rot.from_euler("y", 3 * math.pi * 2 * (1 - s)), ((x0 + x1) / 2, 0, z), (0, 0, 9 * (1 - ease(w * 1.2)))
-    return Rot.from_euler("z", .10 * settle(late)), (x0, y0, z), (0, -6 * (1 - e) + .10 * settle(late), 0)     # last a: jumps up
-
-def pose(d, t):
-    out = []; ent = [arrive(i, t, g) for i, g in enumerate(d["G"])] if t < 3.2 else None
-    for i, p in enumerate(d["parts"]):
-        c = d["c"][i]; R = Rot.identity(); pos = c
-        if ent:
-            a = ent[p["letter"]]
-            if a is None: continue
-            R, piv, mv = a; pos = R.apply(c - piv) + piv + mv
-        elif t > d["hit"][i]:
-            stop = d["back"][i]; f = lambda s: .62 * (1 - math.exp(-5 * s)) + .26 * s
-            m = f(min(t, stop) - d["hit"][i]); g = 0
-            if t > stop:
-                u = min((t - stop) / HOME, 1); g = u * u * (2.6 * u - 1.6) if u < 1 else 1        # draws back first, then snaps home
-                g = max(g, -.12)
-            q = 1 - g; pos = c + d["vel"][i] * m * q; R = Rot.from_rotvec(d["turn"][i] * m * q)
-            if g == 1: pos = c + np.array([0, 0, -.12 * settle(t - stop - HOME, 22, 9)])
-        V = p["V"]
-        if t > FLAT:        # thickness goes away, and the exact flat logo stays
-            q = 1 - .99 * ease((t - FLAT) / .45); V = V * [1, 1, q]; pos = pos + np.array([0, 0, (q - 1) * DEPTH / 2])
-        out.append((V, p["F"], p["C"], R.as_matrix(), pos))
-    if 3.30 < t < 5.55:
-        V, F, C = d["bullet"]; n = float(SHOT(t))
-        out.append((V * 1.30, F, C, Rot.from_euler("x", 11 * t).as_matrix(), np.array([n - .65, LINE, DEPTH / 2])))
+def build():
+    rng = np.random.default_rng(8); G = [affinity.scale(g, K, K, origin=(0, 0)) for g in logo.letters()]; out = []
+    for i, g in enumerate(G):
+        g = segmentize(g, .05); x0, y0, x1, y1 = g.bounds; L = dict(g=g, box=(x0, y0, x1, y1))
+        # the torn way through, uneven like a real hole
+        n = 26; xs = np.linspace(x0 - .1, x1 + .1, n)
+        L["way"] = (xs, HALF * (1 + rng.normal(0, .16, n)), HALF * (1 + rng.normal(0, .16, n)))
+        # cracks run up and down from the cut
+        L["cracks"] = []
+        for k in range(5):
+            sgn = 1 if k % 2 else -1; x = rng.uniform(x0 + .12 * (x1 - x0), x1 - .1 * (x1 - x0)); a = rng.uniform(-.7, .7); p = [(x, LINE + sgn * HALF * .7)]
+            for _ in range(5):
+                l = rng.uniform(.07, .16); a += rng.normal(0, .45); p.append((p[-1][0] + l * math.sin(a), p[-1][1] + sgn * l * math.cos(a)))
+            L["cracks"].append((x, np.array(p), rng.uniform(.045, .075)))
+        # flat chips: what the bullet pushes out of the letter
+        ink = g.intersection(box(x0, LINE - HALF, x1, LINE + HALF)); L["chips"] = []
+        while len(L["chips"]) < 7:
+            x, y = rng.uniform(x0, x1), rng.uniform(LINE - HALF, LINE + HALF)
+            if ink.buffer(.02).covers(Polygon([(x, y), (x + .01, y), (x, y + .01)])):
+                m = rng.integers(3, 6); a = np.sort(rng.uniform(0, 2 * math.pi, m)); r = rng.uniform(.07, .19) * rng.uniform(.6, 1.1, m)
+                if np.max(np.diff(np.append(a, a[0] + 2 * math.pi))) > 2.6: continue
+                up = 1 if y > LINE else -1
+                L["chips"].append((x, y, np.stack([r * np.cos(a), r * np.sin(a)], 1), rng.uniform(.6, 2.6), up * rng.uniform(1.2, 3.6) + .6, rng.normal(0, 5)))
+        out.append(L)
     return out
 
 
-@njit(cache=True, fastmath=True)
-def ss(a, b, x):
-    x = min(max((x - a) / (b - a), 0.), 1.); return x * x * (3 - 2 * x)
+def enter(i, t, L):
+    """How each letter is drawn in, by its own design."""
+    g = L["g"]; x0, y0, x1, y1 = L["box"]; s = t - COME[i]
+    if s < 0: return None
+    if i == 0:              # T, heavy: drops, squashes, stands
+        u = s / .36
+        if u < 1: return affinity.scale(affinity.translate(g, 0, 5 * (1 - u * u)), .94, 1.10, origin=((x0 + x1) / 2, y0))
+        q = -.20 * math.exp(-9 * (s - .36)) * math.cos(24 * (s - .36)); return affinity.scale(g, 1 - q * .6, 1 + q, origin=((x0 + x1) / 2, y0))
+    if i == 1:              # A: the triangle slides in, then its stripes shoot up one after another
+        xs, ys = x0 + .585 * K, y0 + .50 * K; zone = box(x0 - .1, y0 - .1, xs, ys)
+        body = affinity.skew(affinity.translate(g.difference(zone), 5 * (1 - ease(s / .34)), 0), 14 * ring(s - .30, 22, 9), 0, origin=(x1, y0)); st = []
+        for k in range(8):
+            h = ease((s - .24 - .035 * (7 - k)) / .16)
+            if h > 0: st.append(box(x0 + (xs - x0) * k / 8 - .005, y0 - .1, x0 + (xs - x0) * (k + 1) / 8 + .005, y0 + .50 * K * h))
+        return unary_union([body, g.intersection(unary_union(st))]) if st else body
+    if i == 2:              # L: a line goes up, turns into the foot
+        up = box(x0, y0, x0 + .27 * K, y0 + K * ease(s / .22)); return g.intersection(unary_union([up, box(x0, y0, x0 + (x1 - x0) * ease((s - .16) / .22), y0 + .23 * K)]))
+    if i == 3:              # round a: rolls in
+        d = 4.5 * (1 - ease(s / .42)); return affinity.rotate(affinity.translate(g, d, 0), -d / (K / 2) + .12 * ring(s - .42, 18, 7), origin=((x0 + x1) / 2 + d, 0), use_radians=True)
+    if i == 4:              # Q: drawn round like with a compass
+        u = inout(s / .50)
+        if u >= 1: return g
+        a = np.linspace(0, 2 * math.pi * u, 50) + math.radians(250); c = ((x0 + x1) / 2, 0)
+        return g.intersection(Polygon([c] + [(c[0] + 3 * math.cos(-b), 3 * math.sin(-b)) for b in a]).buffer(0)) if u > .01 else None
+    e = ease(s / .30)       # last a: jumps up from below
+    return affinity.rotate(affinity.translate(g, 0, -4 * (1 - e)), .16 * ring(s - .22, 17, 6), origin=(x0, y0), use_radians=True)
 
-@njit(cache=True, fastmath=True)
-def draw(img, zb, V, F, C, cp, M, jx, jy):
-    """V is already in the world. Flat black faces, grey broken sides."""
-    H, W = zb.shape; foc = 1.75 * H / 2; n = len(V); X = np.empty(n); Y = np.empty(n); Z = np.empty(n)
-    for i in range(n):
-        x = V[i, 0]-cp[0]; y = V[i, 1]-cp[1]; z = V[i, 2]-cp[2]
-        a = M[0, 0]*x + M[0, 1]*y + M[0, 2]*z; b = M[1, 0]*x + M[1, 1]*y + M[1, 2]*z; c = M[2, 0]*x + M[2, 1]*y + M[2, 2]*z
-        Z[i] = 1/c if c > .15 else -1.; X[i] = W*.5 + jx + foc*a*Z[i]; Y[i] = H*.5 + jy - foc*b*Z[i]
-    for f in range(len(F)):
-        A = F[f, 0]; B = F[f, 1]; D = F[f, 2]
-        if Z[A] < 0 or Z[B] < 0 or Z[D] < 0: continue
-        ax = V[B]-V[A]; bx = V[D]-V[A]
-        nx = ax[1]*bx[2]-ax[2]*bx[1]; ny = ax[2]*bx[0]-ax[0]*bx[2]; nz = ax[0]*bx[1]-ax[1]*bx[0]
-        l = math.sqrt(nx*nx+ny*ny+nz*nz)
-        if l < 1e-14: continue
-        nx /= l; ny /= l; nz /= l
-        e = V[A]-cp; l = math.sqrt(e[0]**2+e[1]**2+e[2]**2); ex = e[0]/l; ey = e[1]/l; ez = e[2]/l
-        dn = nx*ex+ny*ey+nz*ez
-        if dn > 0: nx = -nx; ny = -ny; nz = -nz; dn = -dn
-        rx = ex-2*dn*nx; ry = ey-2*dn*ny; rz = ez-2*dn*nz
-        key = ss(.70, .98, -.45*rx + .70*ry - .55*rz); m = C[f]
-        if m == 0:          # one even tone over a whole face
-            if nx*M[2, 0]+ny*M[2, 1]+nz*M[2, 2] > 0: nx = -nx; ny = -ny; nz = -nz
-            dn = nx*M[2, 0]+ny*M[2, 1]+nz*M[2, 2]
-            s = .10 * ss(.70, .98, -.45*(M[2, 0]-2*dn*nx) + .70*(M[2, 1]-2*dn*ny) - .55*(M[2, 2]-2*dn*nz))
-        elif m == 1: s = .012 + .05 * max(ny, 0.) + .10 * key
-        elif m == 2: s = .035 + .11 * max(-.35*nx + .75*ny - .55*nz, 0.) + .10 * key
-        else:
-            s = .010 + .75 * ss(.84, .97, -.42*rx + .62*ry - .66*rz) + .40 * ss(.9, .98, .75*rx - .15*ry - .64*rz) + .10*(.5+.5*ry)**3 + .3*(1+dn)**4
-            if m == 4: s *= .25
-        s = min(s, 1.)
-        xa = X[A]; ya = Y[A]; xb = X[B]; yb = Y[B]; xc = X[D]; yc = Y[D]; ar = (xb-xa)*(yc-ya)-(xc-xa)*(yb-ya)
-        if abs(ar) < 1e-9: continue
-        ia = 1/ar
-        x0 = max(int(math.ceil(min(xa, xb, xc)-.5)), 0); x1 = min(int(math.floor(max(xa, xb, xc)-.5)), W-1)
-        y0 = max(int(math.ceil(min(ya, yb, yc)-.5)), 0); y1 = min(int(math.floor(max(ya, yb, yc)-.5)), H-1)
-        for yy in range(y0, y1+1):
-            for xx in range(x0, x1+1):
-                qx = xx+.5; qy = yy+.5
-                w2 = ((xb-xa)*(qy-ya)-(qx-xa)*(yb-ya))*ia; w1 = ((qx-xa)*(yc-ya)-(xc-xa)*(qy-ya))*ia; w0 = 1-w1-w2
-                if w0 < -1e-7 or w1 < -1e-7 or w2 < -1e-7: continue
-                zz = w0*Z[A]+w1*Z[B]+w2*Z[D]
-                # where two parts meet, the face wins over the hidden side
-                if zz > zb[yy, xx] + (1e-6 if m else -1e-7): zb[yy, xx] = zz; img[yy, xx] = s
+
+def shot(i, t, L):
+    """The letter while and after the bullet goes through it. Returns flat shapes to fill."""
+    g = L["g"]; x0, y0, x1, y1 = L["box"]; nose = float(SHOT(min(t, 5.6))); c = 1 - inout((t - CLOSE - .035 * i) / SHUT)
+    if nose < x0 - .02 or c <= 0:
+        k = t - CLOSE - .035 * i - SHUT         # shut: one small bounce
+        return [affinity.scale(g, 1 + .05 * ring(k, 26, 9), 1 - .09 * ring(k, 26, 9), origin=((x0 + x1) / 2, 0))] if k > 0 else [g]
+    tt = np.linspace(3.05, 5.6, 1500); when = lambda x: float(np.interp(x, SHOT(tt), tt)); s = t - when(x0)
+    if i == 1:              # the A's stripes tremble like strings
+        xs = x0 + .585 * K; s2 = t - when(x0 + .05)
+        def bend(p):
+            q = p.copy(); m = (p[:, 0] < xs - .01) & (p[:, 1] < y0 + .5 * K); h = np.clip((y0 + .5 * K - p[:, 1]) / (.5 * K), 0, 1)
+            q[:, 0] += m * h ** 1.5 * (.10 * math.exp(-1.7 * s2) * np.sin(30 * s2 - (p[:, 0] - x0) * 9)) * c; return q
+        if s2 > 0: g = transform(g, bend).buffer(0)
+    xs, up, dn = L["way"]; tip = min(nose, x1 + .1); keep = xs < tip
+    if keep.any():
+        px = np.append(xs[keep], tip); back = np.clip((tip - px) / .45, 0, 1) ** .5       # the cut follows the bullet's point
+        hi = LINE + np.append(up[keep], up[keep][-1]) * back * c; lo = LINE - np.append(dn[keep], dn[keep][-1]) * back * c
+        cut = [Polygon(list(zip(px, hi)) + list(zip(px[::-1], lo[::-1]))).buffer(0)]
+    else: cut = []
+    for x, p, w in L["cracks"]:
+        v = ease((t - when(x) - .02) / .22) * c
+        if v <= 0: continue
+        m = max(int(np.ceil(v * (len(p) - 1))), 1) + 1; q = p[:m]; d = np.gradient(q, axis=0); nn = np.stack([-d[:, 1], d[:, 0]], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9
+        wd = (w * v * np.linspace(1, 0, m))[:, None]; cut.append(Polygon(np.concatenate([q + nn * wd, (q - nn * wd)[::-1]])).buffer(0))
+    if cut: g = g.difference(unary_union(cut))
+    out = []; e = max(t - when((x0 + x1) / 2), 0); open_ = (1 - math.exp(-9 * e) * math.cos(17 * e)) * c
+    for sgn in (1, -1):     # the two halves are pushed apart
+        h = g.intersection(box(-99, LINE, 99, 99) if sgn > 0 else box(-99, -99, 99, LINE))
+        if h.is_empty: continue
+        out.append(affinity.rotate(affinity.translate(h, 0, sgn * .085 * open_), sgn * (.028 if i % 2 else -.022) * open_, origin=((x0 + x1) / 2, LINE), use_radians=True))
+    for x, y, p, vx, vy, w in L["chips"]:
+        d = (t - when(x)) * (1 if t < CLOSE else 1)
+        if d <= 0: continue
+        d = (CLOSE - when(x)) * c ** .8 if t > CLOSE else d
+        f = .5 * (1 - math.exp(-5 * d)) + .35 * d; cs, sn = math.cos(w * d), math.sin(w * d); q = p @ np.array([[cs, sn], [-sn, cs]])
+        out.append(Polygon(q + [x + vx * f, y + vy * f * 1.5 - 1.9 * d * d]))
+    return out
+
+
+def bullet(nose):
+    """Flat outline of a bullet with two white rings."""
+    r, l = .145, 1.12; a = np.linspace(0, math.pi / 2, 16); tip = [(nose - .50 * (1 - math.cos(b)), r * math.sin(b)) for b in a]
+    body = Polygon([(x, LINE + y) for x, y in tip + [(nose - l, r), (nose - l, -r)] + [(x, -y) for x, y in tip[::-1]]])
+    return body.difference(unary_union([box(nose - .74, LINE - 1, nose - .705, LINE + 1), box(nose - 1.02, LINE - 1, nose - .985, LINE + 1)]))
+
+def shapes(t):
+    out = []
+    if t < 3.0:
+        for i, L in enumerate(S["L"]):
+            g = enter(i, t, L)
+            if g is not None: out.append(g)
+        return out
+    for i, L in enumerate(S["L"]): out += shot(i, t, L)
+    if t < 5.6:
+        n = float(SHOT(t)); out.append(bullet(n)); v = float(SHOT(t, 1))
+        for k, (dy, a, b) in enumerate([(.0, 1.25, .8), (.085, 1.35, .45), (-.085, 1.32, .6)]):      # drawn speed lines
+            ln = b * (.45 + min(v / 30, 1.6)); wob = .02 * math.sin(t * 40 + k * 2); out.append(Polygon([(n - a, LINE + dy + .013), (n - a, LINE + dy - .013), (n - a - ln + wob, LINE + dy)]))
+        for L in S["L"]:    # a drawn burst where the bullet goes in
+            x0 = L["g"].intersection(box(-9, LINE - .05, 9, LINE + .05)).bounds[0]; s = t - float(np.interp(x0, SHOT(np.linspace(3.05, 5.6, 1500)), np.linspace(3.05, 5.6, 1500)))
+            if 0 < s < .13:
+                r = np.random.default_rng(int(x0 * 1000) % 9999 + int(s * 24))
+                for a in np.linspace(math.radians(115), math.radians(245), 7) + r.normal(0, .08, 7):
+                    if abs(a - math.pi) < .25: continue
+                    r0, r1 = .22 + s, .22 + s * 2 + r.uniform(.18, .42); q = np.array([math.cos(a), math.sin(a)]); m = np.array([-q[1], q[0]]) * .028
+                    out.append(Polygon([(x0, LINE) + q * r0 + m, (x0, LINE) + q * r0 - m, (x0, LINE) + q * r1]))
+    return out
 
 
 S = {}
 def setup():
-    if not S: S.update(build())
-
-def halton(i, b):
-    f, r = 1., 0.
-    while i: f /= b; r += f * (i % b); i //= b
-    return r
+    if not S: S["L"] = build()
 
 def frame(t, W, H, n, shutter):
-    setup(); acc = np.zeros((H, W), np.float32)
-    for s in range(n):
-        ts = min(max(t + ((s + .5) / n - .5) * shutter, 0), T); cp, M = camera(ts); M = np.ascontiguousarray(M)
-        img = np.ones((H, W), np.float32); zb = np.zeros((H, W)); jx, jy = halton(s+1, 2)-.5, halton(s+1, 3)-.5
-        for V, F, C, R, pos in pose(S, ts): draw(img, zb, V @ R.T + pos, F, C, cp, M, jx, jy)
-        acc += img
-    return (np.clip(acc / n, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
+    setup(); acc = np.zeros((H, W), np.float32); ss = 3
+    for k in range(n):
+        ts = min(max(t + ((k + .5) / n - .5) * shutter, 0), T); cx, cy, z = CF(ts); f = W * ss / 9 * z
+        knock = [(COME[0] + .36, .07), (3.44, .08)] + [(CLOSE + SHUT, .04)]; j = sum(a * math.exp(-13 * (ts - b)) * math.cos(60 * (ts - b)) for b, a in knock if ts > b); cy += j
+        im = Image.new("L", (W * ss, H * ss), 255); d = ImageDraw.Draw(im)
+        for g in shapes(ts):
+            for p in parts(g):
+                q = lambda r: [((x - cx) * f + W * ss / 2, H * ss / 2 - (y - cy) * f) for x, y in r.coords]
+                d.polygon(q(p.exterior), fill=0)
+                for h in p.interiors: d.polygon(q(h), fill=255)
+        acc += np.asarray(im, np.float32).reshape(H, ss, W, ss).mean((1, 3))
+    return (np.clip(acc / n / 255, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
 
 def job(a): return frame(*a).tobytes()
 
@@ -214,18 +180,17 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--still", type=float, nargs="*"); ap.add_argument("--preview", action="store_true"); ap.add_argument("--out")
     for x in ("samples", "size", "fps"): ap.add_argument("--" + x, type=int)
     o = ap.parse_args(); W = o.size or (540 if o.preview or o.still is not None else 1080); H = W * 16 // 9
-    fps = o.fps or (30 if o.preview else 60); n = round(T * fps); samples = o.samples or (12 if o.preview else 24)
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(out, exist_ok=True)
-    frame(4, 54, 96, 1, 0); print(len(S["parts"]), "parts", flush=True)
+    fps = o.fps or (30 if o.preview else 60); n = round(T * fps); samples = o.samples or (5 if o.preview else 8)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(out, exist_ok=True); setup()
     with get_context("fork").Pool(os.cpu_count()) as pool:
         if o.still is not None:
-            for t, b in zip(o.still, pool.imap(job, [(t, W, H, samples, .5 / 60) for t in o.still])): Image.frombytes("L", (W, H), b).save(f"{o.out or out}/still-{t:05.2f}.png")
+            for t, b in zip(o.still, pool.imap(job, [(t, W, H, samples, .4 / 60) for t in o.still])): Image.frombytes("L", (W, H), b).save(f"{o.out or out}/still-{t:05.2f}.png")
             return
-        path = o.out or f"{out}/talaqa-mix-{'preview' if o.preview else 'final'}.mp4"
+        path = o.out or f"{out}/talaqa-mix-2d-{'preview' if o.preview else 'final'}.mp4"
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                                "-c:v", "libx264", "-preset", "slow", "-crf", "17" if o.preview else "14", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709",
                                "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
-        for b in pool.imap(job, [(i / fps, W, H, samples, .5 / fps) for i in range(n)]):
+        for b in pool.imap(job, [(i / fps, W, H, samples, .4 / fps) for i in range(n)]):
             ff.stdin.write((np.frombuffer(b, np.uint8) * (219 / 255) + 16.5).astype(np.uint8).tobytes() + b"\x80" * (W * H // 2))
         ff.stdin.close(); ff.wait(); print(path)
 
