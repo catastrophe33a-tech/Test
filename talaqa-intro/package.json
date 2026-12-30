@@ -1,0 +1,16 @@
+{
+  "name": "talaqa-intro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "still": "node scripts/render.mjs --still",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "d3-delaunay": "^6.0.6",
+    "esbuild": "^0.28.2",
+    "opentype.js": "^2.0.2",
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.188.0"
+  }
+}
