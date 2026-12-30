@@ -27,8 +27,8 @@ self.GlobeControl = function () {
   }
   const slot = () => ({ seen: -1e9, pinch: false, gap: 1, palm: 0.2, wrist: null, pts: null, up: 0, x: smooth(), y: smooth() });
 
-  const g = { visible: false, x: 0, y: 0, d: 0.5, yaw: HOME.yaw, pitch: HOME.pitch, spin: 0, armed: -1e9, holding: false, spinning: false, born: 0, slots: [slot(), slot()] };
-  let turn = null, way = 1, poseAt = -1e9, heldFrom = 0;
+  const g = { visible: false, x: 0, y: 0, d: 0.5, yaw: HOME.yaw, pitch: HOME.pitch, roll: 0, spin: 0, cube: false, one: null, armed: -1e9, holding: false, spinning: false, born: 0, slots: [slot(), slot()] };
+  let wheel = null, turn = null, way = 1, poseAt = -1e9, heldFrom = 0;
 
   function shape(p) {
     const palm = Math.max(far(p[0], p[9]), 1.25 * far(p[5], p[17]), 0.02); // the width stands in when the palm is tipped away
@@ -39,11 +39,16 @@ self.GlobeControl = function () {
   function put(s, p, t) {
     const m = shape(p);
     if (t - s.seen > GRACE) { s.pinch = false; s.up = 0; s.x = smooth(); s.y = smooth(); }
-    s.pinch = m.gap < (s.pinch ? FREE : HOLD); s.gap = m.gap; s.palm = m.palm; s.wrist = p[0]; s.pts = p; s.seen = t;
+    const was = s.pinch; s.pinch = m.gap < (was ? FREE : HOLD); if (s.pinch && !was) s.pinchAt = t; s.gap = m.gap; s.palm = m.palm; s.wrist = p[0]; s.pts = p; s.seen = t;
     // Two readings start the two-finger pose, and two in a row that miss it end it. A folded ring finger is asked for only at the start.
     s.up = m.two && !s.pinch && (m.folded || s.up >= 2) ? Math.min(4, s.up + (s.up >= 2 ? 2 : 1)) : Math.max(0, s.up - 1);
     s.x.put((p[4].x + p[8].x) / 2, t); s.y.put((p[4].y + p[8].y) / 2, t);
   }
+
+  // How far something has turned since it was taken hold of, in either direction.
+  const since = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  const tilt = s => Math.atan2(s.pts[9].x - s.wrist.x, s.wrist.y - s.pts[9].y); // clockwise on the screen
+  const between = t => { const a = p2(g.slots[0], t), b = p2(g.slots[1], t); return Math.atan2(b.y - a.y, b.x - a.x); };
 
   // A reading: hands as lists of 21 points, and the time their picture was taken.
   g.read = function (hands, t) {
@@ -70,14 +75,22 @@ self.GlobeControl = function () {
         else if (t - g.armed < 1500 && gap > APART * palm) { g.visible = true; g.born = t; heldFrom = -1e9; Object.assign(g, target(t)); g.d *= 0.5; }
       }
       if (!g.holding) heldFrom = g.visible && g.born === t ? -1e9 : t;
-      g.holding = g.visible;
-    } else g.holding = false;
+      g.holding = g.visible; g.one = null;
+      if (g.cube) { const w = between(t); if (wheel) g.rollTo = wheel.roll + (wheel.sum += since(w, wheel.last)); else wheel = { roll: g.roll, sum: 0 }; wheel.last = w; }
+    } else { g.holding = false; wheel = null; }
     spinBy(on, held, t);
+    // The cube is held by one hand too: it moves with the pinch, and turns with the wrist.
+    const s = g.cube && g.visible && held.length === 1 && !g.spinning ? held[0] : null;
+    if (!s) g.one = null;
+    else if (!g.one || g.one.s !== s) {
+      const p = p2(s, t); g.one = { s, x: g.x - p.x, y: g.y - p.y, roll: g.roll, sum: 0, last: tilt(s) }; g.rollTo = g.roll;
+      if (s.pinchAt === t) g.spin = 0;
+    } else if (s.seen === t) { const w = tilt(s); g.one.sum += since(w, g.one.last); g.one.last = w; g.rollTo = g.one.roll + g.one.sum; }
   }
   const p2 = (s, t) => ({ x: s.x.at(t), y: s.y.at(t) });
   function target(t) {
     const a = p2(g.slots[0], t), b = p2(g.slots[1], t);
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: clamp(far(a, b) * 0.85, MIN, MAX) };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: clamp(far(a, b) * (g.cube ? 1.1 : 0.85), MIN, MAX) };
   }
 
   // One hand holds and two raised fingers of the other turn it, the way they move. Held still, they keep it turning.
@@ -103,6 +116,9 @@ self.GlobeControl = function () {
       const to = target(now), soft = Math.exp(-(now - heldFrom) / 130), k = 1 - Math.exp(-dt / (0.026 + 0.22 * soft)); // caught gently, then followed closely
       g.x += (to.x - g.x) * k; g.y += (to.y - g.y) * k; g.d += (to.d - g.d) * k;
     }
+    if (g.one && now - g.one.s.seen > GRACE) g.one = null;
+    if (g.one) { const p = p2(g.one.s, now), k = 1 - Math.exp(-dt / 0.026); g.x += (p.x + g.one.x - g.x) * k; g.y += (p.y + g.one.y - g.y) * k; }
+    if (g.cube && (g.one || g.holding)) g.roll += (g.rollTo - g.roll) * (1 - Math.exp(-dt / 0.07));
     if (g.spin) {
       g.yaw += g.spin * dt;
       if (!g.spinning) { const v = Math.abs(g.spin), n = v - (DRAG * v + FRICTION) * dt; g.spin = n > 0 ? Math.sign(g.spin) * n : 0; }
@@ -110,10 +126,13 @@ self.GlobeControl = function () {
   };
   g.point = (i, now) => { const s = g.slots[i]; return now - s.seen < GRACE + 150 ? { ...p2(s, now), gap: s.gap * s.palm, near: s.gap < 0.95, pinch: s.pinch } : null; };
   // Fingers on the glass, for use without a camera.
-  g.drag = (dx, dy) => { g.yaw += dx / g.d * 2; g.pitch = clamp(g.pitch + dy / g.d * 2, -1.3, 1.3); g.spin = 0; };
+  g.drag = (x, y) => { const c = Math.cos(g.roll), n = Math.sin(g.roll), dx = x * c + y * n, dy = y * c - x * n; g.yaw += dx / g.d * 2; g.pitch = clamp(g.pitch + dy / g.d * 2, -1.3, 1.3); g.spin = 0; };
   g.fling = v => { g.spin = clamp(v / g.d * 2, -FASTEST, FASTEST); };
   g.size = d => { g.d = clamp(d, MIN, MAX); };
   g.show = (x, y, d) => Object.assign(g, { visible: true, holding: false, x, y, d });
-  g.reset = () => { Object.assign(g, HOME, { visible: false, holding: false, spinning: false, spin: 0, armed: -1e9 }); g.slots.forEach(s => { s.seen = -1e9; s.pinch = false; }); };
+  g.reset = () => {
+    Object.assign(g, HOME, { visible: false, holding: false, spinning: false, spin: 0, armed: -1e9, one: null, roll: 0, rollTo: 0 }); wheel = null;
+    if (g.cube) Object.assign(g, { visible: true, x: 0, y: 0, d: 0.62, yaw: 0.6, pitch: 0.45 }); g.slots.forEach(s => { s.seen = -1e9; s.pinch = false; });
+  };
   return g;
 };

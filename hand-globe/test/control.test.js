@@ -55,3 +55,20 @@ test('it trails the hands by less than the age of the reading, and does not shak
   play(g, t, 4, () => both(0.62).map(h => { const a = n(), b = n(); return h.map(p => ({ x: p.x + a, y: p.y + b })); }), s => s > 1 && y.push(g.x));
   const m = y.reduce((a, b) => a + b) / y.length, r = Math.sqrt(y.reduce((a, b) => a + (b - m) ** 2, 0) / y.length); console.log('shake', r.toFixed(5)); assert(r < 0.0016);
 });
+
+const rotated = (h, a, cx, cy) => h.map(p => ({ x: cx + (p.x - cx) * Math.cos(a) - (p.y - cy) * Math.sin(a), y: cy + (p.x - cx) * Math.sin(a) + (p.y - cy) * Math.cos(a) }));
+const cube = () => { const g = self.GlobeControl(); g.cube = true; g.reset(); return g; };
+test('the cube is there at once, and one pinch moves it without a jump', () => {
+  const g = cube(); assert(g.visible); let t = play(g, 1000, 0.5, () => [hand(0.3, 0.1)]); assert(Math.abs(g.x) < 0.01);
+  t = play(g, t, 1, s => [hand(0.3 - Math.min(0.4, s), 0.1)]); assert(Math.abs(g.x + 0.4) < 0.02, g.x);
+  t = play(g, t, 1, () => [hand(-0.1, 0.1, { open: true })]); const x = g.x; play(g, t, 1, () => [hand(0.4, 0.1, { open: true })]); assert(Math.abs(g.x - x) < 0.01);
+});
+test('the wrist turns the cube, and two hands resize and turn it', () => {
+  const g = cube(); let t = play(g, 1000, 0.4, () => [hand(0, 0)]); t = play(g, t, 1, s => [rotated(hand(0, 0), Math.min(0.6, s), 0, 0)]); assert(Math.abs(g.roll - 0.6) < 0.03, g.roll);
+  t = play(g, t, 0.5, () => []); const d0 = g.d, r0 = g.roll; t = play(g, t, 0.5, () => both(0.3)); t = play(g, t, 1.2, s => both(0.3 + Math.min(0.4, s)).map(h => h.map(p => ({ x: p.x, y: p.y + (h[4].x > 0 ? 1 : -1) * Math.min(0.15, s * 0.2) })))); 
+  assert(g.d > 0.7 && Math.abs(g.roll - r0 - Math.atan2(0.3, 0.7)) < 0.05, g.d + ' ' + (g.roll - r0));
+});
+test('two raised fingers spin the cube, and it slows down while still held', () => {
+  const g = cube(); let t = play(g, 1000, 0.4, () => [hand(-0.4, 0)]); t = play(g, t, 0.8, s => [hand(-0.4, 0), hand(0.1 + Math.min(0.4, s), 0, { two: true })]); assert(g.spinning && g.spin > 1);
+  const v = g.spin; play(g, t, 1, () => [hand(-0.4, 0)]); assert(g.spin > 0 && g.spin < v);
+});

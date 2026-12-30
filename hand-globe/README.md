@@ -8,6 +8,7 @@ Open link, no account needed, once GitHub Pages is on for this branch: https://c
 - Both pinches move and resize it.
 - One pinch, and two raised fingers of the other hand: it turns the way they move, then slows down by itself.
 - Without a camera it works by touch.
+- «مكعب» (or `#cube` at the end of the link) puts a coloured cube there instead: one pinch moves it, the wrist turns it, two pinches resize it, two raised fingers spin it.
 
 ## Why it is quick on a phone
 

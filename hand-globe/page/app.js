@@ -28,8 +28,8 @@
     if (view) {
       earth.classList.toggle('on', g.visible);
       if (g.visible) {
-        const key = g.yaw.toFixed(4) + ' ' + g.pitch.toFixed(4) + ' ' + size;
-        if (key !== painted) { painted = key; view.draw(g.yaw, g.pitch, size); }
+        const key = g.yaw.toFixed(4) + ' ' + g.pitch.toFixed(4) + ' ' + (g.cube ? g.roll.toFixed(4) : 'earth') + ' ' + size;
+        if (key !== painted) { painted = key; view.draw(g, size); }
         const w = g.d * unit * view.SPAN; put(earth, W / 2 + g.x * unit - w / 2, H / 2 + g.y * unit - w / 2, w / BOX);
       }
     }
@@ -43,11 +43,16 @@
   /* ---------- words ---------- */
   const say = (el, s) => { if (el.textContent !== s) el.textContent = s; };
   function words(t) {
-    if (mode !== 'camera') return say($('hint'), mode === 'touch' ? (learned < 1 ? 'اسحب حتى تدوّرها، وبإصبعين تكبّرها' : '') : '');
+    if (mode !== 'camera') return say($('hint'), mode === 'touch' ? (learned < 1 ? (g.cube ? 'اسحب حتى تلفه، وبإصبعين تكبّره وتحركه' : 'اسحب حتى تدوّرها، وبإصبعين تكبّرها') : '') : '');
     if (t < noteUntil) return say($('hint'), note);
     const on = g.slots.filter(s => t - s.seen < 400), held = on.filter(s => s.pinch).length;
     if (on.length) seenAt = t;
-    if (g.holding) learned = Math.max(learned, 1); if (g.spinning) learned = 2;
+    if (!g.cube) { if (g.holding) learned = Math.max(learned, 1); if (g.spinning) learned = 2; }
+    if (g.cube) {
+      if (g.one && Math.abs(g.one.sum) > 0.35) learned = Math.max(learned, 2); else if (g.one) learned = Math.max(learned, 1);
+      if (g.holding) learned = 3;
+      return say($('hint'), t - seenAt > 1500 ? 'ارفع إيدك گدام الكاميرا' : g.one && learned > 1 || g.holding ? '' : ['اقرص بالإبهام والسبابة حتى تمسك المكعب وتحركه', 'لف إيدك وإنت قارص، ينلف وياها', 'اقرص بالإيدين وبعّدهم حتى يكبر', ''][learned]);
+    }
     say($('hint'), t - seenAt > 1500 ? 'ارفع إيديك گدام الكاميرا'
       : !g.visible ? (held < 2 ? 'اقرص بالإبهام والسبابة، بالإيدين سوا' : t - g.armed < 1500 ? 'هسه بعّدهم' : 'قرّب القرصتين من بعض')
       : g.holding || learned > 1 ? '' : 'اقرص بإيد، وارفع إصبعين بالثانية وحركهم حتى تدور');
@@ -84,7 +89,7 @@
   const shut = p => { if (p) { p.dead = true; p.list.forEach(h => h.w.terminate()); } };
   function startHelper(two, i, use) {
     return new Promise((ok, no) => {
-      const w = new Worker('worker.js'), h = { w, i, busy: true, hand: null, raw: null, missed: 0 }, late = setTimeout(() => fail(new Error('helper timeout')), 40000);
+      const w = new Worker('worker.js'), h = { w, i, busy: true, hand: null, raw: null, missed: 0, sought: 0 }, late = setTimeout(() => fail(new Error('helper timeout')), 40000);
       function fail(e) { clearTimeout(late); w.terminate(); no(e); if (pair === two) { stop(); trouble('تتبع الإيد وگف.', 'اضغط شغّل الكاميرا مرة ثانية.', e); } }
       w.onerror = e => fail(new Error(e.message || 'helper'));
       w.onmessage = ({ data }) => {
@@ -112,7 +117,7 @@
     h.missed = 0; const other = pair.list[1 - h.i], t = performance.now();
     if (!h.hand && !other.hand) { // nobody there: one helper searches, and rests between looks to keep the phone cool
       if (h.i || (t - handAt > 2000 && t - searchAt < 110)) return; searchAt = t;
-    }
+    } else if (!h.hand) { if (t - h.sought < 90) return; h.sought = t; } // looking for a second hand: ten times a second is enough
     const k = Math.min(1, 512 / Math.max(vw, vh)), w = Math.round(vw * k), H2 = Math.round(vh * k);
     if (!small || small.width !== w || small.height !== H2) { small = new OffscreenCanvas(w, H2); ctx = small.getContext('2d', { alpha: false }); }
     ctx.drawImage(video, 0, 0, w, H2);
@@ -186,6 +191,16 @@
   $('try').onclick = () => { trouble(''); g.reset(); open('touch'); learned = 0; fit(); pose(); };
   $('again').onclick = () => { g.reset(); learned = 0; if (mode === 'touch') pose(); };
 
+  /* ---------- the Earth or the cube ---------- */
+  function choose(shape) {
+    g.cube = shape === 'cube'; g.reset(); learned = 0; if (mode !== 'camera') { fit(); pose(); }
+    $('name').textContent = g.cube ? 'مكعب بإيدك' : 'الأرض بإيدك'; $('swap').textContent = g.cube ? 'الأرض' : 'مكعب';
+    document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === shape));
+    try { localStorage.setItem('shape', shape); } catch (e) {}
+  }
+  document.querySelectorAll('#pick button').forEach(b => { b.onclick = () => choose(b.dataset.shape); });
+  $('swap').onclick = () => choose(g.cube ? 'earth' : 'cube');
+
   /* ---------- speed ---------- */
   const count = { screen: 0, cam: 0, reads: 0, took: [] }; let was = { t: performance.now(), screen: 0, cam: 0, reads: 0 }, dim = 0;
   setInterval(() => {
@@ -214,14 +229,15 @@
   pad.onpointermove = e => {
     const old = down.get(e.pointerId); if (!old || !g.visible) return; const dt = Math.max(1, e.timeStamp - old.timeStamp);
     if (down.size === 1) { const dx = (e.clientX - old.clientX) / unit; g.drag(dx, (e.clientY - old.clientY) / unit); speed += (dx / dt * 1000 - speed) * 0.4; movedAt = e.timeStamp; }
-    else { const other = [...down.values()].find(o => o.pointerId !== e.pointerId), d = o => Math.hypot(o.clientX - other.clientX, o.clientY - other.clientY); g.size(g.d * d(e) / Math.max(20, d(old))); speed = 0; }
+    else { const other = [...down.values()].find(o => o.pointerId !== e.pointerId), d = o => Math.hypot(o.clientX - other.clientX, o.clientY - other.clientY); g.size(g.d * d(e) / Math.max(20, d(old))); g.x += (e.clientX - old.clientX) / 2 / unit; g.y += (e.clientY - old.clientY) / 2 / unit; speed = 0; }
     down.set(e.pointerId, e); if (mode === 'touch') learned = 1;
   };
   pad.onpointerup = pad.onpointercancel = e => { if (down.delete(e.pointerId) && !down.size && g.visible && e.timeStamp - movedAt < 80) g.fling(speed); };
   pad.addEventListener('wheel', e => { if (g.visible && mode !== 'start') g.size(g.d * Math.exp(-e.deltaY / 600)); }, { passive: true });
 
   addEventListener('resize', () => { fit(); pose(); }); video.addEventListener('resize', fit);
-  fit(); pose(); requestAnimationFrame(frame);
+  fit(); pose(); let first = 'earth'; try { first = localStorage.getItem('shape') || first; } catch (e) {}
+  choose(location.hash === '#cube' ? 'cube' : first === 'cube' ? 'cube' : 'earth'); requestAnimationFrame(frame);
   const born = () => { const v = self.GlobeView(earth); return v.load().then(() => { painted = ''; view = v; }); };
   try { born().catch(e => trouble('صورة الأرض ما نزلت.', 'حدّث الصفحة.', e)); } catch (e) { trouble('الرسم الثلاثي ما اشتغل.', 'حدّث متصفح Chrome وجرّب مرة ثانية.', e); }
   earth.addEventListener('webglcontextlost', e => { e.preventDefault(); view = null; earth.classList.remove('on'); });
