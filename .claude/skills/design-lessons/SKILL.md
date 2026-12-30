@@ -5,7 +5,7 @@ description: Design lessons gathered from real published projects and video cour
 
 # Design lessons
 
-Notes in Arabic, collected in December 2026. Take ideas, never copy a drawing, a layout or a sentence.
+Notes in Arabic, collected since December 2026. Take ideas, never copy a drawing, a layout or a sentence.
 
 ## Which file to read
 
@@ -13,8 +13,8 @@ Notes in Arabic, collected in December 2026. Take ideas, never copy a drawing, a
 |---|---|
 | Any design | `references/design-rules.md` |
 | News or documentary reel, cover, Arabic poster | `references/visual-references.md` |
-| Fresh ideas for logos, posters, social posts, packaging | `references/behance-tours.md` |
-| Movement and cuts in a reel | `references/motion.md` |
+| Fresh ideas for logos, posters, social posts, packaging | `references/behance-tours.md`, a short index. Then open only the day that fits, in `references/tours/` |
+| Movement and cuts in a reel | `references/motion.md`. Ready transitions and sounds are in the `reel-kit` skill |
 
 Read only the files that the work needs. `CLAUDE.md`, `fonts/README.md` and the skill that builds the piece win over anything here. Where a reference file disagrees with this page, follow this page.
 

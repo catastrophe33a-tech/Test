@@ -41,6 +41,7 @@ If the script says something the sources contradict, tell the owner and offer a 
 
 - **Voice:** get the time of each word (step 3 of the engraving reel in the `collage` skill), correct the words against the script, and let pictures land on the words that name them. In `collage-remotion`, set each line's `d` in seconds from the recording and add the voice as a second `Audio`. No free voice here speaks Arabic, so ask for a recording if there is none, or make the reel with sound effects only.
 - **Arabic on screen:** animate whole words, never single letters. Start a line with a letter, not a digit, or it may be laid out left to right.
+- **Transitions and sounds:** take them from the `reel-kit` skill. Two or three kinds in a reel, one main sound for each cut, and the quiet ones for news with victims.
 - **Fonts:** load the files from `fonts/` and make the render stop if one is missing. A silent fallback to a system font has to be fixed.
 - **Safe area** at 1080x1920: keep words and faces inside x 60 to 1020 and y 230 to 1450.
 - **Real people:** crop, recolour and cut out only. Never change a face or what someone is doing, and do not name anyone from their face.
