@@ -267,13 +267,14 @@ def main():
                 Image.frombytes("L", (W, H), b).save(f"{out}/still-{t:05.2f}.png")
             return
         path = o.out or f"{out}/talaqa-loop-{'preview' if o.preview else 'final'}.mp4"
-        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{W}x{H}",
-                               "-r", str(fps), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                               "-c:v", "libx264", "-preset", "slow", "-crf", "20" if o.preview else "16",
-                               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-s", f"{W}x{H}",
+                               "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "20" if o.preview else "16",
+                               "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                                "-movflags", "+faststart", path], stdin=subprocess.PIPE)
         for i, b in enumerate(pool.imap(job, [(i / fps, W, H, samples, .5 / fps) for i in range(n)], chunksize=1)):
-            ff.stdin.write(b)
+            # straight to video levels, so white stays pure white
+            y = np.frombuffer(b, np.uint8) * (219 / 255) + 16.5
+            ff.stdin.write(y.astype(np.uint8).tobytes() + b"\x80" * (W * H // 2))
             if i % fps == 0: print(f"{i}/{n}", flush=True)
         ff.stdin.close(); ff.wait(); print(path)
 
