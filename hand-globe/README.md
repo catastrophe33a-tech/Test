@@ -2,6 +2,8 @@
 
 A page that opens the camera and puts a 3D Earth between your hands. An experiment on its own, apart from `hand-cube`. Live copy: https://claude.ai/artifact/21USF7UFkz1P7jrWkr73U7 (private to its owner).
 
+Open link, no account needed, once GitHub Pages is on for this branch: https://catastrophe33a-tech.github.io/Test/hand-globe/page/ (the empty `.nojekyll` at the root is for it).
+
 - Pinch with both hands, bring them together, then part them: the Earth appears.
 - Both pinches move and resize it.
 - One pinch, and two raised fingers of the other hand: it turns the way they move, then slows down by itself.
@@ -23,6 +25,6 @@ A smaller picture for the tracker, and tasks-vision 1.5.0, were timed too: neith
 | `worker.js` | One hand tracker on a helper thread |
 | `app.js` | Camera, touch, words, speed numbers |
 
-`npm run tracker` brings the tracker files, which are not in git. `npm test` checks the gestures. `node test/camera.cjs film.mjpeg` plays a film of hands through the real tracker.
+`npm run tracker` brings the tracker's two big files, which are not in git; without them the page gets them from jsDelivr and Google. `npm test` checks the gestures. `node test/camera.cjs film.mjpeg` plays a film of hands through the real tracker.
 
 Gestures and the pinch limits (0.35 and 0.50) follow [chrisoh-zip/3d-globe](https://github.com/chrisoh-zip/3d-globe); the code here is new. Day and night pictures: NASA Blue Marble and city lights, from the copies in the `three-globe` package. Tracker: MediaPipe, Apache 2.0.

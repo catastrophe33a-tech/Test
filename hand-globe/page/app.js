@@ -64,13 +64,16 @@
   let files = null;
   async function getFiles() {
     if (files) return files; let got = 0;
-    const read = async url => {
-      const res = await fetch(url); if (!res.ok) throw new Error(url + ' ' + res.status);
+    // The two big files are not in git, so a copy served from GitHub gets them from their makers' own addresses.
+    const read = async (url, far) => {
+      let res = await fetch(url); if (!res.ok) res = await fetch(url = far); if (!res.ok) throw new Error(url + ' ' + res.status);
       const parts = [], from = res.body.getReader(); let n = 0;
       for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); n += value.length; got += value.length; const k = Math.min(1, got / TOTAL); goBar.style.transform = `scaleX(${k})`; goText.textContent = 'ينزّل متتبع الإيد ' + Math.round(k * 100) + '%'; }
       const all = new Uint8Array(n); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return all;
     };
-    const [wasm, model] = await Promise.all([read('tracker/vision_wasm_internal.wasm'), read('tracker/hand_landmarker.task')]);
+    const [wasm, model] = await Promise.all([
+      read('tracker/vision_wasm_internal.wasm', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm'),
+      read('tracker/hand_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task')]);
     return files = { wasm, model };
   }
   // One tracker reads two hands one after the other, in twice the time. So there are two helpers at once, a hand each.
@@ -129,7 +132,7 @@
 
   /* ---------- start and stop ---------- */
   // Three different doors can be shut: the app that shows the page, Android, or the browser. Name the one that is.
-  const LINK = 'https://claude.ai/artifact/21USF7UFkz1P7jrWkr73U7';
+  const LINK = /github\.io$/.test(location.hostname) ? location.href : 'https://claude.ai/artifact/21USF7UFkz1P7jrWkr73U7';
   function refused(e) {
     const rules = document.permissionsPolicy || document.featurePolicy, handed = rules ? rules.allowsFeature('camera') : true, phone = /Android/.test(navigator.userAgent);
     if (/; wv\)/.test(navigator.userAgent)) trouble('إنت داخل تطبيق، والكاميرا ما تشتغل بيه.', 'اضغط «انسخ الرابط»، افتح متصفح Chrome، والصق الرابط فوگ بمكان العنوان.', e);
