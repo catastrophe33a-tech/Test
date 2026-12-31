@@ -1,8 +1,8 @@
-// Draws the Earth, or a cube, in a square canvas of its own. The browser moves and scales that square, which costs
-// almost nothing, so the picture is drawn again only when it turns.
+// Draws the Earth, or the Christmas tree (tree.js), in a square canvas of its own. The browser moves and scales that square, which costs
+// almost nothing, so the picture is drawn again only when it turns or its lights blink.
 self.GlobeView = function (canvas) {
   const SPAN = 1.16; // the square is a little wider than the Earth, for the glow of its air
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'high-performance' });
   if (!gl) throw new Error('no WebGL2');
   // Every uniform is read by one shader only: phone drivers refuse a program whose two shaders state it differently.
   const VERT = `#version 300 es
@@ -36,45 +36,16 @@ self.GlobeView = function (canvas) {
     float out_ = glow * (1. - edge);
     color = vec4(c * edge + sqrt(air) * out_, edge + out_ * .55);
   }`;
-  // A solid cube, seen by a ray for every dot, four to a dot so that its edges are smooth.
-  const BOX = `#version 300 es
-  precision highp float; precision highp int;
-  in vec2 p; out vec4 color;
-  uniform vec4 turn; uniform vec2 roll; uniform float px;
-  const float H = .577; const vec3 SUN = vec3(-.42, .58, .7);
-  vec3 into(vec3 n){
-    n = vec3(n.x * roll.x - n.y * roll.y, n.x * roll.y + n.y * roll.x, n.z);
-    n = vec3(n.x, turn.z * n.y + turn.w * n.z, turn.z * n.z - turn.w * n.y);
-    return vec3(turn.x * n.x + turn.y * n.z, n.y, turn.x * n.z - turn.y * n.x);
-  }
-  vec4 look(vec2 q){
-    vec3 o = into(vec3(0., 0., 4.)), d = into(vec3(q, -4.));
-    d += vec3(equal(d, vec3(0.))) * 1e-6;
-    vec3 a = (-sign(d) * H - o) / d, b = (sign(d) * H - o) / d;
-    float near = max(a.x, max(a.y, a.z)), end = min(b.x, min(b.y, b.z));
-    if (near > end) return vec4(0.);
-    vec3 at = (o + d * near) / H, n = step(vec3(near), a) * -sign(d);
-    vec2 f; vec3 c;
-    if (n.x != 0.) { f = at.yz; c = n.x > 0. ? vec3(.91, .29, .20) : vec3(.16, .46, .80); }
-    else if (n.y != 0.) { f = at.xz; c = n.y > 0. ? vec3(.97, .95, .90) : vec3(.50, .32, .72); }
-    else { f = at.xy; c = n.z > 0. ? vec3(.98, .72, .16) : vec3(.16, .62, .40); }
-    vec2 e = abs(f) - .66; float r = length(max(e, 0.)) + min(max(e.x, e.y), 0.);
-    c = mix(c, vec3(.17, .16, .15), smoothstep(.2, .225, r));
-    float lit = max(0., dot(n, into(SUN)));
-    return vec4(c * (.62 + .46 * lit), 1.);
-  }
-  void main(){ float h = px * .25; color = (look(p + vec2(h, h * .5)) + look(p + vec2(-h * .5, h)) + look(p + vec2(-h, -h * .5)) + look(p + vec2(h * .5, -h))) * .25; }`;
-  function build(frag) {
+  function build(vert, frag) {
     const prog = gl.createProgram();
-    for (const [kind, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) {
+    for (const [kind, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
       const s = gl.createShader(kind); gl.shaderSource(s, src.trim()); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s)); gl.attachShader(prog, s);
     }
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(prog));
-    const at = n => gl.getUniformLocation(prog, n); return { prog, turn: at('turn'), px: at('px'), roll: at('roll'), day: at('day'), night: at('night') };
+    const at = n => gl.getUniformLocation(prog, n); return { prog, turn: at('turn'), px: at('px'), roll: at('roll'), time: at('time'), day: at('day'), night: at('night') };
   }
-  gl.bindVertexArray(gl.createVertexArray());
-  const world = build(FRAG), box = build(BOX);
+  const none = gl.createVertexArray(), world = build(VERT, FRAG), tree = self.TreeMesh(gl, build, SPAN);
   gl.useProgram(world.prog); gl.uniform1i(world.day, 0); gl.uniform1i(world.night, 1);
   const soft = gl.getExtension('EXT_texture_filter_anisotropic');
   async function load(unit, url) {
@@ -89,11 +60,12 @@ self.GlobeView = function (canvas) {
   }
   return {
     SPAN, load: () => Promise.all([load(0, 'day.jpg'), load(1, 'night.jpg')]),
-    draw({ cube, yaw, pitch, roll }, size) {
+    draw({ solo, yaw, pitch, roll }, size, time) {
       if (canvas.width !== size) canvas.width = canvas.height = size;
       gl.viewport(0, 0, size, size);
-      const u = cube ? box : world; gl.useProgram(u.prog); if (cube) gl.uniform2f(u.roll, Math.cos(roll), Math.sin(roll));
-      gl.uniform4f(u.turn, Math.cos(yaw), -Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform1f(u.px, 2 * SPAN / size);
+      if (solo) return tree(yaw, pitch, roll, time);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(world.prog); gl.bindVertexArray(none);
+      gl.uniform4f(world.turn, Math.cos(yaw), -Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform1f(world.px, 2 * SPAN / size);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };

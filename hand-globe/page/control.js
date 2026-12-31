@@ -27,7 +27,7 @@ self.GlobeControl = function () {
   }
   const slot = () => ({ seen: -1e9, pinch: false, gap: 1, palm: 0.2, wrist: null, pts: null, up: 0, x: smooth(), y: smooth() });
 
-  const g = { visible: false, x: 0, y: 0, d: 0.5, yaw: HOME.yaw, pitch: HOME.pitch, roll: 0, spin: 0, cube: false, one: null, armed: -1e9, holding: false, spinning: false, born: 0, slots: [slot(), slot()] };
+  const g = { visible: false, x: 0, y: 0, d: 0.5, yaw: HOME.yaw, pitch: HOME.pitch, roll: 0, spin: 0, solo: false, one: null, armed: -1e9, holding: false, spinning: false, born: 0, slots: [slot(), slot()] };
   let wheel = null, turn = null, way = 1, poseAt = -1e9, heldFrom = 0;
 
   function shape(p) {
@@ -76,11 +76,11 @@ self.GlobeControl = function () {
       }
       if (!g.holding) heldFrom = g.visible && g.born === t ? -1e9 : t;
       g.holding = g.visible; g.one = null;
-      if (g.cube) { const w = between(t); if (wheel) g.rollTo = wheel.roll + (wheel.sum += since(w, wheel.last)); else wheel = { roll: g.roll, sum: 0 }; wheel.last = w; }
+      if (g.solo) { const w = between(t); if (wheel) g.rollTo = wheel.roll + (wheel.sum += since(w, wheel.last)); else wheel = { roll: g.roll, sum: 0 }; wheel.last = w; }
     } else { g.holding = false; wheel = null; }
     spinBy(on, held, t);
-    // The cube is held by one hand too: it moves with the pinch, and turns with the wrist.
-    const s = g.cube && g.visible && held.length === 1 && !g.spinning ? held[0] : null;
+    // In solo use (the tree) it is there from the start and is held by one hand too: it moves with the pinch, and turns with the wrist.
+    const s = g.solo && g.visible && held.length === 1 && !g.spinning ? held[0] : null;
     if (!s) g.one = null;
     else if (!g.one || g.one.s !== s) {
       const p = p2(s, t); g.one = { s, x: g.x - p.x, y: g.y - p.y, roll: g.roll, sum: 0, last: tilt(s) }; g.rollTo = g.roll;
@@ -90,7 +90,7 @@ self.GlobeControl = function () {
   const p2 = (s, t) => ({ x: s.x.at(t), y: s.y.at(t) });
   function target(t) {
     const a = p2(g.slots[0], t), b = p2(g.slots[1], t);
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: clamp(far(a, b) * (g.cube ? 1.1 : 0.85), MIN, MAX) };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: clamp(far(a, b) * (g.solo ? 1.5 : 0.85), MIN, MAX) };
   }
 
   // One hand holds and two raised fingers of the other turn it, the way they move. Held still, they keep it turning.
@@ -118,7 +118,7 @@ self.GlobeControl = function () {
     }
     if (g.one && now - g.one.s.seen > GRACE) g.one = null;
     if (g.one) { const p = p2(g.one.s, now), k = 1 - Math.exp(-dt / 0.026); g.x += (p.x + g.one.x - g.x) * k; g.y += (p.y + g.one.y - g.y) * k; }
-    if (g.cube && (g.one || g.holding)) g.roll += (g.rollTo - g.roll) * (1 - Math.exp(-dt / 0.07));
+    if (g.solo && (g.one || g.holding)) g.roll += (g.rollTo - g.roll) * (1 - Math.exp(-dt / 0.07));
     if (g.spin) {
       g.yaw += g.spin * dt;
       if (!g.spinning) { const v = Math.abs(g.spin), n = v - (DRAG * v + FRICTION) * dt; g.spin = n > 0 ? Math.sign(g.spin) * n : 0; }
@@ -132,7 +132,7 @@ self.GlobeControl = function () {
   g.show = (x, y, d) => Object.assign(g, { visible: true, holding: false, x, y, d });
   g.reset = () => {
     Object.assign(g, HOME, { visible: false, holding: false, spinning: false, spin: 0, armed: -1e9, one: null, roll: 0, rollTo: 0 }); wheel = null;
-    if (g.cube) Object.assign(g, { visible: true, x: 0, y: 0, d: 0.62, yaw: 0.6, pitch: 0.45 }); g.slots.forEach(s => { s.seen = -1e9; s.pinch = false; });
+    if (g.solo) Object.assign(g, { visible: true, x: 0, y: 0, d: 0.68, yaw: 0.3, pitch: 0.16 }); g.slots.forEach(s => { s.seen = -1e9; s.pinch = false; });
   };
   return g;
 };

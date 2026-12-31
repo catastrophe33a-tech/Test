@@ -28,8 +28,8 @@
     if (view) {
       earth.classList.toggle('on', g.visible);
       if (g.visible) {
-        const key = g.yaw.toFixed(4) + ' ' + g.pitch.toFixed(4) + ' ' + (g.cube ? g.roll.toFixed(4) : 'earth') + ' ' + size;
-        if (key !== painted) { painted = key; view.draw(g, size); }
+        const key = g.yaw.toFixed(4) + ' ' + g.pitch.toFixed(4) + ' ' + (g.solo ? g.roll.toFixed(4) + ' ' + Math.floor(t / 60) : 'earth') + ' ' + size;
+        if (key !== painted) { painted = key; view.draw(g, size, t / 1000); }
         const w = g.d * unit * view.SPAN; put(earth, W / 2 + g.x * unit - w / 2, H / 2 + g.y * unit - w / 2, w / BOX);
       }
     }
@@ -43,15 +43,15 @@
   /* ---------- words ---------- */
   const say = (el, s) => { if (el.textContent !== s) el.textContent = s; };
   function words(t) {
-    if (mode !== 'camera') return say($('hint'), mode === 'touch' ? (learned < 1 ? (g.cube ? 'اسحب حتى تلفه، وبإصبعين تكبّره وتحركه' : 'اسحب حتى تدوّرها، وبإصبعين تكبّرها') : '') : '');
+    if (mode !== 'camera') return say($('hint'), mode === 'touch' ? (learned < 1 ? (g.solo ? 'اسحب حتى تدوّرها، وبإصبعين تكبّرها وتحركها' : 'اسحب حتى تدوّرها، وبإصبعين تكبّرها') : '') : '');
     if (t < noteUntil) return say($('hint'), note);
     const on = g.slots.filter(s => t - s.seen < 400), held = on.filter(s => s.pinch).length;
     if (on.length) seenAt = t;
-    if (!g.cube) { if (g.holding) learned = Math.max(learned, 1); if (g.spinning) learned = 2; }
-    if (g.cube) {
+    if (!g.solo) { if (g.holding) learned = Math.max(learned, 1); if (g.spinning) learned = 2; }
+    if (g.solo) {
       if (g.one && Math.abs(g.one.sum) > 0.35) learned = Math.max(learned, 2); else if (g.one) learned = Math.max(learned, 1);
       if (g.holding) learned = 3;
-      return say($('hint'), t - seenAt > 1500 ? 'ارفع إيدك گدام الكاميرا' : g.one && learned > 1 || g.holding ? '' : ['اقرص بالإبهام والسبابة حتى تمسك المكعب وتحركه', 'لف إيدك وإنت قارص، ينلف وياها', 'اقرص بالإيدين وبعّدهم حتى يكبر', ''][learned]);
+      return say($('hint'), t - seenAt > 1500 ? 'ارفع إيدك گدام الكاميرا' : g.one && learned > 1 || g.holding ? '' : ['اقرص بالإبهام والسبابة حتى تمسك الشجرة وتحركها', 'لف إيدك وإنت قارص، تميل وياها', 'اقرص بالإيدين وبعّدهم حتى تكبر', ''][learned]);
     }
     say($('hint'), t - seenAt > 1500 ? 'ارفع إيديك گدام الكاميرا'
       : !g.visible ? (held < 2 ? 'اقرص بالإبهام والسبابة، بالإيدين سوا' : t - g.armed < 1500 ? 'هسه بعّدهم' : 'قرّب القرصتين من بعض')
@@ -191,15 +191,15 @@
   $('try').onclick = () => { trouble(''); g.reset(); open('touch'); learned = 0; fit(); pose(); };
   $('again').onclick = () => { g.reset(); learned = 0; if (mode === 'touch') pose(); };
 
-  /* ---------- the Earth or the cube ---------- */
+  /* ---------- the Earth or the tree ---------- */
   function choose(shape) {
-    g.cube = shape === 'cube'; g.reset(); learned = 0; if (mode !== 'camera') { fit(); pose(); }
-    $('name').textContent = g.cube ? 'مكعب بإيدك' : 'الأرض بإيدك'; $('swap').textContent = g.cube ? 'الأرض' : 'مكعب';
+    g.solo = shape === 'tree'; g.reset(); learned = 0; if (mode !== 'camera') { fit(); pose(); }
+    $('name').textContent = g.solo ? 'شجرة الكرسمس' : 'الأرض بإيدك'; $('swap').textContent = g.solo ? 'الأرض' : 'شجرة';
     document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === shape));
     try { localStorage.setItem('shape', shape); } catch (e) {}
   }
   document.querySelectorAll('#pick button').forEach(b => { b.onclick = () => choose(b.dataset.shape); });
-  $('swap').onclick = () => choose(g.cube ? 'earth' : 'cube');
+  $('swap').onclick = () => choose(g.solo ? 'earth' : 'tree');
 
   /* ---------- speed ---------- */
   const count = { screen: 0, cam: 0, reads: 0, took: [] }; let was = { t: performance.now(), screen: 0, cam: 0, reads: 0 }, dim = 0;
@@ -237,7 +237,7 @@
 
   addEventListener('resize', () => { fit(); pose(); }); video.addEventListener('resize', fit);
   fit(); pose(); let first = 'earth'; try { first = localStorage.getItem('shape') || first; } catch (e) {}
-  choose(location.hash === '#cube' ? 'cube' : first === 'cube' ? 'cube' : 'earth'); requestAnimationFrame(frame);
+  choose(/^#(tree|cube)$/.test(location.hash) || first !== 'earth' ? 'tree' : 'earth'); requestAnimationFrame(frame);
   const born = () => { const v = self.GlobeView(earth); return v.load().then(() => { painted = ''; view = v; }); };
   try { born().catch(e => trouble('صورة الأرض ما نزلت.', 'حدّث الصفحة.', e)); } catch (e) { trouble('الرسم الثلاثي ما اشتغل.', 'حدّث متصفح Chrome وجرّب مرة ثانية.', e); }
   earth.addEventListener('webglcontextlost', e => { e.preventDefault(); view = null; earth.classList.remove('on'); });
