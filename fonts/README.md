@@ -2,10 +2,23 @@
 
 Moved here from `CLAUDE.md` so that it is read when a piece of work needs it. Which font does which job is in the root `CLAUDE.md`.
 
-- **Web:** `fonts/fonts.css` declares the three free fonts and `fonts/restricted/restricted.css` the restricted ones. Copy the files a page needs into its own folder, because `fonts/` is not served by the apps here. Keep each font's `OFL.txt` beside it.
+- **Web:** `fonts/fonts.css` declares the free fonts and `fonts/restricted/restricted.css` the restricted ones. Copy the files a page needs into its own folder, because `fonts/` is not served by the apps here. Keep each font's `OFL.txt` or `PUBLIC-DOMAIN.txt` beside it.
 - **Images, video and PDF:** use the `.ttf` files.
 - **Missing letters:** Great Vibes has no Arabic. EYEN Ammon has no English letters and no پ چ ڤ گ ژ ک ی. Cairo and Qatar2022 have no Kurdish ە ێ ۆ ڵ ڕ. Aref Ruqaa has all of these. Always give a fallback, for example `font-family: "EYEN Ammon", "Cairo", sans-serif`.
 - **Existing projects:** don't change the fonts of finished work, `shawasify/` included, unless asked.
+
+### Old book fonts, free to publish
+
+Traced from the original 1914 scan of a public-domain book, for large titles, initials and logos. They may go into public and commercial work. `fonts/old-book-fonts.png` shows them both.
+
+| Font | Look | Has | From |
+|---|---|---|---|
+| Church Text 1914 | Medieval capitals with fine pen flourishes | A–Z, 0–9 | "English Church Text", J. M. Bergling, 1914 |
+| New Art 1914 | Art nouveau capitals in outline | A–Z | "New Art Letters", J. M. Bergling, 1914 |
+
+- Neither has Arabic or punctuation. Capitals and small letters give the same shapes. Use Cairo as the fallback for everything missing.
+- Church Text needs about 150px or more, and room above and below, because its flourishes reach into the next letter and line. Several letters have old forms: check that a name still reads, F and H above all.
+- New Art looks faint below about 80px. Its O and Z are not on the original alphabet: `PUBLIC-DOMAIN.txt` says how they were made.
 
 ### Restricted fonts
 

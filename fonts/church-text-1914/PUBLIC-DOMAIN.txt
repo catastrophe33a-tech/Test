@@ -1,0 +1,15 @@
+Lettering: "English Church Text", plate 14 of "Art Alphabets and Lettering"
+by J. M. Bergling (1866-1933), Chicago, 1914.
+
+Source scan: Library of Congress copy at the Internet Archive
+https://archive.org/details/artalphabetslett00berg
+
+Why it is free: the book was published in the United States in 1914.
+Works published there before 1931 are in the public domain there, and
+Bergling died in 1933, so a term of 50 or 70 years after death has ended too.
+https://guides.library.cornell.edu/copyright/publicdomain
+
+The font files are a tracing of that scan. The tracing adds no licence terms.
+
+Changed from the plate: the shaded letters are solid black here, and the small
+monogram beside the Z is left out.
