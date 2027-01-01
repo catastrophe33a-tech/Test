@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الأرض بإيدك</title>
+<meta name="claude:search" content="صفحة تفتح الكاميرا وتطلّع كرة أرضية ثلاثية الأبعاد بين إيديك: تقرص بالإيدين وتبعّدهم حتى تطلع، وتحركها وتكبرها وتدورها بإصبعين. وبيها شجرة كرسمس بأضوية تمسكها وتلفها بإيد وحدة. تشتغل باللمس بدون كاميرا. Hand-controlled 3D Earth globe or Christmas tree over the camera, MediaPipe hand tracking.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Cairo;src:url(cairo.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Aref;src:url(aref.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--ink:#f4f1ea;--soft:#b9b8b4;--sun:#ffd9a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050607;color:var(--ink);font:400 16px/1.6 Cairo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);visibility:hidden}
+.live #cam{visibility:visible}
+#touch{position:fixed;inset:0;touch-action:none}
+#earth{position:fixed;left:0;top:0;width:512px;height:512px;transform-origin:0 0;will-change:transform;pointer-events:none;opacity:0}
+#earth.on{opacity:1}
+.ring{position:fixed;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;border:5px solid rgba(255,255,255,.85);will-change:transform;pointer-events:none;opacity:0}
+.ring.on{opacity:1}.ring.pinch{background:var(--sun);border-color:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#start{position:fixed;inset:auto 0 0;padding:0 24px max(28px,env(safe-area-inset-bottom));display:grid;justify-items:center;text-align:center;gap:8px;pointer-events:none}
+#start>*{pointer-events:auto;max-width:430px;margin:0}
+h1{font:700 clamp(38px,11vw,52px)/1.25 Aref,Cairo,serif}
+#pick{display:flex;background:#1b1a18;border-radius:12px}#pick button{min-width:92px}#pick [aria-pressed=true]{background:var(--sun);color:#15130f;font-weight:700}
+#start p{color:var(--soft)}
+#go{position:relative;overflow:hidden;margin-top:6px;min-height:54px;padding:0 34px;background:var(--ink);color:#15130f;font-weight:700;font-size:18px}
+#go:disabled{background:#3a3833;color:var(--ink);cursor:default}
+#go i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(255,217,160,.35)}
+#go span{position:relative}
+#keep{font-size:14px}
+#trouble{text-align:start;background:#1b1a18;border-radius:12px;padding:12px 16px;font-size:15px;color:var(--ink)}
+#trouble b{display:block}#copy{display:block;margin:8px 0;background:var(--ink);color:#15130f;font-weight:700;overflow-wrap:anywhere}
+#trouble small{display:block;direction:ltr;text-align:left;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+#hint{position:fixed;top:max(18px,env(safe-area-inset-top));inset-inline:16px;margin:0;text-align:center;font-size:clamp(18px,4.8vw,24px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);pointer-events:none}
+#tools{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+#tools button,#speed button{background:rgba(12,12,12,.78)}
+#speed{position:fixed;inset-inline-start:12px;bottom:calc(68px + env(safe-area-inset-bottom));background:rgba(12,12,12,.86);border-radius:14px;padding:10px 14px;font-size:14px;width:min(290px,100% - 24px)}
+#speed dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 14px}#speed dt{color:var(--soft)}#speed dd{margin:0;font-weight:600;direction:ltr}
+#speed div{display:flex;gap:6px;margin-top:8px}#speed button{flex:1;padding:0 6px;background:rgba(255,255,255,.1)}#speed button[aria-pressed=true]{background:var(--ink);color:#15130f;font-weight:700}
+@media(max-height:480px) and (orientation:landscape){#speed{bottom:auto;top:12px;width:210px;font-size:13px;padding:8px 12px}#start{inset:0 0 0 auto;width:50%;align-content:center}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted></video>
+<canvas id="earth" aria-label="الكرة الأرضية"></canvas>
+<div class="ring"></div><div class="ring"></div>
+<div id="touch"></div>
+
+<section id="start">
+  <h1 id="name">الأرض بإيدك</h1>
+  <div id="pick"><button type="button" data-shape="earth" aria-pressed="true">الأرض</button><button type="button" data-shape="tree" aria-pressed="false">شجرة الكرسمس</button></div>
+  <p id="lead">سنّد تلفونك بالعرض وابعد عنه خطوة، حتى تبقى إيديك الثنين حرّة.</p>
+  <button id="go" type="button"><i></i><span>شغّل الكاميرا</span></button>
+  <button id="try" type="button">جرّبها باللمس بدون كاميرا</button>
+  <p id="keep">الصورة تبقى بجهازك وما تندز لأي مكان.</p>
+  <div id="trouble" role="alert" hidden><b></b> <span></span><button id="copy" type="button" hidden>انسخ الرابط</button><small></small></div>
+</section>
+
+<p id="hint" role="status"></p>
+<div id="speed" hidden>
+  <dl><dt>الشاشة بالثانية</dt><dd id="sScreen">–</dd><dt>الكاميرا بالثانية</dt><dd id="sCam">–</dd><dt>قراءة الإيد بالثانية</dt><dd id="sReads">–</dd><dt>وقت القراءة</dt><dd id="sTook">–</dd></dl>
+  <div><button id="CPU" type="button" aria-pressed="true">المعالج</button><button id="GPU" type="button" aria-pressed="false">كرت الشاشة</button></div>
+</div>
+<nav id="tools" hidden><button id="again" type="button">من جديد</button><button id="swap" type="button">شجرة</button><button id="meter" type="button" aria-pressed="false">السرعة</button><button id="stop" type="button">إطفاء</button></nav>
+
+<script src="control.js"></script>
+<script src="tree.js"></script>
+<script src="globe.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

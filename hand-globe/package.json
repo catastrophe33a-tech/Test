@@ -1,0 +1,8 @@
+{
+  "name": "hand-globe",
+  "private": true,
+  "scripts": {
+    "tracker": "sh get-tracker.sh",
+    "test": "node --test test/control.test.js"
+  }
+}
