@@ -9,6 +9,7 @@ The owner makes Arabic news reels here, and also keeps websites, posters and sma
 | `shawasify/` | The public website that Netlify serves |
 | `server.js`, `public/` | Document archive prototype. `npm start`, port 3000 |
 | `smoke-bust/` | 3D portrait page |
+| `blood-trial/` | Small trial of the Blood language (pre-alpha). Install and run steps in its `README.md` |
 | `fonts/` | The owner's fonts |
 
 Newer reels may sit on branches that are not merged yet. Look with `git branch -r` before saying that something does not exist.
