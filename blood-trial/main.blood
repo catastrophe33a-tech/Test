@@ -1,0 +1,45 @@
+/// Estimates how long the narration of a reel script lasts. Reads the script from stdin.
+namespace blood_trial
+
+/// Reading speed of a narrator. An assumption: change it to match the real voice.
+pub fn words_per_minute() -> u64 { 130 }
+
+pub fn word_count(text: str) -> u64 {
+    let n: u64 = 0
+    for line in text.split("\n") {
+        for word in line.split(" ") {
+            if !word.trim().is_empty() { n += 1 }
+        }
+    }
+    n
+}
+
+/// Rounded up to a whole second.
+pub fn seconds(words: u64) -> u64 {
+    (words * 60 + words_per_minute() - 1) / words_per_minute()
+}
+
+pub fn stdin_text() -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let buf = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut buf)? > 0 {}
+    buf.to_str()?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let words = word_count(stdin_text()?)
+    std.sys.Stdio.write_out("words: $words\nseconds: ${seconds(words)}\n")?
+}
+
+test "counts Arabic words across lines and extra spaces" {
+    assert word_count("بغداد  اليوم\nخبر عاجل\n") == 4
+}
+
+test "an empty script has no words and no length" {
+    assert word_count(" \n\n") == 0
+    assert seconds(0) == 0
+}
+
+test "length is rounded up" {
+    assert seconds(130) == 60
+    assert seconds(1) == 1
+}
